@@ -8,6 +8,19 @@
 </head>
 <body class="bg-stone-950 text-stone-100 pb-24">
 
+  <!-- New Order Alert Banner (Flashes when ringing) -->
+  <div id="alarmBanner" class="hidden fixed inset-x-0 top-0 z-50 bg-red-600 text-white px-4 py-3 shadow-2xl animate-pulse">
+    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="font-bold text-sm sm:text-base">
+        NEW ORDER RECEIVED! <span id="alarmOrderText"></span>
+      </div>
+      <button onclick="stopAlarm()"
+        class="bg-white text-red-700 hover:bg-amber-100 font-bold text-xs sm:text-sm px-4 py-1.5 rounded-lg shadow">
+        Accept / Stop Sound
+      </button>
+    </div>
+  </div>
+
   <!-- Header -->
   <header class="bg-amber-950/95 border-b border-amber-700/40 sticky top-0 z-30 backdrop-blur">
     <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
@@ -18,7 +31,7 @@
       <div class="flex items-center gap-2">
         <button id="toggleAdminBtn" onclick="toggleView()"
           class="bg-stone-800 hover:bg-stone-700 border border-amber-600/40 text-amber-200 text-xs px-3 py-1.5 rounded-lg font-medium transition">
-          Admin Panel
+          Staff / Admin
         </button>
         <button onclick="openCart()"
           class="bg-amber-500 hover:bg-amber-400 text-stone-950 px-3 py-1.5 rounded-lg text-sm font-bold shadow">
@@ -30,8 +43,6 @@
 
   <!-- CUSTOMER VIEW -->
   <main id="customerView" class="max-w-4xl mx-auto px-4 py-4 space-y-5">
-
-    <!-- Rotating Ads / Promo Banner -->
     <section class="relative overflow-hidden rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-700 via-orange-700 to-red-800 text-white p-5 shadow-lg">
       <p class="text-xs uppercase tracking-widest font-semibold text-amber-200">Cafeteria Special</p>
       <h2 id="bannerTitle" class="text-xl font-bold mt-1"></h2>
@@ -39,19 +50,44 @@
       <div id="bannerDots" class="flex gap-1.5 mt-3"></div>
     </section>
 
-    <!-- Search & Categories -->
     <section class="space-y-3">
       <input id="searchInput" type="text" oninput="renderProducts()" placeholder="Search Al Faham, Shawarma, Avil Milk, Lime..."
         class="w-full px-4 py-2.5 rounded-xl border border-stone-700 bg-stone-900 text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm" />
       <div id="categoryBar" class="flex gap-2 overflow-x-auto pb-1"></div>
     </section>
 
-    <!-- Menu Grid -->
     <section id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></section>
   </main>
 
-  <!-- ADMIN VIEW -->
+  <!-- STAFF / ADMIN VIEW -->
   <main id="adminView" class="hidden max-w-4xl mx-auto px-4 py-4 space-y-6">
+
+    <!-- Sound Alert Control -->
+    <section class="bg-stone-900 p-4 rounded-2xl border border-amber-500/40 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="font-bold text-base text-amber-400">Kitchen Order Sound Alert</h2>
+        <p id="soundStatusText" class="text-xs text-stone-400">Tap "Enable Sound" at the start of your shift so new orders ring loudly.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="enableSound()" id="enableSoundBtn"
+          class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 text-xs font-bold px-4 py-2 rounded-lg">
+          Enable Sound
+        </button>
+        <button onclick="playOrderChime()"
+          class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 text-xs font-semibold px-3 py-2 rounded-lg">
+          Test Sound
+        </button>
+      </div>
+    </section>
+
+    <!-- Live Orders -->
+    <section class="bg-stone-900 p-4 rounded-2xl border border-stone-800 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-lg text-amber-400">Live Orders</h2>
+        <span id="liveBadge" class="text-xs px-2.5 py-1 rounded-full bg-stone-800 text-stone-300">Connecting...</span>
+      </div>
+      <div id="adminOrderList" class="space-y-3"></div>
+    </section>
 
     <!-- Add Item -->
     <section class="bg-stone-900 p-4 rounded-2xl border border-stone-800 space-y-3">
@@ -67,30 +103,10 @@
       </button>
     </section>
 
-    <!-- Manage Promo Banners -->
-    <section class="bg-stone-900 p-4 rounded-2xl border border-stone-800 space-y-3">
-      <h2 class="font-bold text-lg text-amber-400">Promo / Ad Banners</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <input id="newBannerTitle" type="text" placeholder="Offer Headline" class="border border-stone-700 bg-stone-950 rounded-lg px-3 py-2 text-sm" />
-        <input id="newBannerSub" type="text" placeholder="Offer Details" class="border border-stone-700 bg-stone-950 rounded-lg px-3 py-2 text-sm" />
-      </div>
-      <button onclick="addBanner()"
-        class="bg-orange-500 hover:bg-orange-400 text-stone-950 text-sm font-bold px-4 py-2 rounded-lg">
-        + Add Banner
-      </button>
-      <div id="adminBannerList" class="space-y-2 pt-2"></div>
-    </section>
-
     <!-- Manage Menu -->
     <section class="bg-stone-900 p-4 rounded-2xl border border-stone-800 space-y-3">
       <h2 class="font-bold text-lg text-amber-400">Menu & Availability</h2>
       <div id="adminProductList" class="space-y-2"></div>
-    </section>
-
-    <!-- Recent Orders -->
-    <section class="bg-stone-900 p-4 rounded-2xl border border-stone-800 space-y-3">
-      <h2 class="font-bold text-lg text-amber-400">Recent Orders</h2>
-      <div id="adminOrderList" class="space-y-3"></div>
     </section>
   </main>
 
@@ -118,19 +134,117 @@
           <option value="UPI on Delivery">UPI on Delivery</option>
         </select>
 
-        <button onclick="placeOrder()"
+        <button onclick="placeOrder()" id="placeOrderBtn"
           class="w-full bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold py-2.5 rounded-xl shadow">
-          Send Order on WhatsApp
+          Place Order
         </button>
       </div>
     </div>
   </div>
 
-  <script>
-    const SHOP_WHATSAPP_NUMBER = "919876543210"; // Replace with Kulathinkara Cafeteria WhatsApp number
+  <!-- Firebase SDKs (v10 Compat for simple single-file use) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
+  <script>
+    // ======= 1. PASTE YOUR FIREBASE CONFIG HERE =======
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    let db = null;
+    try {
+      if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+      }
+    } catch (e) {
+      console.error("Firebase init failed:", e);
+    }
+
+    // ======= 2. NOTIFICATION SOUND ENGINE (Web Audio API) =======
+    let audioCtx = null;
+    let soundEnabled = false;
+    let alarmInterval = null;
+    let knownOrderIds = new Set();
+    let initialLoadDone = false;
+
+    function enableSound() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      soundEnabled = true;
+      document.getElementById("soundStatusText").textContent = "Sound Alerts ACTIVE — keep this tab open on the counter phone/tablet.";
+      document.getElementById("enableSoundBtn").textContent = "Sound ON";
+      document.getElementById("enableSoundBtn").className = "bg-amber-500 text-stone-950 text-xs font-bold px-4 py-2 rounded-lg";
+      playOrderChime();
+    }
+
+    function playTone(freq, startTime, duration, volume = 0.6) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(volume, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration);
+    }
+
+    function playOrderChime() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      // Loud 3-note restaurant bell sequence (double ring)
+      playTone(880, now, 0.25, 0.7);
+      playTone(1175, now + 0.18, 0.25, 0.7);
+      playTone(1568, now + 0.36, 0.45, 0.8);
+      playTone(880, now + 0.9, 0.25, 0.7);
+      playTone(1175, now + 1.08, 0.25, 0.7);
+      playTone(1568, now + 1.26, 0.45, 0.8);
+    }
+
+    function startAlarm(order) {
+      document.getElementById("alarmOrderText").textContent = `${order.orderId} — ${order.name} (₹${order.total})`;
+      document.getElementById("alarmBanner").classList.remove("hidden");
+      if (soundEnabled) playOrderChime();
+      if (!alarmInterval) {
+        alarmInterval = setInterval(() => {
+          if (soundEnabled) playOrderChime();
+        }, 4000);
+      }
+      // Browser popup notification if permitted
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("New Order — Kulathinkara Cafeteria", {
+          body: `${order.orderId} from ${order.name} • ₹${order.total}`
+        });
+      }
+    }
+
+    function stopAlarm() {
+      if (alarmInterval) {
+        clearInterval(alarmInterval);
+        alarmInterval = null;
+      }
+      document.getElementById("alarmBanner").classList.add("hidden");
+    }
+
+    // Request browser notification permission when opening Staff panel
+    function requestBrowserNotifications() {
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission();
+      }
+    }
+
+    // ======= 3. MENU & STATE =======
     const defaultProducts = [
-      // BBQ & Shawarma
       { id: 1, name: "Al Faham (Full)", price: 480, category: "BBQ & Shawarma", inStock: true },
       { id: 2, name: "Al Faham (Half)", price: 260, category: "BBQ & Shawarma", inStock: true },
       { id: 3, name: "Al Faham Quarter (Leg Piece)", price: 130, category: "BBQ & Shawarma", inStock: true },
@@ -143,24 +257,18 @@
       { id: 10, name: "Shawarma Plate", price: 120, category: "BBQ & Shawarma", inStock: true },
       { id: 11, name: "Special Shawarma Roll", price: 120, category: "BBQ & Shawarma", inStock: true },
       { id: 12, name: "Special Shawarma Plate", price: 160, category: "BBQ & Shawarma", inStock: true },
-
-      // Fresh Juices
       { id: 13, name: "Pineapple", price: 70, category: "Fresh Juices", inStock: true },
       { id: 14, name: "Sweet Lime (Mosambi)", price: 60, category: "Fresh Juices", inStock: true },
       { id: 15, name: "Orange", price: 60, category: "Fresh Juices", inStock: true },
       { id: 16, name: "Watermelon", price: 60, category: "Fresh Juices", inStock: true },
       { id: 17, name: "Papaya", price: 60, category: "Fresh Juices", inStock: true },
       { id: 18, name: "Grape", price: 60, category: "Fresh Juices", inStock: true },
-
-      // Lime Juices
       { id: 19, name: "Fresh Lime", price: 30, category: "Lime Juices", inStock: true },
       { id: 20, name: "Ginger Lime", price: 40, category: "Lime Juices", inStock: true },
       { id: 21, name: "Mint Lime", price: 40, category: "Lime Juices", inStock: true },
       { id: 22, name: "Pineapple Lime", price: 40, category: "Lime Juices", inStock: true },
       { id: 23, name: "Grape Lime", price: 40, category: "Lime Juices", inStock: true },
       { id: 24, name: "Soda Lime", price: 30, category: "Lime Juices", inStock: true },
-
-      // Shakes
       { id: 25, name: "Cashew Shake", price: 100, category: "Shakes", inStock: true },
       { id: 26, name: "Dates Shake", price: 100, category: "Shakes", inStock: true },
       { id: 27, name: "Avocado Shake", price: 100, category: "Shakes", inStock: true },
@@ -175,14 +283,10 @@
       { id: 36, name: "Boost Shake", price: 80, category: "Shakes", inStock: true },
       { id: 37, name: "Chikku Shake", price: 70, category: "Shakes", inStock: true },
       { id: 38, name: "Sharjah Shake", price: 70, category: "Shakes", inStock: true },
-
-      // Hot
       { id: 39, name: "Tea", price: 15, category: "Hot", inStock: true },
       { id: 40, name: "Coffee", price: 20, category: "Hot", inStock: true },
       { id: 41, name: "Horlicks", price: 30, category: "Hot", inStock: true },
       { id: 42, name: "Boost", price: 30, category: "Hot", inStock: true },
-
-      // Special Additions
       { id: 43, name: "Avil Milk", price: 50, category: "Special Additions", inStock: true },
       { id: 44, name: "Avil Milk Special", price: 70, category: "Special Additions", inStock: true }
     ];
@@ -193,17 +297,15 @@
     ];
 
     let products = JSON.parse(localStorage.getItem("kc_products")) || defaultProducts;
-    let banners = JSON.parse(localStorage.getItem("kc_banners")) || defaultBanners;
-    let orders = JSON.parse(localStorage.getItem("kc_orders")) || [];
+    let banners = defaultBanners;
+    let orders = [];
     let cart = JSON.parse(localStorage.getItem("kc_cart")) || [];
     let activeCategory = "All";
     let bannerIndex = 0;
     let isAdmin = false;
 
-    function saveData() {
+    function saveLocal() {
       localStorage.setItem("kc_products", JSON.stringify(products));
-      localStorage.setItem("kc_banners", JSON.stringify(banners));
-      localStorage.setItem("kc_orders", JSON.stringify(orders));
       localStorage.setItem("kc_cart", JSON.stringify(cart));
     }
 
@@ -211,18 +313,16 @@
       isAdmin = !isAdmin;
       document.getElementById("customerView").classList.toggle("hidden", isAdmin);
       document.getElementById("adminView").classList.toggle("hidden", !isAdmin);
-      document.getElementById("toggleAdminBtn").textContent = isAdmin ? "Back to Menu" : "Admin Panel";
-      if (isAdmin) renderAdmin();
-      else renderAllCustomer();
+      document.getElementById("toggleAdminBtn").textContent = isAdmin ? "Back to Menu" : "Staff / Admin";
+      if (isAdmin) {
+        requestBrowserNotifications();
+        renderAdmin();
+      } else {
+        renderAllCustomer();
+      }
     }
 
     function renderBanner() {
-      if (!banners.length) {
-        document.getElementById("bannerTitle").textContent = "Kulathinkara Cafeteria";
-        document.getElementById("bannerSub").textContent = "Good Food... Good Mood...";
-        document.getElementById("bannerDots").innerHTML = "";
-        return;
-      }
       bannerIndex = bannerIndex % banners.length;
       const b = banners[bannerIndex];
       document.getElementById("bannerTitle").textContent = b.title;
@@ -255,13 +355,11 @@
         (activeCategory === "All" || p.category === activeCategory) &&
         p.name.toLowerCase().includes(q)
       );
-
       const grid = document.getElementById("productGrid");
       if (!filtered.length) {
         grid.innerHTML = `<p class="col-span-full text-center text-stone-400 py-8 text-sm">No items match your search.</p>`;
         return;
       }
-
       grid.innerHTML = filtered.map(p => `
         <div class="bg-stone-900 rounded-2xl border border-stone-800 p-4 flex items-center justify-between gap-3">
           <div>
@@ -288,7 +386,7 @@
         const prod = products.find(p => p.id === id);
         if (prod) cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
       }
-      saveData();
+      saveLocal();
       updateCartBadge();
     }
 
@@ -297,7 +395,7 @@
       if (!item) return;
       item.qty += delta;
       if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
-      saveData();
+      saveLocal();
       updateCartBadge();
       renderCart();
     }
@@ -338,7 +436,8 @@
       document.getElementById("cartTotal").textContent = `₹${total}`;
     }
 
-    function placeOrder() {
+    // ======= 4. PLACE ORDER (Saves to Firestore -> Rings Staff Instantly) =======
+    async function placeOrder() {
       if (!cart.length) return alert("Add items to your order first.");
       const name = document.getElementById("custName").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
@@ -346,22 +445,95 @@
       const payment = document.getElementById("custPayment").value;
       if (!name || !phone || !address) return alert("Please fill name, phone, and address.");
 
+      const btn = document.getElementById("placeOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "Sending order...";
+
       const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
       const orderId = "KC-" + Date.now().toString().slice(-5);
+      const orderData = {
+        orderId,
+        name,
+        phone,
+        address,
+        payment,
+        items: [...cart],
+        total,
+        status: "Pending",
+        createdAt: Date.now(),
+        time: new Date().toLocaleString()
+      };
 
-      orders.unshift({
-        id: orderId, name, phone, address, payment,
-        items: [...cart], total, status: "Pending", time: new Date().toLocaleString()
-      });
+      try {
+        if (db) {
+          await db.collection("orders").add(orderData);
+        } else {
+          // Local demo mode if Firebase config isn't pasted yet
+          orders.unshift({ ...orderData, docId: "local-" + Date.now() });
+          if (isAdmin) startAlarm(orderData);
+          renderOrdersList();
+        }
+        cart = [];
+        saveLocal();
+        updateCartBadge();
+        closeCart();
+        alert(`Order ${orderId} placed! The cafeteria has been notified.`);
+      } catch (err) {
+        alert("Failed to send order. Please try again.");
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Place Order";
+      }
+    }
 
-      const itemsText = cart.map(i => `• ${i.name} × ${i.qty} (₹${i.price * i.qty})`).join("\n");
-      const msg = `*Kulathinkara Cafeteria — Order ${orderId}*\n\n${itemsText}\n\n*Total:* ₹${total}\n*Payment:* ${payment}\n\n*Name:* ${name}\n*Phone:* ${phone}\n*Address:* ${address}`;
+    // ======= 5. REAL-TIME LISTENER FOR STAFF =======
+    function listenForOrders() {
+      const badge = document.getElementById("liveBadge");
+      if (!db) {
+        badge.textContent = "Demo Mode (Paste Firebase Config)";
+        badge.className = "text-xs px-2.5 py-1 rounded-full bg-amber-950 text-amber-300 border border-amber-700";
+        return;
+      }
 
-      cart = [];
-      saveData();
-      updateCartBadge();
-      closeCart();
-      window.open(`https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+      db.collection("orders")
+        .orderBy("createdAt", "desc")
+        .limit(30)
+        .onSnapshot(snapshot => {
+          badge.textContent = "LIVE";
+          badge.className = "text-xs px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold";
+
+          const newOrders = [];
+          snapshot.forEach(doc => {
+            newOrders.push({ docId: doc.id, ...doc.data() });
+          });
+
+          // Detect newly arrived pending orders and trigger alarm
+          if (initialLoadDone) {
+            const brandNew = newOrders.find(o => !knownOrderIds.has(o.docId) && o.status === "Pending");
+            if (brandNew) startAlarm(brandNew);
+          }
+
+          knownOrderIds = new Set(newOrders.map(o => o.docId));
+          orders = newOrders;
+          initialLoadDone = true;
+          renderOrdersList();
+        }, err => {
+          badge.textContent = "Offline / Error";
+          badge.className = "text-xs px-2.5 py-1 rounded-full bg-red-950 text-red-300 border border-red-700";
+          console.error(err);
+        });
+    }
+
+    async function updateOrderStatus(docId, status) {
+      if (status !== "Pending") stopAlarm();
+      if (db && !docId.startsWith("local-")) {
+        await db.collection("orders").doc(docId).update({ status });
+      } else {
+        const o = orders.find(x => x.docId === docId);
+        if (o) o.status = status;
+        renderOrdersList();
+      }
     }
 
     function addProduct() {
@@ -370,7 +542,7 @@
       const category = document.getElementById("newProdCat").value.trim() || "Special Additions";
       if (!name || !price) return alert("Enter item name and price.");
       products.unshift({ id: Date.now(), name, price, category, inStock: true });
-      saveData();
+      saveLocal();
       document.getElementById("newProdName").value = "";
       document.getElementById("newProdPrice").value = "";
       document.getElementById("newProdCat").value = "";
@@ -380,48 +552,46 @@
     function toggleStock(id) {
       const p = products.find(i => i.id === id);
       if (p) p.inStock = !p.inStock;
-      saveData();
+      saveLocal();
       renderAdmin();
     }
 
     function deleteProduct(id) {
       products = products.filter(p => p.id !== id);
-      saveData();
+      saveLocal();
       renderAdmin();
     }
 
-    function addBanner() {
-      const title = document.getElementById("newBannerTitle").value.trim();
-      const sub = document.getElementById("newBannerSub").value.trim();
-      if (!title) return alert("Enter a banner title.");
-      banners.push({ id: Date.now(), title, sub });
-      saveData();
-      document.getElementById("newBannerTitle").value = "";
-      document.getElementById("newBannerSub").value = "";
-      renderAdmin();
-    }
-
-    function deleteBanner(id) {
-      banners = banners.filter(b => b.id !== id);
-      saveData();
-      renderAdmin();
-    }
-
-    function updateOrderStatus(orderId, status) {
-      const o = orders.find(x => x.id === orderId);
-      if (o) o.status = status;
-      saveData();
-      renderAdmin();
+    function renderOrdersList() {
+      const list = document.getElementById("adminOrderList");
+      if (!list) return;
+      list.innerHTML = !orders.length
+        ? `<p class="text-sm text-stone-400">No orders yet.</p>`
+        : orders.map(o => `
+            <div class="border ${o.status === 'Pending' ? 'border-red-500 bg-red-950/20' : 'border-stone-800 bg-stone-950'} rounded-xl p-3 text-sm space-y-1">
+              <div class="flex justify-between font-bold">
+                <span>${o.orderId} — ${o.name}</span>
+                <span class="text-amber-300">₹${o.total}</span>
+              </div>
+              <p class="text-xs text-stone-400">${o.phone} | ${o.address} | ${o.payment} | ${o.time}</p>
+              <p class="text-xs">${o.items.map(i => `${i.name} × ${i.qty}`).join(", ")}</p>
+              <div class="pt-2 flex flex-wrap items-center justify-between gap-2">
+                <select onchange="updateOrderStatus('${o.docId}', this.value)" class="text-xs border border-stone-700 rounded px-2 py-1 bg-stone-900">
+                  ${["Pending", "Preparing", "Out for Delivery", "Delivered"].map(s =>
+                    `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`
+                  ).join("")}
+                </select>
+                ${o.status === "Pending"
+                  ? `<button onclick="updateOrderStatus('${o.docId}', 'Preparing')" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 text-xs font-bold px-3 py-1 rounded-lg">Accept Order</button>`
+                  : `<span class="text-xs text-emerald-400 font-semibold">${o.status}</span>`
+                }
+              </div>
+            </div>
+          `).join("");
     }
 
     function renderAdmin() {
-      document.getElementById("adminBannerList").innerHTML = banners.map(b => `
-        <div class="flex items-center justify-between bg-stone-950 border border-stone-800 px-3 py-2 rounded-lg text-sm">
-          <div><strong class="text-amber-300">${b.title}</strong> — <span class="text-stone-400">${b.sub}</span></div>
-          <button onclick="deleteBanner(${b.id})" class="text-red-400 text-xs font-semibold">Delete</button>
-        </div>
-      `).join("");
-
+      renderOrdersList();
       document.getElementById("adminProductList").innerHTML = products.map(p => `
         <div class="flex items-center justify-between border-b border-stone-800 pb-2 text-sm">
           <div>
@@ -436,27 +606,6 @@
           </div>
         </div>
       `).join("");
-
-      document.getElementById("adminOrderList").innerHTML = !orders.length
-        ? `<p class="text-sm text-stone-400">No orders yet.</p>`
-        : orders.map(o => `
-            <div class="border border-stone-800 rounded-xl p-3 text-sm space-y-1 bg-stone-950">
-              <div class="flex justify-between font-bold">
-                <span>${o.id} — ${o.name}</span>
-                <span class="text-amber-300">₹${o.total}</span>
-              </div>
-              <p class="text-xs text-stone-400">${o.phone} | ${o.address} | ${o.payment}</p>
-              <p class="text-xs">${o.items.map(i => `${i.name} × ${i.qty}`).join(", ")}</p>
-              <div class="pt-1 flex items-center gap-2">
-                <label class="text-xs font-semibold text-stone-300">Status:</label>
-                <select onchange="updateOrderStatus('${o.id}', this.value)" class="text-xs border border-stone-700 rounded px-2 py-1 bg-stone-900">
-                  ${["Pending", "Preparing", "Out for Delivery", "Delivered"].map(s =>
-                    `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`
-                  ).join("")}
-                </select>
-              </div>
-            </div>
-          `).join("");
     }
 
     function renderAllCustomer() {
@@ -467,6 +616,7 @@
     }
 
     renderAllCustomer();
+    listenForOrders();
   </script>
 </body>
 </html>

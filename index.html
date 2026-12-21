@@ -105,7 +105,7 @@
   <!-- STAFF / ADMIN VIEW -->
   <main id="adminView" class="hidden max-w-4xl mx-auto px-4 py-4 space-y-6">
 
-    <!-- STAFF & DEV AUTH BAR -->
+    <!-- ACCESS CONTROL -->
     <section class="bg-stone-900 p-4 rounded-2xl border border-stone-800 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -124,98 +124,105 @@
           Unlock
         </button>
       </div>
+    </section>
 
-      <!-- BIG DEV COMMAND CONSOLE -->
-      <div id="devConsole" class="hidden pt-4 border-t border-stone-800 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="text-sm font-bold uppercase tracking-wider text-emerald-400">Dev Command Console v2.1</span>
-            <p class="text-[11px] text-stone-400">Live Firestore control for hours, shop, delivery, fees, coupons, menu & promos.</p>
-          </div>
-          <button onclick="runDevCommand('/help')" class="text-xs bg-stone-800 hover:bg-stone-700 border border-stone-600 px-2.5 py-1 rounded-lg text-emerald-300 font-mono">/help</button>
+    <!-- DEDICATED STAFF CONTROLS SECTION -->
+    <section id="staffControlsSection" class="bg-stone-900 p-4 rounded-2xl border border-amber-500/40 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-bold text-base text-amber-400">Staff Controls</h2>
+          <p id="overrideStatusText" class="text-xs text-stone-400">Shop: Auto IST</p>
+          <p id="deliveryOverrideText" class="text-xs text-stone-400">Delivery: Auto IST</p>
         </div>
+        <span class="text-[11px] text-stone-400">Counter &amp; Rider Actions</span>
+      </div>
 
-        <!-- Shop GPS Card -->
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-stone-950 border border-stone-800 p-3 rounded-xl">
-          <div class="text-xs">
-            <p class="font-semibold text-amber-300">Shop GPS & Rules</p>
-            <p id="shopLocationDisplay" class="text-stone-400 font-mono">Not set</p>
-          </div>
-          <div class="flex gap-2">
-            <button onclick="setShopLocationFromGPS()" class="bg-sky-500 hover:bg-sky-400 text-stone-950 text-xs font-bold px-3 py-2 rounded-lg">
-              Use My GPS
-            </button>
-            <button onclick="runDevCommand('/stats')" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-amber-300 text-xs font-bold px-3 py-2 rounded-lg">
-              Stats
-            </button>
-          </div>
-        </div>
-
-        <!-- Quick Dev Action Buttons -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <button onclick="setShopOverride('open')" class="bg-emerald-950 hover:bg-emerald-900 border border-emerald-600 text-emerald-300 text-xs font-bold py-2 rounded-lg">Force Shop OPEN</button>
-          <button onclick="setShopOverride('closed')" class="bg-red-950 hover:bg-red-900 border border-red-600 text-red-300 text-xs font-bold py-2 rounded-lg">Force Shop CLOSED</button>
-          <button onclick="setDeliveryOverride('open')" class="bg-sky-950 hover:bg-sky-900 border border-sky-600 text-sky-300 text-xs font-bold py-2 rounded-lg">Force Delivery ON</button>
-          <button onclick="setDeliveryOverride('closed')" class="bg-orange-950 hover:bg-orange-900 border border-orange-600 text-orange-300 text-xs font-bold py-2 rounded-lg">Force Delivery OFF</button>
-        </div>
-
-        <!-- Command Input -->
-        <div class="flex gap-2">
-          <input id="devCmdInput" type="text" placeholder="/sethours 9 16 22  |  /setfee 30 10  |  /promo Eid Special | Free delivery!"
-            onkeydown="if(event.key==='Enter') runDevCommand()"
-            class="flex-1 border border-emerald-700/60 bg-stone-950 rounded-xl px-3.5 py-2.5 text-sm font-mono text-emerald-300" />
-          <button onclick="runDevCommand()" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-xs px-5 py-2.5 rounded-xl">
-            Run
-          </button>
-        </div>
-
-        <!-- Reference Pills -->
-        <div class="flex flex-wrap gap-1.5 text-[11px] font-mono">
-          <button onclick="fillDevCmd('/sethours 9 16 22')" class="bg-stone-950 border border-stone-800 px-2 py-1 rounded text-stone-300 hover:text-emerald-300">/sethours</button>
-          <button onclick="fillDevCmd('/setshop 12.50754 75.09589')" class="bg-stone-950 border border-stone-800 px-2 py-1 rounded text-stone-300 hover:text-emerald-300">/setshop</button>
-          <button onclick="fillDevCmd('/setfee 30 10')" class="bg-stone-950 border border-stone-800 px-2 py-1 rounded text-stone-300 hover:text-emerald-300">/setfee</button>
-          <button onclick="fillDevCmd('/maxkm 10')" class="bg-stone-950 border border-stone-800 px-2 py-1 rounded text-stone-300 hover:text-emerald-300">/maxkm</button>
-          <button onclick="fillDevCmd('/minorder 299')" class="bg-stone-950 border border-stone-800 px-2 py-1 rounded text-stone-300 hover:text-emerald-300">/minorder</button>
-          <button onclick="fillDevCmd('/freedel 1499')" class="bg-stone-950 border border-stone-800 px-2 py-1 rounded text-stone-300 hover:text-emerald-300">/freedel</button>
-          <button onclick="fillDevCmd('/shop auto')" class="bg-stone-950 border border-stone-800 px-2 py-1 rounded text-stone-300 hover:text-emerald-300">/shop</button>
-          <button onclick="fillDevCmd('/delivery auto')" class="bg-stone-950 border border-stone-800 px-2 py-1 rounded text-stone-300 hover:text-emerald-300">/delivery</button>
-          <button onclick="fillDevCmd('/coupon KULATHI10 10')" class="bg-stone-950 border border-stone-800 px-2 py-1 rounded text-stone-300 hover:text-emerald-300">/coupon</button>
-          <button onclick="fillDevCmd('/clearlog')" class="bg-stone-950 border border-stone-800 px-2 py-1 rounded text-stone-300 hover:text-emerald-300">/clearlog</button>
-        </div>
-
-        <!-- Console Output Terminal -->
-        <div id="devConsoleLog" class="bg-black/80 border border-stone-800 rounded-xl p-3 h-40 overflow-y-auto font-mono text-xs text-emerald-300 space-y-1">
-          <p class="text-stone-500">Dev console ready. Type /help for all commands.</p>
-        </div>
-        <p class="text-[11px] text-stone-400">Staff UIDs live in Firestore <code>staffUsers/{uid}</code> with <code>{"role":"staff"}</code> or <code>{"role":"dev"}</code>.</p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-bold">
+        <button id="modeAutoBtn" onclick="setShopOverride('auto')" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 py-2 rounded-lg">Shop: Auto IST</button>
+        <button id="modeOpenBtn" onclick="setShopOverride('open')" class="bg-emerald-950 hover:bg-emerald-900 border border-emerald-600 text-emerald-300 py-2 rounded-lg">Shop: Keep Open</button>
+        <button id="modeClosedBtn" onclick="setShopOverride('closed')" class="bg-red-950 hover:bg-red-900 border border-red-600 text-red-300 py-2 rounded-lg">Shop: Force Closed</button>
+        <button id="delAutoBtn" onclick="setDeliveryOverride('auto')" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 py-2 rounded-lg">Delivery: Auto IST</button>
+        <button id="delOpenBtn" onclick="setDeliveryOverride('open')" class="bg-sky-950 hover:bg-sky-900 border border-sky-600 text-sky-300 py-2 rounded-lg">Delivery: Keep ON</button>
+        <button id="delClosedBtn" onclick="setDeliveryOverride('closed')" class="bg-orange-950 hover:bg-orange-900 border border-orange-600 text-orange-300 py-2 rounded-lg">Delivery: Force OFF</button>
       </div>
     </section>
 
-    <!-- Staff Shop & Delivery Overrides -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <div class="bg-stone-900 p-4 rounded-2xl border border-amber-500/40 space-y-2.5">
+    <!-- DEDICATED DEV COMMAND DECK SECTION -->
+    <section id="devConsole" class="hidden bg-stone-900 p-4 rounded-2xl border border-emerald-600/50 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="font-bold text-sm text-amber-400">Shop Open / Closed</h2>
-          <p id="overrideStatusText" class="text-xs text-stone-400">Auto IST</p>
+          <h2 class="font-bold text-base text-emerald-400">Dev Command Deck</h2>
+          <p id="shopLocationDisplay" class="text-[11px] text-stone-400 font-mono">Not set</p>
         </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button id="modeAutoBtn" onclick="setShopOverride('auto')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-600 bg-stone-800 text-stone-200">Auto IST</button>
-          <button id="modeOpenBtn" onclick="setShopOverride('open')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-emerald-600 bg-emerald-950 text-emerald-300">Keep Open</button>
-          <button id="modeClosedBtn" onclick="setShopOverride('closed')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-red-600 bg-red-950 text-red-300">Force Closed</button>
+        <div class="flex gap-2">
+          <button onclick="executeCommand('/help')" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-emerald-300 text-xs font-mono px-3 py-1.5 rounded-lg">All Commands (/help)</button>
+          <button onclick="executeCommand('/clearlog')" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-300 text-xs font-mono px-3 py-1.5 rounded-lg">Clear Log</button>
         </div>
       </div>
 
-      <div class="bg-stone-900 p-4 rounded-2xl border border-sky-500/40 space-y-2.5">
-        <div>
-          <h2 class="font-bold text-sm text-sky-400">Delivery Open / Closed</h2>
-          <p id="deliveryOverrideText" class="text-xs text-stone-400">Auto IST</p>
+      <!-- Instant No-Arg Dev Buttons -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold">
+        <button onclick="setShopLocationFromGPS()" class="bg-sky-500 hover:bg-sky-400 text-stone-950 py-2 rounded-lg">GPS: Use Mine</button>
+        <button onclick="executeCommand('/stats')" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-amber-300 py-2 rounded-lg">/stats</button>
+        <button onclick="executeCommand('/staffinfo')" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-emerald-300 py-2 rounded-lg">/staffinfo</button>
+        <button onclick="executeCommand('/shop auto')" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 py-2 rounded-lg">/shop auto</button>
+      </div>
+
+      <!-- Parameterized Dev Command Buttons -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
+          <input id="devHoursVal" value="9 16 22" class="w-24 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
+          <button onclick="executeCommand('/sethours ' + val('devHoursVal'))" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Set Hours</button>
         </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button id="delAutoBtn" onclick="setDeliveryOverride('auto')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-600 bg-stone-800 text-stone-200">Auto IST</button>
-          <button id="delOpenBtn" onclick="setDeliveryOverride('open')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-sky-600 bg-sky-950 text-sky-300">Keep ON</button>
-          <button id="delClosedBtn" onclick="setDeliveryOverride('closed')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-orange-600 bg-orange-950 text-orange-300">Force OFF</button>
+        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
+          <input id="devGpsVal" value="12.50754 75.09589" class="flex-1 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
+          <button onclick="executeCommand('/setshop ' + val('devGpsVal'))" class="bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Set GPS</button>
+        </div>
+        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
+          <input id="devFeeVal" value="30 10" class="w-24 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
+          <button onclick="executeCommand('/setfee ' + val('devFeeVal'))" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Set Fee</button>
+        </div>
+        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
+          <input id="devRadiusVal" value="10" class="w-16 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
+          <button onclick="executeCommand('/maxkm ' + val('devRadiusVal'))" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Max km</button>
+        </div>
+        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
+          <input id="devMinVal" value="299" class="w-20 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
+          <button onclick="executeCommand('/minorder ' + val('devMinVal'))" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Min Order</button>
+        </div>
+        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
+          <input id="devFreeVal" value="1499" class="w-20 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
+          <button onclick="executeCommand('/freedel ' + val('devFreeVal'))" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Free Del ₹</button>
+        </div>
+        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
+          <input id="devCouponVal" value="KULATHI10 10" class="flex-1 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
+          <button onclick="executeCommand('/coupon ' + val('devCouponVal'))" class="bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Coupon</button>
+        </div>
+        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
+          <input id="devPromoVal" value="Eid Special | Free delivery!" class="flex-1 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
+          <button onclick="executeCommand('/promo ' + val('devPromoVal'))" class="bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Promo</button>
+        </div>
+        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
+          <input id="devStockVal" value="Shawarma off" class="flex-1 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
+          <button onclick="executeCommand('/stock ' + val('devStockVal'))" class="bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Stock</button>
+        </div>
+        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
+          <input id="devPriceVal" value="Shawarma 95" class="flex-1 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
+          <button onclick="executeCommand('/price ' + val('devPriceVal'))" class="bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Price</button>
         </div>
       </div>
+
+      <!-- Raw Command Box -->
+      <div class="flex gap-2">
+        <input id="devCmdInput" type="text" placeholder="Type any /command..." onkeydown="if(event.key==='Enter') executeCommand()"
+          class="flex-1 border border-emerald-700/60 bg-stone-950 rounded-xl px-3.5 py-2 text-sm font-mono text-emerald-300" />
+        <button onclick="executeCommand()" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-xs px-5 py-2 rounded-xl">Run</button>
+      </div>
+
+      <!-- Expanded Log -->
+      <pre id="devConsoleLog" class="bg-black/85 border border-stone-800 rounded-xl p-3 h-56 overflow-y-auto font-mono text-xs text-emerald-300 whitespace-pre-wrap">Dev console ready. Click "All Commands (/help)".
+</pre>
+      <p class="text-[11px] text-stone-400">Staff UIDs live in Firestore <code>staffUsers/{uid}</code> with <code>{"role":"staff"}</code> or <code>{"role":"dev"}</code>.</p>
     </section>
 
     <!-- Kitchen Stats Strip -->
@@ -281,7 +288,7 @@
 
     <!-- Manage Menu -->
     <section class="bg-stone-900 p-4 rounded-2xl border border-stone-800 space-y-3">
-      <h2 class="font-bold text-lg text-amber-400">Menu & Availability</h2>
+      <h2 class="font-bold text-lg text-amber-400">Menu &amp; Availability</h2>
       <div id="adminProductList" class="space-y-2"></div>
     </section>
   </main>
@@ -306,7 +313,7 @@
               Use My GPS
             </button>
           </div>
-          <p id="custLocationStatus" class="text-[11px] text-stone-400">Tap "Use My GPS" to check distance limit & fee.</p>
+          <p id="custLocationStatus" class="text-[11px] text-stone-400">Tap "Use My GPS" to check distance limit &amp; fee.</p>
         </div>
 
         <!-- Promo Code -->
@@ -505,9 +512,9 @@
       }
 
       const ov = document.getElementById("overrideStatusText");
-      if (ov) ov.textContent = `Mode: ${sched.shopModeLabel}`;
+      if (ov) ov.textContent = `Shop: ${sched.shopModeLabel}`;
       const dov = document.getElementById("deliveryOverrideText");
-      if (dov) dov.textContent = `Mode: ${sched.deliveryModeLabel}`;
+      if (dov) dov.textContent = `Delivery: ${sched.deliveryModeLabel}`;
 
       const toggleRing = (id, on) => {
         const el = document.getElementById(id);
@@ -574,6 +581,7 @@
     }
 
     function setShopLocationFromGPS() {
+      if (!currentUser?.isStaff) return alert("Sign in as Staff or Dev first.");
       if (!navigator.geolocation) return alert("GPS not supported.");
       navigator.geolocation.getCurrentPosition(pos => {
         shopConfig.lat = pos.coords.latitude;
@@ -625,18 +633,31 @@
     let ordersUnsubscribe = null;
     let customerTrackerUnsubscribe = null;
 
+    const val = id => (document.getElementById(id)?.value || "").trim();
+
+    const ALL_DEV_COMMANDS = [
+      "/sethours <drinksStart> <bbqStart> <close>  (0-23 IST)",
+      "/setshop <lat> <lng>",
+      "/setfee <base> <perKm>",
+      "/maxkm <km>",
+      "/minorder <₹>",
+      "/freedel <₹>",
+      "/shop <auto|open|closed>",
+      "/delivery <auto|open|closed>",
+      "/promo <Title> | <Subtitle>",
+      "/coupon <CODE> <₹off>",
+      "/stock <itemName> <on|off>",
+      "/price <itemName> <₹>",
+      "/stats",
+      "/staffinfo",
+      "/clearlog"
+    ];
+
     function devLog(msg) {
       const box = document.getElementById("devConsoleLog");
       if (!box) return;
-      const p = document.createElement("p");
-      p.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
-      box.appendChild(p);
+      box.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`;
       box.scrollTop = box.scrollHeight;
-    }
-
-    function fillDevCmd(cmd) {
-      const inp = document.getElementById("devCmdInput");
-      if (inp) { inp.value = cmd; inp.focus(); }
     }
 
     async function initAuthAndListeners() {
@@ -676,6 +697,7 @@
         ? `Signed in as ${currentUser.email} (${currentUser.role.toUpperCase()})`
         : (currentUser?.email ? `${currentUser.email} is not in staffUsers.` : "Not logged in — sign in with Staff or Dev Email/Password.");
       if (logged) updateShopLocationUI();
+      renderAdmin();
     }
 
     async function loginStaff() {
@@ -695,17 +717,26 @@
       await auth.signOut();
     }
 
-    async function runDevCommand(overrideRaw) {
+    async function executeCommand(overrideRaw) {
       if (currentUser?.role !== "dev") return;
       const inp = document.getElementById("devCmdInput");
-      const raw = (overrideRaw ?? inp.value).trim();
+      const raw = (overrideRaw ?? inp?.value ?? "").trim();
       if (!raw) return;
+      if (raw.toLowerCase() === "/help") {
+        devLog("Available Dev Commands:\n  " + ALL_DEV_COMMANDS.join("\n  "));
+        if (!overrideRaw && inp) inp.value = "";
+        return;
+      }
+      await runDevCommand(raw);
+      if (!overrideRaw && inp) inp.value = "";
+    }
+
+    async function runDevCommand(raw) {
+      if (currentUser?.role !== "dev") return;
       const parts = raw.split(/\s+/);
       const cmd = parts[0].toLowerCase();
 
-      if (cmd === "/help") {
-        devLog("Commands: /sethours drinksStart bbqStart close | /setshop lat lng | /setfee base perKm | /maxkm n | /minorder n | /freedel n | /shop auto|open|closed | /delivery auto|open|closed | /promo Title | Sub | /coupon CODE ₹ | /stock name on|off | /price name ₹ | /stats | /clearlog | /staffinfo");
-      } else if (cmd === "/sethours") {
+      if (cmd === "/sethours") {
         const dH = Number(parts[1]), bH = Number(parts[2]), cH = Number(parts[3]);
         if ([dH, bH, cH].some(n => Number.isNaN(n) || n < 0 || n > 23)) return devLog("Usage: /sethours <drinksStart 0-23> <bbqStart 0-23> <close 0-23>");
         shopConfig.drinksStartHour = dH; shopConfig.bbqDeliveryStartHour = bH; shopConfig.closeHour = cH;
@@ -773,11 +804,10 @@
       } else if (cmd === "/staffinfo") {
         devLog(`UID: ${currentUser.uid} | Role: ${currentUser.role}`);
       } else if (cmd === "/clearlog") {
-        document.getElementById("devConsoleLog").innerHTML = "";
+        document.getElementById("devConsoleLog").textContent = "";
       } else {
         devLog(`Unknown command: ${cmd}. Try /help`);
       }
-      if (!overrideRaw && inp) inp.value = "";
     }
 
     // ======= 4. SOUND ENGINE =======
@@ -1233,6 +1263,7 @@
     }
 
     function addProduct() {
+      if (!currentUser?.isStaff) return alert("Sign in as Staff or Dev first.");
       const name = document.getElementById("newProdName").value.trim();
       const price = Number(document.getElementById("newProdPrice").value);
       const category = document.getElementById("newProdCat").value.trim() || "Special Additions";
@@ -1243,8 +1274,18 @@
       renderAdmin();
     }
 
-    function toggleStock(id) { const p = products.find(i => i.id === id); if (p) p.inStock = !p.inStock; saveLocal(); renderAdmin(); }
-    function deleteProduct(id) { products = products.filter(p => p.id !== id); saveLocal(); renderAdmin(); }
+    function toggleStock(id) {
+      if (!currentUser?.isStaff) return alert("Sign in as Staff or Dev first.");
+      const p = products.find(i => i.id === id);
+      if (p) p.inStock = !p.inStock;
+      saveLocal(); renderAdmin();
+    }
+
+    function deleteProduct(id) {
+      if (!currentUser?.isStaff) return alert("Sign in as Staff or Dev first.");
+      products = products.filter(p => p.id !== id);
+      saveLocal(); renderAdmin();
+    }
 
     function renderOrdersList() {
       const list = document.getElementById("adminOrderList");
@@ -1274,13 +1315,15 @@
     }
 
     function renderAdmin() {
-      renderOrdersList(); renderStats(); updateShopLocationUI(); updateScheduleUI(); updateAuthUI();
+      const canManage = !!currentUser?.isStaff;
+      document.getElementById("staffControlsSection").classList.toggle("opacity-60", !canManage);
+      renderOrdersList(); renderStats(); updateShopLocationUI(); updateScheduleUI();
       document.getElementById("adminProductList").innerHTML = products.map(p => `
         <div class="flex items-center justify-between border-b border-stone-800 pb-2 text-sm">
           <div><p class="font-semibold">${p.name} <span class="text-stone-400 font-normal">(${p.category})</span></p><p class="text-amber-300 font-medium">₹${p.price}</p></div>
           <div class="flex items-center gap-2">
-            <button onclick="toggleStock(${p.id})" class="px-2.5 py-1 rounded text-xs font-semibold ${p.inStock ? 'bg-emerald-950 text-emerald-300 border border-emerald-700' : 'bg-red-950 text-red-300 border border-red-700'}">${p.inStock ? 'Available' : 'Sold Out'}</button>
-            <button onclick="deleteProduct(${p.id})" class="text-red-400 text-xs font-semibold">Remove</button>
+            <button ${canManage ? "" : "disabled"} onclick="toggleStock(${p.id})" class="px-2.5 py-1 rounded text-xs font-semibold ${p.inStock ? 'bg-emerald-950 text-emerald-300 border border-emerald-700' : 'bg-red-950 text-red-300 border border-red-700'} disabled:opacity-50">${p.inStock ? 'Available' : 'Sold Out'}</button>
+            <button ${canManage ? "" : "disabled"} onclick="deleteProduct(${p.id})" class="text-red-400 text-xs font-semibold disabled:opacity-50">Remove</button>
           </div>
         </div>
       `).join("");

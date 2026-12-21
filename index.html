@@ -25,8 +25,11 @@
   <header class="bg-amber-950/95 border-b border-amber-700/40 sticky top-0 z-30 backdrop-blur">
     <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div>
-        <h1 class="text-lg font-bold tracking-wide text-amber-400">KULATHINKARA CAFETERIA</h1>
-        <p class="text-xs text-amber-100/80 italic">Good Food... Good Mood...</p>
+        <div class="flex items-center gap-2">
+          <h1 class="text-lg font-bold tracking-wide text-amber-400">KULATHINKARA CAFETERIA</h1>
+          <span id="shopStatusPill" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-stone-800 text-stone-300">Checking...</span>
+        </div>
+        <p id="hoursSubtext" class="text-xs text-amber-100/80 italic">Good Food... Good Mood...</p>
       </div>
       <div class="flex items-center gap-2">
         <button id="toggleAdminBtn" onclick="toggleView()"
@@ -44,6 +47,12 @@
   <!-- CUSTOMER VIEW -->
   <main id="customerView" class="max-w-4xl mx-auto px-4 py-4 space-y-5">
 
+    <!-- Status Notice (Closed / Delivery Hours / BBQ Window) -->
+    <section id="statusNotice" class="rounded-2xl border border-amber-500/40 bg-stone-900 px-4 py-3 text-xs text-amber-100 flex flex-wrap items-center justify-between gap-2">
+      <span id="statusNoticeText">Loading IST schedule...</span>
+      <span id="istClock" class="font-mono text-amber-300 font-semibold"></span>
+    </section>
+
     <!-- Active Order Live Tracker (Shows after customer places an order) -->
     <section id="customerTracker" class="hidden rounded-2xl border border-emerald-500/50 bg-emerald-950/40 p-4 space-y-2">
       <div class="flex items-center justify-between">
@@ -57,7 +66,7 @@
 
     <!-- Rotating Ads / Promo Banner -->
     <section class="relative overflow-hidden rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-700 via-orange-700 to-red-800 text-white p-5 shadow-lg">
-      <p class="text-xs uppercase tracking-widest font-semibold text-amber-200">Free Delivery Above ₹1499</p>
+      <p class="text-xs uppercase tracking-widest font-semibold text-amber-200">Min Delivery ₹299 • Free ≥ ₹1499 • Up to 10 km</p>
       <h2 id="bannerTitle" class="text-xl font-bold mt-1"></h2>
       <p id="bannerSub" class="text-sm mt-1 text-amber-50/95"></p>
       <div id="bannerDots" class="flex gap-1.5 mt-3"></div>
@@ -127,6 +136,25 @@
       </div>
     </section>
 
+    <!-- Staff Shop Open / Closed Override -->
+    <section class="bg-stone-900 p-4 rounded-2xl border border-amber-500/40 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="font-bold text-base text-amber-400">Shop Open / Closed Control</h2>
+        <p id="overrideStatusText" class="text-xs text-stone-400">Auto (9 AM–10 PM drinks/tea • 4 PM–10 PM BBQ & delivery)</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="modeAutoBtn" onclick="setShopOverride('auto')" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-stone-600 bg-stone-800 text-stone-200">
+          Auto IST
+        </button>
+        <button id="modeOpenBtn" onclick="setShopOverride('open')" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-emerald-600 bg-emerald-950 text-emerald-300">
+          Keep Open
+        </button>
+        <button id="modeClosedBtn" onclick="setShopOverride('closed')" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-red-600 bg-red-950 text-red-300">
+          Force Closed
+        </button>
+      </div>
+    </section>
+
     <!-- Sound Alert Control -->
     <section class="bg-stone-900 p-4 rounded-2xl border border-amber-500/40 flex flex-wrap items-center justify-between gap-3">
       <div>
@@ -189,13 +217,13 @@
         <!-- Customer Location Picker -->
         <div class="bg-stone-900 border border-stone-800 rounded-xl p-2.5 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold text-amber-300">Delivery Location</span>
+            <span class="text-xs font-semibold text-amber-300">Delivery Location (Max 10 km)</span>
             <button onclick="getCustomerLocation()" type="button"
               class="bg-sky-500 hover:bg-sky-400 text-stone-950 text-[11px] font-bold px-2.5 py-1 rounded-lg">
               Use My GPS
             </button>
           </div>
-          <p id="custLocationStatus" class="text-[11px] text-stone-400">Tap "Use My GPS" to calculate exact distance fee.</p>
+          <p id="custLocationStatus" class="text-[11px] text-stone-400">Tap "Use My GPS" to check 10 km limit & fee.</p>
         </div>
 
         <!-- Totals Breakdown -->
@@ -212,7 +240,7 @@
             <span>Total</span>
             <span id="cartTotal" class="text-amber-400">₹0</span>
           </div>
-          <p id="freeDeliveryHint" class="text-[11px] text-emerald-400"></p>
+          <p id="deliveryRuleMsg" class="text-[11px] text-emerald-400"></p>
         </div>
 
         <input id="custName" type="text" placeholder="Your Name" class="w-full border border-stone-700 bg-stone-900 rounded-lg px-3 py-2 text-sm" />
@@ -234,43 +262,160 @@
   <!-- Firebase SDKs (v10 Compat for single-file use) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
 
   <script>
-    // ======= 1. PASTE YOUR FIREBASE CONFIG HERE =======
+    // ======= 1. FIREBASE CONFIG =======
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyCNyR5xsjy6A8X3-pqmwT1zOQZwzEvfulY",
+      authDomain: "kulathinkara-cafeteria.firebaseapp.com",
+      projectId: "kulathinkara-cafeteria",
+      storageBucket: "kulathinkara-cafeteria.firebasestorage.app",
+      messagingSenderId: "537978489674",
+      appId: "1:537978489674:web:c319e3bca827817ecc8fb3",
+      measurementId: "G-JW4G94PKSC"
     };
 
     let db = null;
     try {
-      if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
-        firebase.initializeApp(firebaseConfig);
-        db = firebase.firestore();
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      if (typeof firebase.analytics === "function") {
+        firebase.analytics();
       }
     } catch (e) {
       console.error("Firebase init failed:", e);
     }
 
-    // ======= 2. SHOP LOCATION & DELIVERY FEE CONFIG =======
+    // ======= 2. SHOP LOCATION, RULES & IST SCHEDULE =======
     const FREE_DELIVERY_MIN = 1499;
+    const MIN_DELIVERY_ORDER = 299;
+    const MAX_DELIVERY_KM = 10;
+
     let shopConfig = JSON.parse(localStorage.getItem("kc_shop_config")) || {
-      lat: 12.5000,   // Default fallback lat (update with /setshop or GPS button)
-      lng: 74.9800,   // Default fallback lng
-      baseFee: 20,    // Base delivery fee (₹) for orders below ₹1499
-      perKmFee: 10    // Extra charge per km (₹)
+      lat: 12.5000,
+      lng: 74.9800,
+      baseFee: 20,
+      perKmFee: 10,
+      openMode: "auto" // "auto" | "open" | "closed"
     };
-    let customerCoords = null; // { lat, lng }
+    let customerCoords = null;
     let activeCustomerOrderId = localStorage.getItem("kc_last_order_doc") || null;
+
+    function getISTMinutesAndLabel() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).formatToParts(now);
+      const hour = Number(parts.find(p => p.type === "hour").value);
+      const minute = Number(parts.find(p => p.type === "minute").value);
+      const label = new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      }).format(now);
+      return { minutes: hour * 60 + minute, label };
+    }
+
+    function getScheduleState() {
+      const { minutes, label } = getISTMinutesAndLabel();
+      const drinksStart = 9 * 60;      // 9:00 AM IST
+      const bbqDeliveryStart = 16 * 60; // 4:00 PM IST
+      const closeTime = 22 * 60;        // 10:00 PM IST
+
+      const inDrinksWindow = minutes >= drinksStart && minutes < closeTime;
+      const inBbqAndDeliveryWindow = minutes >= bbqDeliveryStart && minutes < closeTime;
+
+      let shopOpen = inDrinksWindow;
+      let deliveryOpen = inBbqAndDeliveryWindow;
+      let bbqOpen = inBbqAndDeliveryWindow;
+      let modeLabel = "Auto IST";
+
+      if (shopConfig.openMode === "open") {
+        shopOpen = true;
+        deliveryOpen = true;
+        bbqOpen = true;
+        modeLabel = "Forced Open";
+      } else if (shopConfig.openMode === "closed") {
+        shopOpen = false;
+        deliveryOpen = false;
+        bbqOpen = false;
+        modeLabel = "Forced Closed";
+      }
+
+      return { shopOpen, deliveryOpen, bbqOpen, modeLabel, istLabel: label };
+    }
+
+    function isCategoryAvailable(category, sched) {
+      if (!sched.shopOpen) return false;
+      if (category === "BBQ & Shawarma") return sched.bbqOpen;
+      return true;
+    }
+
+    function updateScheduleUI() {
+      const sched = getScheduleState();
+      const pill = document.getElementById("shopStatusPill");
+      const sub = document.getElementById("hoursSubtext");
+      const notice = document.getElementById("statusNoticeText");
+      const clock = document.getElementById("istClock");
+
+      if (clock) clock.textContent = `${sched.istLabel} IST • ${sched.modeLabel}`;
+      if (sub) sub.textContent = "Drinks/Tea 9 AM–10 PM • BBQ & Delivery 4 PM–10 PM IST";
+
+      if (pill) {
+        if (sched.shopOpen) {
+          pill.textContent = sched.deliveryOpen ? "OPEN + DELIVERY" : "DRINKS/TEA ONLY";
+          pill.className = "text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-950 text-emerald-300 border border-emerald-700";
+        } else {
+          pill.textContent = "CLOSED";
+          pill.className = "text-[10px] px-2 py-0.5 rounded-full font-bold bg-red-950 text-red-300 border border-red-700";
+        }
+      }
+
+      if (notice) {
+        if (!sched.shopOpen) {
+          notice.textContent = "Cafeteria is currently closed. Reopens at 9:00 AM IST (BBQ & delivery at 4:00 PM IST).";
+        } else if (!sched.deliveryOpen) {
+          notice.textContent = "Morning/Afternoon counter open for juices, lime & tea. Al Faham, Shawarma & delivery start at 4:00 PM IST.";
+        } else {
+          notice.textContent = "Delivery & full menu active (up to 10 km • min delivery ₹299 • free delivery ≥ ₹1499).";
+        }
+      }
+
+      const overrideText = document.getElementById("overrideStatusText");
+      if (overrideText) {
+        overrideText.textContent = `Current mode: ${sched.modeLabel} (IST: ${sched.istLabel})`;
+      }
+
+      const mode = shopConfig.openMode || "auto";
+      const setActive = (id, active) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.classList.toggle("ring-2", active);
+        btn.classList.toggle("ring-amber-300", active);
+      };
+      setActive("modeAutoBtn", mode === "auto");
+      setActive("modeOpenBtn", mode === "open");
+      setActive("modeClosedBtn", mode === "closed");
+    }
+
+    async function setShopOverride(mode) {
+      if (!currentUser) return alert("Log in as Staff or Dev first.");
+      shopConfig.openMode = mode;
+      await saveShopConfig();
+      updateScheduleUI();
+      renderProducts();
+      renderCart();
+    }
 
     function updateShopLocationUI() {
       const el = document.getElementById("shopLocationDisplay");
       if (el) {
-        el.textContent = `${shopConfig.lat.toFixed(5)}, ${shopConfig.lng.toFixed(5)} | Fee: ₹${shopConfig.baseFee} + ₹${shopConfig.perKmFee}/km (Free ≥ ₹${FREE_DELIVERY_MIN})`;
+        el.textContent = `${shopConfig.lat.toFixed(5)}, ${shopConfig.lng.toFixed(5)} | Fee: ₹${shopConfig.baseFee} + ₹${shopConfig.perKmFee}/km (Max ${MAX_DELIVERY_KM} km)`;
       }
     }
 
@@ -278,20 +423,23 @@
       localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
       updateShopLocationUI();
       if (db) {
-        await db.collection("settings").doc("shop").set(shopConfig);
+        await db.collection("settings").doc("shop").set(shopConfig, { merge: true });
       }
     }
 
     async function loadShopConfigFromFirestore() {
       if (!db) return;
       try {
-        const doc = await db.collection("settings").doc("shop").get();
-        if (doc.exists) {
-          shopConfig = { ...shopConfig, ...doc.data() };
-          localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
-          updateShopLocationUI();
-          renderCart();
-        }
+        db.collection("settings").doc("shop").onSnapshot(doc => {
+          if (doc.exists) {
+            shopConfig = { ...shopConfig, ...doc.data() };
+            localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
+            updateShopLocationUI();
+            updateScheduleUI();
+            renderProducts();
+            renderCart();
+          }
+        });
       } catch (e) {
         console.error("Failed to load shop config:", e);
       }
@@ -317,14 +465,17 @@
       navigator.geolocation.getCurrentPosition(pos => {
         customerCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         const km = calculateDistanceKm(shopConfig.lat, shopConfig.lng, customerCoords.lat, customerCoords.lng);
-        status.textContent = `Location locked! Distance from shop: ${km.toFixed(1)} km`;
+        if (km > MAX_DELIVERY_KM) {
+          status.textContent = `Outside delivery zone (${km.toFixed(1)} km > ${MAX_DELIVERY_KM} km limit).`;
+        } else {
+          status.textContent = `Location locked! Distance from shop: ${km.toFixed(1)} km`;
+        }
         renderCart();
       }, () => {
         status.textContent = "Location permission denied. Enable GPS to calculate fee.";
       }, { enableHighAccuracy: true });
     }
 
-    // Haversine formula for distance in km
     function calculateDistanceKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
       const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -336,12 +487,23 @@
     }
 
     function getDeliveryBreakdown(subtotal) {
-      if (subtotal === 0) return { distanceKm: 0, fee: 0, isFree: true };
-      if (subtotal >= FREE_DELIVERY_MIN) return { distanceKm: customerCoords ? calculateDistanceKm(shopConfig.lat, shopConfig.lng, customerCoords.lat, customerCoords.lng) : 0, fee: 0, isFree: true };
-      if (!customerCoords) return { distanceKm: null, fee: shopConfig.baseFee, isFree: false };
-      const km = calculateDistanceKm(shopConfig.lat, shopConfig.lng, customerCoords.lat, customerCoords.lng);
-      const fee = Math.round(shopConfig.baseFee + (km * shopConfig.perKmFee));
-      return { distanceKm: km, fee, isFree: false };
+      const distanceKm = customerCoords
+        ? calculateDistanceKm(shopConfig.lat, shopConfig.lng, customerCoords.lat, customerCoords.lng)
+        : null;
+      const outOfRange = distanceKm !== null && distanceKm > MAX_DELIVERY_KM;
+      const belowMinimum = subtotal > 0 && subtotal < MIN_DELIVERY_ORDER;
+
+      if (subtotal === 0) {
+        return { distanceKm: 0, fee: 0, isFree: true, outOfRange: false, belowMinimum: false };
+      }
+      if (subtotal >= FREE_DELIVERY_MIN) {
+        return { distanceKm, fee: 0, isFree: true, outOfRange, belowMinimum: false };
+      }
+      if (distanceKm === null) {
+        return { distanceKm: null, fee: shopConfig.baseFee, isFree: false, outOfRange: false, belowMinimum };
+      }
+      const fee = Math.round(shopConfig.baseFee + (distanceKm * shopConfig.perKmFee));
+      return { distanceKm, fee, isFree: false, outOfRange, belowMinimum };
     }
 
     // ======= 3. DEV & STAFF ACCESS =======
@@ -585,8 +747,8 @@
     ];
 
     const defaultBanners = [
-      { id: 1, title: "Hot Al Faham & Shawarma Evening", sub: "Free delivery on orders ₹1499 and above!" },
-      { id: 2, title: "Avil Milk Special & Shakes", sub: "Beat the heat with Sharjah, Tender Coconut, and Avil Milk Special." }
+      { id: 1, title: "Hot Al Faham & Shawarma Evening", sub: "BBQ & delivery from 4 PM–10 PM IST • Free delivery ≥ ₹1499." },
+      { id: 2, title: "Juices, Shakes & Tea from 9 AM IST", sub: "Min delivery ₹299 • Up to 10 km from Kulathinkara Cafeteria." }
     ];
 
     let products = JSON.parse(localStorage.getItem("kc_products")) || defaultProducts;
@@ -643,6 +805,7 @@
     }
 
     function renderProducts() {
+      const sched = getScheduleState();
       const q = document.getElementById("searchInput").value.toLowerCase();
       const filtered = products.filter(p =>
         (activeCategory === "All" || p.category === activeCategory) &&
@@ -653,19 +816,27 @@
         grid.innerHTML = `<p class="col-span-full text-center text-stone-400 py-8 text-sm">No items match your search.</p>`;
         return;
       }
-      grid.innerHTML = filtered.map(p => `
-        <div class="bg-stone-900 rounded-2xl border border-stone-800 p-4 flex items-center justify-between gap-3">
-          <div>
-            <span class="text-[10px] uppercase tracking-wider text-amber-400/90 font-semibold">${p.category}</span>
-            <h3 class="font-semibold text-sm text-stone-100 mt-0.5">${p.name}</h3>
-            <p class="font-bold text-amber-300 text-sm mt-1">₹${p.price}</p>
+      grid.innerHTML = filtered.map(p => {
+        const windowOk = isCategoryAvailable(p.category, sched);
+        const canAdd = p.inStock && windowOk;
+        const badgeLabel = !p.inStock
+          ? "Sold Out"
+          : (p.category === "BBQ & Shawarma" && sched.shopOpen && !sched.bbqOpen ? "From 4 PM IST" : "Closed");
+
+        return `
+          <div class="bg-stone-900 rounded-2xl border border-stone-800 p-4 flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] uppercase tracking-wider text-amber-400/90 font-semibold">${p.category}</span>
+              <h3 class="font-semibold text-sm text-stone-100 mt-0.5">${p.name}</h3>
+              <p class="font-bold text-amber-300 text-sm mt-1">₹${p.price}</p>
+            </div>
+            ${canAdd
+              ? `<button onclick="addToCart(${p.id})" class="bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs px-3 py-1.5 rounded-lg font-bold shrink-0">+ Add</button>`
+              : `<span class="text-[11px] bg-red-950 text-red-300 border border-red-800 px-2.5 py-1 rounded-lg font-medium shrink-0">${badgeLabel}</span>`
+            }
           </div>
-          ${p.inStock
-            ? `<button onclick="addToCart(${p.id})" class="bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs px-3 py-1.5 rounded-lg font-bold shrink-0">+ Add</button>`
-            : `<span class="text-[11px] bg-red-950 text-red-300 border border-red-800 px-2.5 py-1 rounded-lg font-medium shrink-0">Sold Out</span>`
-          }
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function updateCartBadge() {
@@ -673,12 +844,11 @@
     }
 
     function addToCart(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod || !prod.inStock || !isCategoryAvailable(prod.category, getScheduleState())) return;
       const existing = cart.find(i => i.id === id);
       if (existing) existing.qty++;
-      else {
-        const prod = products.find(p => p.id === id);
-        if (prod) cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
-      }
+      else cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
       saveLocal();
       updateCartBadge();
     }
@@ -703,13 +873,17 @@
     }
 
     function renderCart() {
+      const sched = getScheduleState();
+      const btn = document.getElementById("placeOrderBtn");
       const container = document.getElementById("cartItems");
+
       if (!cart.length) {
         container.innerHTML = `<p class="text-center text-stone-400 text-sm py-10">Your order list is empty.</p>`;
         document.getElementById("cartSubtotal").textContent = "₹0";
         document.getElementById("cartDeliveryFee").textContent = "₹0";
         document.getElementById("cartTotal").textContent = "₹0";
-        document.getElementById("freeDeliveryHint").textContent = "";
+        document.getElementById("deliveryRuleMsg").textContent = `Min delivery order: ₹${MIN_DELIVERY_ORDER} • Max distance: ${MAX_DELIVERY_KM} km`;
+        if (btn) btn.disabled = true;
         return;
       }
 
@@ -738,13 +912,42 @@
         (d.distanceKm !== null ? `Delivery Fee (${d.distanceKm.toFixed(1)} km)` : "Delivery Fee (tap GPS for exact)");
       document.getElementById("cartDeliveryFee").textContent = d.isFree ? "FREE" : `₹${d.fee}`;
       document.getElementById("cartTotal").textContent = `₹${subtotal + d.fee}`;
-      document.getElementById("freeDeliveryHint").textContent =
-        d.isFree ? "You unlocked FREE delivery!" : `Add ₹${FREE_DELIVERY_MIN - subtotal} more for FREE delivery.`;
+
+      const msgEl = document.getElementById("deliveryRuleMsg");
+      let blockReason = "";
+      if (!sched.deliveryOpen) {
+        blockReason = "Delivery is closed right now (4 PM–10 PM IST).";
+      } else if (d.belowMinimum) {
+        blockReason = `Add ₹${MIN_DELIVERY_ORDER - subtotal} more (₹${MIN_DELIVERY_ORDER} minimum for delivery).`;
+      } else if (d.outOfRange) {
+        blockReason = `Delivery unavailable beyond ${MAX_DELIVERY_KM} km (${d.distanceKm.toFixed(1)} km).`;
+      }
+
+      if (blockReason) {
+        msgEl.className = "text-[11px] text-red-400 font-semibold";
+        msgEl.textContent = blockReason;
+        if (btn) btn.disabled = true;
+      } else {
+        msgEl.className = "text-[11px] text-emerald-400";
+        msgEl.textContent = d.isFree
+          ? "You unlocked FREE delivery!"
+          : `Add ₹${FREE_DELIVERY_MIN - subtotal} more for FREE delivery.`;
+        if (btn) btn.disabled = false;
+      }
     }
 
     // ======= 6. PLACE ORDER & CUSTOMER TRACKER =======
     async function placeOrder() {
       if (!cart.length) return alert("Add items to your order first.");
+      const sched = getScheduleState();
+      if (!sched.deliveryOpen) return alert("Delivery is only available from 4:00 PM to 10:00 PM IST (or when staff forces Open).");
+
+      const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      if (subtotal < MIN_DELIVERY_ORDER) return alert(`Minimum delivery order is ₹${MIN_DELIVERY_ORDER}.`);
+
+      const d = getDeliveryBreakdown(subtotal);
+      if (d.outOfRange) return alert(`Sorry, delivery is only available within ${MAX_DELIVERY_KM} km.`);
+
       const name = document.getElementById("custName").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
       const address = document.getElementById("custAddress").value.trim();
@@ -755,8 +958,6 @@
       btn.disabled = true;
       btn.textContent = "Sending order...";
 
-      const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-      const d = getDeliveryBreakdown(subtotal);
       const total = subtotal + d.fee;
       const orderId = "KC-" + Date.now().toString().slice(-5);
       const orderData = {
@@ -959,6 +1160,7 @@
       renderOrdersList();
       renderStaffList();
       updateShopLocationUI();
+      updateScheduleUI();
       document.getElementById("adminProductList").innerHTML = products.map(p => `
         <div class="flex items-center justify-between border-b border-stone-800 pb-2 text-sm">
           <div>
@@ -980,12 +1182,17 @@
       renderCategories();
       renderProducts();
       updateCartBadge();
+      updateScheduleUI();
     }
 
     renderAllCustomer();
     listenForOrders();
     loadStaffFromFirestore();
     loadShopConfigFromFirestore();
+    setInterval(() => {
+      updateScheduleUI();
+      if (!isAdmin) renderProducts();
+    }, 30000);
   </script>
 </body>
 </html>

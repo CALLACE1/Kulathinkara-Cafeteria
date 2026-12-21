@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -23,7 +23,7 @@
         extend: {
           fontFamily: {
             display: ['"Fraunces"', 'Georgia', 'serif'],
-            sans: ['"Inter"', '"Noto Sans Malayalam"', 'system-ui', 'sans-serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace'],
           },
         },
@@ -59,40 +59,37 @@
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="text-sm font-bold flex items-center gap-2">
         <span class="h-2.5 w-2.5 rounded-full bg-white animate-ping"></span>
-        <span data-i18n="newOrderAlert">NEW ORDER:</span>
+        <span>NEW ORDER:</span>
         <span id="alarmOrderText" class="font-mono"></span>
         <span id="alarmEscalationNote" class="text-[11px] bg-black/25 px-2 py-0.5 rounded-full font-mono"></span>
       </div>
       <div class="flex gap-2">
-        <button onclick="stopAlarm(); stopOrderVoice();" class="bg-white text-red-700 font-bold text-xs px-3.5 py-1.5 rounded-xl" data-i18n="acceptStop">Accept / Stop</button>
-        <button onclick="turnOffSoundCompletely()" class="bg-stone-950/80 text-amber-200 font-bold text-xs px-3 py-1.5 rounded-xl border border-white/20" data-i18n="soundOff">Sound Off</button>
+        <button onclick="stopAlarm(); stopOrderVoice();" class="bg-white text-red-700 font-bold text-xs px-3.5 py-1.5 rounded-xl">Accept / Stop</button>
+        <button onclick="turnOffSoundCompletely()" class="bg-stone-950/80 text-amber-200 font-bold text-xs px-3 py-1.5 rounded-xl border border-white/20">Sound Off</button>
       </div>
     </div>
   </div>
 
   <!-- Top Bar -->
   <header class="sticky top-0 z-30 surface border-b border-amber-500/20">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
       <div class="min-w-0">
-        <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center gap-1.5 flex-wrap">
           <h1 class="font-display text-lg sm:text-xl font-extrabold tracking-tight text-amber-300">Kulathinkara</h1>
-          <span id="shopStatusPill" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-stone-800 text-stone-300">...</span>
-          <span id="deliveryStatusPill" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-stone-800 text-stone-300">...</span>
+          <span id="shopStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-800 text-stone-300">...</span>
+          <span id="deliveryStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-800 text-stone-300">...</span>
         </div>
-        <p id="hoursSubtext" class="text-[11px] text-stone-400 truncate"></p>
+        <p id="hoursSubtext" class="hidden sm:block text-[11px] text-stone-400 truncate"></p>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button onclick="toggleLanguage()" class="bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold px-2.5 py-2 rounded-xl border border-white/10">
-          <span id="langToggleLabel">മലയാളം</span>
-        </button>
-        <button onclick="toggleVoiceAssistant()" id="voiceToggleBtn" class="bg-stone-800 hover:bg-stone-700 text-emerald-300 text-xs font-bold px-2.5 py-2 rounded-xl border border-emerald-500/30">
-          🔊 <span id="voiceToggleLabel">Voice</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="toggleVoiceAssistant()" id="voiceToggleBtn" class="bg-stone-800 hover:bg-stone-700 text-emerald-300 text-xs font-bold px-2.5 py-2 rounded-xl border border-emerald-500/30" title="Toggle voice reader">
+          🔊 <span class="hidden sm:inline">Voice</span>
         </button>
         <button id="installAppBtn" onclick="installPWA()" class="hidden bg-emerald-400 text-stone-950 text-xs font-bold px-3 py-2 rounded-xl">Install</button>
-        <button id="toggleAdminBtn" onclick="toggleView()" class="bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-white/10" data-i18n="staffDev">Staff / Dev</button>
+        <button id="toggleAdminBtn" onclick="toggleView()" class="bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-white/10">Staff / Dev</button>
         <button onclick="openCart()" class="bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs sm:text-sm font-extrabold px-3 py-2 rounded-xl flex items-center gap-1.5">
-          <span data-i18n="cart">Cart</span>
+          <span>Cart</span>
           <span id="cartCount" class="font-mono bg-stone-950 text-amber-300 text-[11px] px-1.5 py-0.5 rounded-full">0</span>
         </button>
       </div>
@@ -106,7 +103,11 @@
         <span id="statusNoticeText" class="text-amber-100 font-medium"></span>
         <span id="offerStripBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold"></span>
       </div>
-      <span id="istClock" class="font-mono text-amber-300"></span>
+      <div class="flex items-center gap-2">
+        <a id="callStaffBtn" href="#" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-bold px-2.5 py-1 rounded-lg">📞 Call</a>
+        <a id="waStaffBtn" target="_blank" rel="noopener" href="#" class="bg-green-500/20 border border-green-400/50 text-green-200 font-bold px-2.5 py-1 rounded-lg">💬 WhatsApp</a>
+        <span id="istClock" class="font-mono text-amber-300"></span>
+      </div>
     </section>
 
     <section id="customerTracker" class="hidden rounded-2xl border border-emerald-500/40 bg-emerald-950/30 p-4 space-y-3">
@@ -150,8 +151,8 @@
 
     <section class="surface rounded-2xl p-4 space-y-2.5">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-amber-300" data-i18n="recentOrders">Recent Orders</h3>
-        <button onclick="openCart()" class="text-xs font-semibold text-emerald-300 hover:underline" data-i18n="openCart">Open Cart</button>
+        <h3 class="text-sm font-bold text-amber-300">Recent Orders</h3>
+        <button onclick="openCart()" class="text-xs font-semibold text-emerald-300 hover:underline">Open Cart</button>
       </div>
       <div id="customerOrderHistory" class="space-y-2 text-xs"></div>
     </section>
@@ -160,7 +161,7 @@
   <!-- Mobile Bottom Cart Dock -->
   <div id="floatingCartBar" class="hidden sm:hidden fixed inset-x-3 bottom-3 z-30">
     <button onclick="openCart()" class="w-full bg-amber-400 text-stone-950 font-extrabold px-4 py-3.5 rounded-2xl shadow-2xl flex items-center justify-between text-sm">
-      <span><span id="floatCartCount" class="font-mono bg-stone-950 text-amber-300 px-2 py-0.5 rounded-lg mr-2">0</span><span data-i18n="viewOrder">View Order</span></span>
+      <span><span id="floatCartCount" class="font-mono bg-stone-950 text-amber-300 px-2 py-0.5 rounded-lg mr-2">0</span>View Order</span>
       <span id="floatCartSubtotal" class="font-mono">₹0</span>
     </button>
   </div>
@@ -170,33 +171,33 @@
     <section class="surface rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300" data-i18n="account">Account</h2>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300">Account</h2>
           <p id="authStatus" class="text-xs text-stone-400">Sign in with Staff or Dev credentials.</p>
         </div>
         <div class="flex gap-2">
           <button id="copyUidBtn" onclick="copyCurrentUid()" class="hidden text-xs font-mono bg-stone-800 px-3 py-1.5 rounded-xl border border-white/10 text-amber-200">Copy UID</button>
-          <button id="logoutBtn" onclick="logoutStaff()" class="hidden text-xs font-semibold bg-stone-800 px-3 py-1.5 rounded-xl" data-i18n="logout">Logout</button>
+          <button id="logoutBtn" onclick="logoutStaff()" class="hidden text-xs font-semibold bg-stone-800 px-3 py-1.5 rounded-xl">Logout</button>
         </div>
       </div>
       <div id="loginBox" class="flex flex-wrap gap-2">
         <input id="loginEmail" type="email" placeholder="Email" class="flex-1 min-w-[180px] rounded-xl bg-stone-950 border border-white/10 px-3.5 py-2 text-sm" />
         <input id="loginPassword" type="password" placeholder="Password" onkeydown="if(event.key==='Enter') loginStaff()" class="w-44 rounded-xl bg-stone-950 border border-white/10 px-3.5 py-2 text-sm" />
-        <button onclick="loginStaff()" class="bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-sm px-5 py-2 rounded-xl" data-i18n="signIn">Sign In</button>
+        <button onclick="loginStaff()" class="bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-sm px-5 py-2 rounded-xl">Sign In</button>
       </div>
     </section>
 
     <section id="staffControlsSection" class="surface rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 flex-wrap">
-          <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300" data-i18n="shiftCounter">Shift &amp; Counter</h2>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300">Shift &amp; Counter</h2>
           <span id="shiftBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-stone-800 text-stone-400">OFF DUTY</span>
           <span id="overrideStatusText" class="text-xs text-stone-400 font-mono"></span>
           <span id="deliveryOverrideText" class="text-xs text-stone-400 font-mono"></span>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button id="startWorkBtn" onclick="setStaffShift(true)" class="bg-emerald-400 hover:bg-emerald-300 text-stone-950 text-xs font-extrabold px-3.5 py-2 rounded-xl" data-i18n="startWork">Start Work</button>
-          <button id="endWorkBtn" onclick="setStaffShift(false)" class="bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold px-3.5 py-2 rounded-xl border border-white/10" data-i18n="endWork">End Work</button>
-          <button onclick="toggleStockInfoPanel()" class="bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/40 text-xs font-bold px-3.5 py-2 rounded-xl" data-i18n="stockSummary">Stock Summary</button>
+          <button id="startWorkBtn" onclick="setStaffShift(true)" class="bg-emerald-400 hover:bg-emerald-300 text-stone-950 text-xs font-extrabold px-3.5 py-2 rounded-xl">Start Work</button>
+          <button id="endWorkBtn" onclick="setStaffShift(false)" class="bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold px-3.5 py-2 rounded-xl border border-white/10">End Work</button>
+          <button onclick="toggleStockInfoPanel()" class="bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/40 text-xs font-bold px-3.5 py-2 rounded-xl">Stock Summary</button>
         </div>
       </div>
 
@@ -259,20 +260,25 @@
         </div>
 
         <div class="bg-stone-950 rounded-xl p-3 border border-white/10 space-y-2">
-          <p class="font-semibold text-amber-200">Banner Offer</p>
-          <input id="cfgPromoTitle" type="text" placeholder="Offer Title" class="w-full bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5" />
-          <div class="flex gap-2">
-            <input id="cfgPromoSub" type="text" placeholder="Offer Subtitle" class="flex-1 bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5" />
-            <button onclick="savePromoButtons()" class="bg-emerald-400 text-stone-950 font-bold px-3 py-1.5 rounded-lg">Update Banner</button>
+          <p class="font-semibold text-amber-200">Staff Contact (Call &amp; WhatsApp)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="cfgStaffPhone" type="tel" placeholder="Call # (e.g. 919876543210)" class="w-full bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
+            <input id="cfgStaffWa" type="tel" placeholder="WhatsApp # (e.g. 919876543210)" class="w-full bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
           </div>
+          <button onclick="saveContactButtons()" class="w-full bg-emerald-400 text-stone-950 font-bold py-1.5 rounded-lg">Save Call / WhatsApp</button>
         </div>
 
         <div class="bg-stone-950 rounded-xl p-3 border border-white/10 space-y-2">
-          <p class="font-semibold text-amber-200">Promo Coupon</p>
+          <p class="font-semibold text-amber-200">Banner Offer &amp; Coupon</p>
+          <div class="flex gap-2">
+            <input id="cfgPromoTitle" type="text" placeholder="Offer Title" class="flex-1 bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5" />
+            <button onclick="savePromoButtons()" class="bg-emerald-400 text-stone-950 font-bold px-3 py-1.5 rounded-lg">Banner</button>
+          </div>
+          <input id="cfgPromoSub" type="text" placeholder="Offer Subtitle" class="w-full bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5" />
           <div class="flex gap-2">
             <input id="cfgCouponCode" type="text" placeholder="CODE" class="flex-1 bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono uppercase" />
-            <input id="cfgCouponOff" type="number" placeholder="₹ Off" class="w-24 bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
-            <button onclick="saveCouponButtons()" class="bg-emerald-400 text-stone-950 font-bold px-3 py-1.5 rounded-lg">Save Code</button>
+            <input id="cfgCouponOff" type="number" placeholder="₹ Off" class="w-20 bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
+            <button onclick="saveCouponButtons()" class="bg-emerald-400 text-stone-950 font-bold px-3 py-1.5 rounded-lg">Save</button>
           </div>
         </div>
       </div>
@@ -294,12 +300,12 @@
 
     <section class="surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="text-sm font-bold text-amber-300" data-i18n="alertControls">Alert Controls</h2>
+        <h2 class="text-sm font-bold text-amber-300">Alert Controls</h2>
         <p id="soundStatusText" class="text-xs text-stone-400">5s burst • repeats every 5m • stays active until off.</p>
       </div>
       <div class="flex flex-wrap gap-2">
         <button id="enableSoundBtn" onclick="enableSound()" class="bg-emerald-400 text-stone-950 text-xs font-bold px-3.5 py-2 rounded-xl">Enable Sound</button>
-        <button onclick="turnOffSoundCompletely()" class="bg-red-950 border border-red-700 text-red-200 text-xs font-bold px-3.5 py-2 rounded-xl" data-i18n="soundOff">Sound Off</button>
+        <button onclick="turnOffSoundCompletely()" class="bg-red-950 border border-red-700 text-red-200 text-xs font-bold px-3.5 py-2 rounded-xl">Sound Off</button>
         <button id="enablePushBtn" onclick="registerStaffPushToken()" class="bg-amber-400 text-stone-950 text-xs font-bold px-3.5 py-2 rounded-xl">Push Alerts</button>
         <button onclick="playFiveSecondBurst()" class="bg-stone-800 border border-white/10 text-xs font-semibold px-3 py-2 rounded-xl">Test 5s</button>
       </div>
@@ -308,7 +314,7 @@
     <section class="surface rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <h2 class="text-base font-bold text-amber-300" data-i18n="liveOrders">Live Orders</h2>
+          <h2 class="text-base font-bold text-amber-300">Live Orders</h2>
           <span id="liveBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-stone-800 text-stone-300">Connecting...</span>
         </div>
         <div class="flex gap-1.5 text-xs">
@@ -322,7 +328,7 @@
     </section>
 
     <section class="surface rounded-2xl p-4 space-y-4">
-      <h2 class="text-base font-bold text-amber-300" data-i18n="menuManage">Menu, Price &amp; Stock</h2>
+      <h2 class="text-base font-bold text-amber-300">Menu, Price &amp; Stock</h2>
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
         <input id="newProdName" type="text" placeholder="Item name" class="rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-sm" />
         <input id="newProdPrice" type="number" placeholder="Price ₹" class="rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-sm font-mono" />
@@ -338,8 +344,8 @@
     <div class="surface rounded-2xl w-full max-w-lg p-5 space-y-3">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="font-bold text-base text-amber-300" data-i18n="pickMapTitle">Choose Delivery Pin on Map</h3>
-          <p class="text-xs text-stone-400" data-i18n="pickMapSub">Tap anywhere or drag the pin — no fake address names needed.</p>
+          <h3 class="font-bold text-base text-amber-300">Choose Delivery Pin on Map</h3>
+          <p class="text-xs text-stone-400">Tap anywhere or drag the pin — no fake address names needed.</p>
         </div>
         <button onclick="closeMapModal()" class="text-stone-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
@@ -348,7 +354,7 @@
         <span id="mapPickedCoords" class="font-mono text-amber-300"></span>
         <div class="flex gap-2">
           <button type="button" onclick="centerMapOnGPS()" class="bg-sky-400 text-stone-950 font-bold px-3 py-1.5 rounded-xl">My GPS</button>
-          <button type="button" onclick="confirmMapLocation()" class="bg-emerald-400 text-stone-950 font-extrabold px-4 py-1.5 rounded-xl" data-i18n="confirmPin">Confirm Pin</button>
+          <button type="button" onclick="confirmMapLocation()" class="bg-emerald-400 text-stone-950 font-extrabold px-4 py-1.5 rounded-xl">Confirm Pin</button>
         </div>
       </div>
     </div>
@@ -394,21 +400,20 @@
   <div id="cartModal" class="hidden fixed inset-0 z-40 bg-black/75 flex justify-end">
     <div class="bg-stone-950 border-l border-white/10 w-full max-w-md h-full flex flex-col">
       <div class="p-4 border-b border-white/10 flex items-center justify-between">
-        <h2 class="font-bold text-lg text-amber-300" data-i18n="yourOrder">Your Order</h2>
+        <h2 class="font-bold text-lg text-amber-300">Your Order</h2>
         <button onclick="closeCart()" class="text-stone-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
       <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
       <div class="p-4 border-t border-white/10 bg-stone-900/90 space-y-2.5 overflow-y-auto max-h-[68vh]">
-        <!-- Map Pin Selector -->
         <div class="bg-stone-950 border border-white/10 rounded-xl p-2.5 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span id="cartLocTitle" class="text-xs font-semibold text-amber-300"></span>
             <div class="flex gap-1.5">
-              <button onclick="openMapPicker()" type="button" class="bg-amber-400 text-stone-950 text-[11px] font-extrabold px-2.5 py-1 rounded-lg" data-i18n="pickOnMap">Pick on Map</button>
+              <button onclick="openMapPicker()" type="button" class="bg-amber-400 text-stone-950 text-[11px] font-extrabold px-2.5 py-1 rounded-lg">Pick on Map</button>
               <button onclick="getCustomerLocation()" type="button" class="bg-sky-400 text-stone-950 text-[11px] font-bold px-2.5 py-1 rounded-lg">GPS</button>
             </div>
           </div>
-          <p id="custLocationStatus" class="text-[11px] text-stone-400" data-i18n="mapHint">Pin your exact spot on the map so riders find you easily.</p>
+          <p id="custLocationStatus" class="text-[11px] text-stone-400">Pin your exact spot on the map so riders find you easily.</p>
         </div>
 
         <div class="flex gap-2">
@@ -434,7 +439,7 @@
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
               <button id="recordVoiceBtn" type="button" onclick="toggleVoiceRecording()" class="bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">
-                🎙️ <span id="recordVoiceLabel" data-i18n="recordVoice">Record Voice Note</span>
+                🎙️ <span id="recordVoiceLabel">Record Voice Note</span>
               </button>
               <button id="clearVoiceBtn" type="button" onclick="clearVoiceNote()" class="hidden bg-stone-800 text-stone-300 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg">✕</button>
             </div>
@@ -447,7 +452,12 @@
           <option value="Cash on Delivery">Cash on Delivery (COD)</option>
           <option value="UPI on Delivery">UPI on Delivery</option>
         </select>
-        <button id="placeOrderBtn" onclick="placeOrder()" class="w-full bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-extrabold py-2.5 rounded-xl" data-i18n="placeOrder">Place Order</button>
+        <button id="placeOrderBtn" onclick="placeOrder()" class="w-full bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-extrabold py-2.5 rounded-xl">Place Order</button>
+
+        <div class="flex justify-center gap-2 pt-1 text-xs">
+          <a id="cartCallStaffBtn" href="#" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-bold px-3 py-1.5 rounded-lg">📞 Call Shop</a>
+          <a id="cartWaStaffBtn" target="_blank" rel="noopener" href="#" class="bg-green-500/20 border border-green-400/50 text-green-200 font-bold px-3 py-1.5 rounded-lg">💬 WhatsApp</a>
+        </div>
       </div>
     </div>
   </div>
@@ -462,69 +472,15 @@
   <script>
     const VAPID_PUBLIC_KEY = "<YOUR_WEB_PUSH_VAPID_KEY>";
 
-    // ======= BILINGUAL (EN / ML) & VOICE ASSISTANT =======
-    const I18N = {
-      en: {
-        newOrderAlert: "NEW ORDER:", acceptStop: "Accept / Stop", soundOff: "Sound Off",
-        staffDev: "Staff / Dev", cart: "Cart", recentOrders: "Recent Orders", openCart: "Open Cart",
-        viewOrder: "View Order", account: "Account", logout: "Logout", signIn: "Sign In",
-        shiftCounter: "Shift & Counter", startWork: "Start Work", endWork: "End Work",
-        stockSummary: "Stock Summary", alertControls: "Alert Controls", liveOrders: "Live Orders",
-        menuManage: "Menu, Price & Stock", pickMapTitle: "Choose Delivery Pin on Map",
-        pickMapSub: "Tap anywhere or drag the pin — no fake address names needed.",
-        confirmPin: "Confirm Pin", yourOrder: "Your Order", pickOnMap: "Pick on Map",
-        mapHint: "Pin your exact spot on the map so riders find you easily.",
-        recordVoice: "Record Voice Note", placeOrder: "Place Order", listen: "Listen",
-        status: { Pending: "Pending", Preparing: "Preparing", "Out for Delivery": "Out for Delivery", Delivered: "Delivered", Cancelled: "Cancelled" }
-      },
-      ml: {
-        newOrderAlert: "പുതിയ ഓർഡർ:", acceptStop: "സ്വീകരിക്കുക / നിർത്തുക", soundOff: "ശബ്ദം ഓഫ്",
-        staffDev: "സ്റ്റാഫ് / ഡെവ്", cart: "കാർട്ട്", recentOrders: "സമീപകാല ഓർഡറുകൾ", openCart: "കാർട്ട് തുറക്കുക",
-        viewOrder: "ഓർഡർ കാണുക", account: "അക്കൗണ്ട്", logout: "ലോഗ്ഔട്ട്", signIn: "ലോഗിൻ",
-        shiftCounter: "ഷിഫ്റ്റ് & കൗണ്ടർ", startWork: "ജോലി തുടങ്ങുക", endWork: "ജോലി അവസാനിപ്പിക്കുക",
-        stockSummary: "സ്റ്റോക്ക് വിവരം", alertControls: "അലേർട്ട് നിയന്ത്രണം", liveOrders: "തത്സമയ ഓർഡറുകൾ",
-        menuManage: "മെനു, വില & സ്റ്റോക്ക്", pickMapTitle: "മാപ്പിൽ ഡെലിവറി പിൻ തിരഞ്ഞെടുക്കുക",
-        pickMapSub: "മാപ്പിൽ ടാപ്പ് ചെയ്യുക അല്ലെങ്കിൽ പിൻ നീക്കുക — വ്യാജ വിലാസം വേണ്ട.",
-        confirmPin: "പിൻ ഉറപ്പിക്കുക", yourOrder: "നിങ്ങളുടെ ഓർഡർ", pickOnMap: "മാപ്പിൽ തിരഞ്ഞെടുക്കുക",
-        mapHint: "റൈഡർക്ക് എളുപ്പത്തിൽ എത്താൻ മാപ്പിൽ കൃത്യമായ സ്ഥലം പിൻ ചെയ്യുക.",
-        recordVoice: "ശബ്ദക്കുറിപ്പ് റെക്കോർഡ് ചെയ്യുക", placeOrder: "ഓർഡർ നൽകുക", listen: "കേൾക്കുക",
-        status: { Pending: "കാത്തിരിക്കുന്നു", Preparing: "തയ്യാറാക്കുന്നു", "Out for Delivery": "ഡെലിവറിക്ക് പുറപ്പെട്ടു", Delivered: "വിതരണം ചെയ്തു", Cancelled: "റദ്ദാക്കി" }
-      }
-    };
-
-    let currentLang = localStorage.getItem("kc_lang") || "en";
+    // ======= ENGLISH VOICE ASSISTANT =======
     let voiceAssistantEnabled = localStorage.getItem("kc_voice_enabled") !== "false";
 
-    function t(key) {
-      return I18N[currentLang]?.[key] || I18N.en[key] || key;
-    }
-    function applyLanguageUI() {
-      document.documentElement.lang = currentLang === "ml" ? "ml" : "en";
-      document.getElementById("langToggleLabel").textContent = currentLang === "en" ? "മലയാളം" : "English";
-      document.getElementById("voiceToggleLabel").textContent = currentLang === "ml" ? "ശബ്ദം" : "Voice";
-      document.getElementById("voiceToggleBtn").classList.toggle("opacity-50", !voiceAssistantEnabled);
-      document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
-    }
-    function toggleLanguage() {
-      currentLang = currentLang === "en" ? "ml" : "en";
-      localStorage.setItem("kc_lang", currentLang);
-      applyLanguageUI();
-      renderOrdersList();
-      if (orders.length && activeCustomerOrderId) {
-        const cur = orders.find(o => o.docId === activeCustomerOrderId);
-        if (cur) renderCustomerTracker(cur);
-      }
-    }
     function toggleVoiceAssistant() {
       voiceAssistantEnabled = !voiceAssistantEnabled;
       localStorage.setItem("kc_voice_enabled", String(voiceAssistantEnabled));
       if (!voiceAssistantEnabled) stopOrderVoice();
-      applyLanguageUI();
-      showToast(voiceAssistantEnabled ? "Voice assistant ON" : "Voice assistant OFF", "emerald");
-    }
-    function pickMalayalamVoice() {
-      if (!("speechSynthesis" in window)) return null;
-      return (speechSynthesis.getVoices() || []).find(v => /ml/i.test(v.lang)) || null;
+      voiceToggleBtn.classList.toggle("opacity-50", !voiceAssistantEnabled);
+      showToast(voiceAssistantEnabled ? "Voice reader ON" : "Voice reader OFF", "emerald");
     }
     function stopOrderVoice() {
       if ("speechSynthesis" in window) speechSynthesis.cancel();
@@ -533,14 +489,10 @@
       if (!voiceAssistantEnabled || !("speechSynthesis" in window) || !order) return;
       stopOrderVoice();
       const itemsText = (order.items || []).map(i => `${i.name} ${i.qty}`).join(", ");
-      const mlVoice = pickMalayalamVoice();
-      const text = (currentLang === "ml" && mlVoice)
-        ? `പുതിയ ഓർഡർ ${order.orderId}. ${order.name}. സാധനങ്ങൾ: ${itemsText}. ആകെ തുക ${order.total} രൂപ.`
-        : `New order ${order.orderId}. ${order.name}. Items: ${itemsText}. Total ${order.total} rupees.`;
+      const text = `New order ${order.orderId}. ${order.name}. Items: ${itemsText}. Total ${order.total} rupees.`;
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = (currentLang === "ml" && mlVoice) ? mlVoice.lang : "en-IN";
-      if (currentLang === "ml" && mlVoice) utter.voice = mlVoice;
-      utter.rate = 0.92;
+      utter.lang = "en-IN";
+      utter.rate = 0.94;
       speechSynthesis.speak(utter);
     }
 
@@ -594,6 +546,7 @@
       lat: 12.50754, lng: 75.09589, baseFee: 30, perKmFee: 10, maxKm: 10,
       minDeliveryOrder: 299, freeDeliveryMin: 1499, drinksStartHour: 9,
       bbqDeliveryStartHour: 16, closeHour: 22, openMode: "auto", deliveryMode: "auto",
+      staffPhone: "", staffWhatsapp: "",
       coupons: { KULATHI10: 10, BBQ50: 50 }, customBanner: null
     };
     let shopConfig = { ...defaultShopConfig, ...(JSON.parse(localStorage.getItem("kc_shop_config")) || {}) };
@@ -601,6 +554,31 @@
     let customerOrderHistory = JSON.parse(localStorage.getItem("kc_order_history")) || [];
     let favorites = new Set(JSON.parse(localStorage.getItem("kc_favorites")) || []);
     let appliedCoupon = null, pendingCancelDocId = null, pendingPriceProductId = null, orderFilter = "all", staffOnShift = false;
+
+    function normalizePhone(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      return digits.length === 10 ? `91${digits}` : digits;
+    }
+    function buildContactLinks(phoneRaw, waRaw, text = "") {
+      const phone = normalizePhone(phoneRaw);
+      const wa = normalizePhone(waRaw || phoneRaw);
+      const msg = encodeURIComponent(text);
+      return {
+        telHref: phone ? `tel:+${phone}` : "",
+        waHref: wa ? `https://wa.me/${wa}${text ? `?text=${msg}` : ""}` : ""
+      };
+    }
+    function syncStaffContactButtons() {
+      const { telHref, waHref } = buildContactLinks(shopConfig.staffPhone, shopConfig.staffWhatsapp, "Hi Kulathinkara Cafeteria, I need help with my order.");
+      [["callStaffBtn", telHref], ["cartCallStaffBtn", telHref], ["waStaffBtn", waHref], ["cartWaStaffBtn", waHref]].forEach(([id, href]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.href = href || "#";
+        el.classList.toggle("pointer-events-none", !href);
+        el.classList.toggle("opacity-40", !href);
+      });
+    }
 
     const formatHour12 = (h) => { const hour = ((Number(h) % 24) + 24) % 24; return `${hour % 12 === 0 ? 12 : hour % 12} ${hour >= 12 ? "PM" : "AM"}`; };
     function getISTMinutesAndLabel() {
@@ -627,6 +605,7 @@
       setV("cfgDrinksHour", shopConfig.drinksStartHour ?? 9); setV("cfgBbqHour", shopConfig.bbqDeliveryStartHour ?? 16); setV("cfgCloseHour", shopConfig.closeHour ?? 22);
       setV("cfgBaseFee", shopConfig.baseFee ?? 30); setV("cfgPerKm", shopConfig.perKmFee ?? 10); setV("cfgMinOrder", shopConfig.minDeliveryOrder ?? 299);
       setV("cfgFreeMin", shopConfig.freeDeliveryMin ?? 1499); setV("cfgMaxKm", shopConfig.maxKm ?? 10);
+      setV("cfgStaffPhone", shopConfig.staffPhone || ""); setV("cfgStaffWa", shopConfig.staffWhatsapp || "");
       const firstCoupon = Object.entries(shopConfig.coupons || {})[0];
       if (firstCoupon) { setV("cfgCouponCode", firstCoupon[0]); setV("cfgCouponOff", firstCoupon[1]); }
       if (shopConfig.customBanner) { setV("cfgPromoTitle", shopConfig.customBanner.title || ""); setV("cfgPromoSub", shopConfig.customBanner.sub || ""); }
@@ -640,10 +619,10 @@
       document.getElementById("istClock").textContent = `${sched.istLabel} IST`;
       document.getElementById("hoursSubtext").textContent = `Counter ${dLabel}–${cLabel} • BBQ & Delivery ${bLabel}–${cLabel} IST • ${maxKm} km`;
       const pill = document.getElementById("shopStatusPill"), delPill = document.getElementById("deliveryStatusPill");
-      pill.textContent = sched.shopOpen ? (currentLang === "ml" ? "തുറന്നിരിക്കുന്നു" : "OPEN") : (currentLang === "ml" ? "അടച്ചു" : "CLOSED");
-      pill.className = sched.shopOpen ? "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700" : "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-red-950 text-red-300 border border-red-700";
-      delPill.textContent = sched.deliveryOpen ? (currentLang === "ml" ? "ഡെലിവറി ഓൺ" : "DELIVERY ON") : (currentLang === "ml" ? "ഡെലിവറി ഓഫ്" : "DELIVERY OFF");
-      delPill.className = sched.deliveryOpen ? "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-700" : "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-stone-800 text-stone-400";
+      pill.textContent = sched.shopOpen ? "OPEN" : "CLOSED";
+      pill.className = sched.shopOpen ? "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700" : "text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-950 text-red-300 border border-red-700";
+      delPill.textContent = sched.deliveryOpen ? "DELIVERY ON" : "DELIVERY OFF";
+      delPill.className = sched.deliveryOpen ? "text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-700" : "text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-800 text-stone-400";
       document.getElementById("statusNoticeText").textContent = !sched.shopOpen ? `Closed • Opens ${dLabel} IST` : (!sched.deliveryOpen ? `Counter open • Delivery ${bLabel}–${cLabel} IST` : `Delivery active • Min ₹${minOrder} • Free ≥ ₹${freeMin}`);
       document.getElementById("offerStripBadge").textContent = coupons || `Free ≥ ₹${freeMin}`;
       document.getElementById("bannerMeta").textContent = `Min ₹${minOrder} • Free ≥ ₹${freeMin} • Max ${maxKm} km • ${bLabel}–${cLabel} IST`;
@@ -651,6 +630,7 @@
       document.getElementById("overrideStatusText").textContent = `Shop: ${sched.shopModeLabel}`;
       document.getElementById("deliveryOverrideText").textContent = `Del: ${sched.deliveryModeLabel}`;
       document.getElementById("shopLocationDisplay").textContent = `${Number(shopConfig.lat).toFixed(5)}, ${Number(shopConfig.lng).toFixed(5)} • ₹${shopConfig.baseFee}+₹${shopConfig.perKmFee}/km`;
+      syncStaffContactButtons();
       syncDevInputsFromConfig();
     }
 
@@ -661,6 +641,7 @@
     }
     async function saveHoursButtons() { if (!currentUser?.isStaff) return; shopConfig.drinksStartHour = +cfgDrinksHour.value; shopConfig.bbqDeliveryStartHour = +cfgBbqHour.value; shopConfig.closeHour = +cfgCloseHour.value; await saveShopConfig(); showToast("Hours updated.", "emerald"); }
     async function savePricingButtons() { if (!currentUser?.isStaff) return; shopConfig.baseFee = +cfgBaseFee.value; shopConfig.perKmFee = +cfgPerKm.value; shopConfig.minDeliveryOrder = +cfgMinOrder.value; shopConfig.freeDeliveryMin = +cfgFreeMin.value; shopConfig.maxKm = +cfgMaxKm.value; await saveShopConfig(); showToast("Rules updated.", "emerald"); }
+    async function saveContactButtons() { if (!currentUser?.isStaff) return; shopConfig.staffPhone = cfgStaffPhone.value.trim(); shopConfig.staffWhatsapp = cfgStaffWa.value.trim() || shopConfig.staffPhone; await saveShopConfig(); showToast("Contact numbers saved.", "emerald"); }
     async function savePromoButtons() { if (!currentUser?.isStaff) return; shopConfig.customBanner = { title: cfgPromoTitle.value.trim() || "Special Offer", sub: cfgPromoSub.value.trim() || "" }; await saveShopConfig(); showToast("Banner updated.", "emerald"); }
     async function saveCouponButtons() { if (!currentUser?.isStaff) return; const code = cfgCouponCode.value.trim().toUpperCase(), off = +cfgCouponOff.value; if (!code || !off) return; shopConfig.coupons = { ...(shopConfig.coupons || {}), [code]: off }; await saveShopConfig(); showToast(`Saved ${code}`, "emerald"); }
     function loadShopConfigFromFirestore() { if (!db) return; db.collection("settings").doc("shop").onSnapshot(d => { if (d.exists) { shopConfig = { ...defaultShopConfig, ...d.data() }; localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig)); syncAllDynamicCopy(); renderBanner(); renderProducts(); renderCart(); } }); }
@@ -668,7 +649,7 @@
     async function setDeliveryOverride(mode) { if (!currentUser?.isStaff) return; shopConfig.deliveryMode = mode; await saveShopConfig(); }
     function setShopLocationFromGPS() { if (!currentUser?.isStaff || !navigator.geolocation) return; navigator.geolocation.getCurrentPosition(pos => { shopConfig.lat = pos.coords.latitude; shopConfig.lng = pos.coords.longitude; saveShopConfig(); }); }
 
-    // ======= LEAFLET MAP PICKER (NO FAKE ADDRESS NAMES) =======
+    // ======= LEAFLET MAP PICKER =======
     let leafletMap = null, leafletMarker = null, tempPickedCoords = null;
     function ensureMapInitialized(centerLat, centerLng) {
       if (!window.L) return;
@@ -738,10 +719,7 @@
     // ======= VOICE NOTE RECORDER =======
     let mediaRecorder = null, recordedChunks = [], voiceNoteDataUrl = null;
     async function toggleVoiceRecording() {
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-        return;
-      }
+      if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); return; }
       if (!navigator.mediaDevices?.getUserMedia) return showToast("Mic not supported on this browser.", "rose");
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -754,27 +732,25 @@
           const reader = new FileReader();
           reader.onloadend = () => {
             voiceNoteDataUrl = reader.result;
-            const audio = document.getElementById("voiceNotePreview");
-            audio.src = voiceNoteDataUrl; audio.classList.remove("hidden");
-            document.getElementById("clearVoiceBtn").classList.remove("hidden");
-            document.getElementById("voiceNoteStatus").textContent = "Voice ready";
+            voiceNotePreview.src = voiceNoteDataUrl; voiceNotePreview.classList.remove("hidden");
+            clearVoiceBtn.classList.remove("hidden");
+            voiceNoteStatus.textContent = "Voice ready";
           };
           reader.readAsDataURL(blob);
-          document.getElementById("recordVoiceLabel").textContent = t("recordVoice");
+          recordVoiceLabel.textContent = "Record Voice Note";
         };
         mediaRecorder.start();
-        document.getElementById("recordVoiceLabel").textContent = currentLang === "ml" ? "നിർത്തുക..." : "Stop...";
-        document.getElementById("voiceNoteStatus").textContent = "Recording...";
+        recordVoiceLabel.textContent = "Stop Recording";
+        voiceNoteStatus.textContent = "Recording...";
       } catch (_) {
         showToast("Allow microphone access to record.", "rose");
       }
     }
     function clearVoiceNote() {
       voiceNoteDataUrl = null;
-      const audio = document.getElementById("voiceNotePreview");
-      audio.src = ""; audio.classList.add("hidden");
-      document.getElementById("clearVoiceBtn").classList.add("hidden");
-      document.getElementById("voiceNoteStatus").textContent = "No voice note";
+      voiceNotePreview.src = ""; voiceNotePreview.classList.add("hidden");
+      clearVoiceBtn.classList.add("hidden");
+      voiceNoteStatus.textContent = "No voice note";
     }
 
     // Auth & Shift
@@ -807,11 +783,11 @@
     }
     function updateAuthUI() {
       const logged = !!currentUser?.isStaff;
-      document.getElementById("loginBox").classList.toggle("hidden", logged);
-      document.getElementById("logoutBtn").classList.toggle("hidden", !logged);
-      document.getElementById("copyUidBtn").classList.toggle("hidden", !currentUser?.uid);
-      document.getElementById("devConsole").classList.toggle("hidden", currentUser?.role !== "dev");
-      document.getElementById("authStatus").textContent = logged ? `${currentUser.email} (${currentUser.role.toUpperCase()})` : "Sign in with Staff or Dev credentials.";
+      loginBox.classList.toggle("hidden", logged);
+      logoutBtn.classList.toggle("hidden", !logged);
+      copyUidBtn.classList.toggle("hidden", !currentUser?.uid);
+      devConsole.classList.toggle("hidden", currentUser?.role !== "dev");
+      authStatus.textContent = logged ? `${currentUser.email} (${currentUser.role.toUpperCase()})` : "Sign in with Staff or Dev credentials.";
       renderAdmin();
     }
     async function loginStaff() { const email = loginEmail.value.trim(), pass = loginPassword.value; if (!email || !pass) return; try { await auth.signInWithEmailAndPassword(email, pass); loginPassword.value = ""; } catch (e) { showToast(e.message || "Failed", "rose"); } }
@@ -883,7 +859,7 @@
     function clearSearch() { searchInput.value = ""; renderProducts(); }
     function saveLocal() { localStorage.setItem("kc_products", JSON.stringify(products)); localStorage.setItem("kc_cart", JSON.stringify(cart)); localStorage.setItem("kc_favorites", JSON.stringify([...favorites])); localStorage.setItem("kc_order_history", JSON.stringify(customerOrderHistory.slice(0, 10))); }
     function toggleFav(id) { if (favorites.has(id)) favorites.delete(id); else favorites.add(id); saveLocal(); renderProducts(); }
-    function setViewAdmin(show) { isAdmin = show; customerView.classList.toggle("hidden", isAdmin); adminView.classList.toggle("hidden", !isAdmin); toggleAdminBtn.textContent = isAdmin ? "Menu" : t("staffDev"); updateFloatingCartBar(); if (isAdmin) { requestBrowserNotifications(); renderAdmin(); } else renderAllCustomer(); }
+    function setViewAdmin(show) { isAdmin = show; customerView.classList.toggle("hidden", isAdmin); adminView.classList.toggle("hidden", !isAdmin); toggleAdminBtn.textContent = isAdmin ? "Menu" : "Staff / Dev"; updateFloatingCartBar(); if (isAdmin) { requestBrowserNotifications(); renderAdmin(); } else renderAllCustomer(); }
     function toggleView() { setViewAdmin(!isAdmin); }
     function renderBanner() {
       const list = shopConfig.customBanner ? [shopConfig.customBanner, ...defaultBanners] : defaultBanners;
@@ -965,10 +941,10 @@
       const copy = { "Pending": "Waiting for staff confirmation.", "Preparing": "Kitchen is preparing your order.", "Out for Delivery": "Rider is on the way!", "Delivered": "Delivered — enjoy!" };
       customerTracker.classList.remove("hidden");
       trackerOrderId.textContent = o.orderId;
-      trackerStatus.textContent = I18N[currentLang]?.status?.[o.status] || o.status;
+      trackerStatus.textContent = o.status;
       trackerEta.textContent = o.eta ? `ETA: ${o.eta}` : "";
       trackerMessage.textContent = o.status === "Cancelled" ? `Sorry, cancelled (${o.cancelReason || "out of stock"}).` : (copy[o.status] || "");
-      trackerSteps.innerHTML = o.status === "Cancelled" ? `<div class="col-span-full bg-rose-950/70 border border-rose-700 rounded-xl px-3 py-2 text-rose-200">${t("status").Cancelled}</div>` : steps.map((s, i) => `<div class="rounded-xl px-2.5 py-2 border font-semibold ${i <= idx ? "bg-emerald-500/20 border-emerald-400 text-emerald-200" : "bg-stone-950/60 border-white/10 text-stone-500"}">${i + 1}. ${I18N[currentLang]?.status?.[s] || s}</div>`).join("");
+      trackerSteps.innerHTML = o.status === "Cancelled" ? `<div class="col-span-full bg-rose-950/70 border border-rose-700 rounded-xl px-3 py-2 text-rose-200">Cancelled</div>` : steps.map((s, i) => `<div class="rounded-xl px-2.5 py-2 border font-semibold ${i <= idx ? "bg-emerald-500/20 border-emerald-400 text-emerald-200" : "bg-stone-950/60 border-white/10 text-stone-500"}">${i + 1}. ${s}</div>`).join("");
     }
 
     // Admin
@@ -1024,14 +1000,15 @@
     function renderOrdersList() {
       if (!currentUser?.isStaff) return (adminOrderList.innerHTML = `<p class="text-sm text-stone-400">Sign in to view live orders.</p>`);
       const list = orders.filter(o => orderFilter === "all" ? true : orderFilter === "active" ? (o.status === "Preparing" || o.status === "Out for Delivery") : o.status === orderFilter);
-      adminOrderList.innerHTML = list.map((o, idx) => {
+      adminOrderList.innerHTML = list.map(o => {
         const hasGPS = o.location && typeof o.location.lat === "number";
         const mapsUrl = hasGPS ? `https://www.google.com/maps/search/?api=1&query=${o.location.lat},${o.location.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address || "")}`;
+        const { telHref, waHref } = buildContactLinks(o.phone, o.phone, `Hi ${o.name}, regarding your Kulathinkara order ${o.orderId}`);
         return `<div class="rounded-2xl border ${o.status === "Cancelled" ? "border-rose-900 bg-rose-950/20" : o.status === "Pending" ? "border-red-500/80 bg-red-950/20" : "border-white/10 bg-stone-950"} p-3.5 space-y-2 text-sm">
           <div class="flex justify-between items-center gap-2 font-bold">
             <span>${o.orderId} • ${o.name}</span>
             <div class="flex items-center gap-2">
-              <button onclick="speakOrder(orders[${orders.indexOf(o)}])" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs px-2.5 py-1 rounded-lg">🔊 ${t("listen")}</button>
+              <button onclick="speakOrder(orders[${orders.indexOf(o)}])" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs px-2.5 py-1 rounded-lg">🔊 Listen</button>
               <span class="font-mono text-amber-300">₹${o.total}</span>
             </div>
           </div>
@@ -1040,9 +1017,11 @@
           ${o.notes ? `<p class="text-xs text-amber-200">Note: ${o.notes}</p>` : ""}
           ${o.voiceNote ? `<audio controls src="${o.voiceNote}" class="w-full h-8"></audio>` : ""}
           <div class="flex flex-wrap gap-2 pt-1 items-center">
-            <a href="${mapsUrl}" target="_blank" rel="noopener" class="text-xs text-sky-400 underline mr-2">${hasGPS ? `Google Maps (${o.location.lat.toFixed(4)}, ${o.location.lng.toFixed(4)})` : "Maps"}</a>
-            <input id="eta-${o.docId}" value="${o.eta || ""}" placeholder="ETA" class="text-xs font-mono bg-stone-900 border border-white/10 rounded-lg px-2 py-1 w-24" />
-            <select onchange="updateOrderStatus('${o.docId}', this.value)" class="text-xs bg-stone-900 border border-white/10 rounded-lg px-2 py-1">${["Pending","Preparing","Out for Delivery","Delivered","Cancelled"].map(s => `<option value="${s}" ${o.status===s?"selected":""}>${I18N[currentLang]?.status?.[s] || s}</option>`).join("")}</select>
+            <a href="${mapsUrl}" target="_blank" rel="noopener" class="text-xs text-sky-400 underline mr-1">${hasGPS ? `Maps Pin` : "Maps"}</a>
+            ${telHref ? `<a href="${telHref}" class="text-xs bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 px-2 py-1 rounded-lg font-bold">📞 Call</a>` : ""}
+            ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener" class="text-xs bg-green-500/20 border border-green-400/40 text-green-200 px-2 py-1 rounded-lg font-bold">💬 WA</a>` : ""}
+            <input id="eta-${o.docId}" value="${o.eta || ""}" placeholder="ETA" class="text-xs font-mono bg-stone-900 border border-white/10 rounded-lg px-2 py-1 w-20" />
+            <select onchange="updateOrderStatus('${o.docId}', this.value)" class="text-xs bg-stone-900 border border-white/10 rounded-lg px-2 py-1">${["Pending","Preparing","Out for Delivery","Delivered","Cancelled"].map(s => `<option value="${s}" ${o.status===s?"selected":""}>${s}</option>`).join("")}</select>
             ${o.status !== "Cancelled" ? `<button onclick="openCancelModal('${o.docId}')" class="text-xs bg-rose-950 border border-rose-700 text-rose-200 px-2.5 py-1 rounded-lg">Cancel</button>` : ""}
           </div>
         </div>`;
@@ -1055,8 +1034,9 @@
       if (!stockInfoPanel.classList.contains("hidden")) renderStockInfoPanel();
       adminProductList.innerHTML = products.map(p => `<div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 text-sm"><div><span class="font-semibold">${p.name}</span> <span class="text-xs text-stone-400">(${p.category})</span> <span class="font-mono text-amber-300 ml-1">₹${p.price}</span></div><div class="flex gap-2"><button ${ok?"":"disabled"} onclick="openPriceModal(${p.id})" class="text-xs bg-amber-950 text-amber-300 border border-amber-700 px-2.5 py-1 rounded-lg disabled:opacity-50">Edit Price</button><button ${ok?"":"disabled"} onclick="toggleStock(${p.id})" class="text-xs px-2.5 py-1 rounded-lg border disabled:opacity-50 ${p.inStock?'bg-emerald-950 text-emerald-300 border-emerald-700':'bg-red-950 text-red-300 border-red-700'}">${p.inStock?'In Stock':'Sold Out'}</button><button ${ok?"":"disabled"} onclick="deleteProduct(${p.id})" class="text-xs text-red-400 px-2 py-1 disabled:opacity-50">Delete</button></div></div>`).join("");
     }
-    function renderAllCustomer() { applyLanguageUI(); renderBanner(); renderCategories(); renderProducts(); updateCartBadge(); syncAllDynamicCopy(); renderCustomerHistory(); }
+    function renderAllCustomer() { renderBanner(); renderCategories(); renderProducts(); updateCartBadge(); syncAllDynamicCopy(); renderCustomerHistory(); }
     if (new URLSearchParams(location.search).get("view") === "admin") setViewAdmin(true);
+    voiceToggleBtn.classList.toggle("opacity-50", !voiceAssistantEnabled);
     renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
     setInterval(() => { syncAllDynamicCopy(); if (!isAdmin) renderProducts(); }, 30000);
   </script>

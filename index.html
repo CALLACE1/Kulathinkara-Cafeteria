@@ -3,83 +3,145 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#451a03" />
+  <meta name="theme-color" content="#1c130e" />
   <title>Kulathinkara Cafeteria — Order & Delivery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            espresso: '#0d0907',
+            roast: '#17110d',
+            crema: '#241a14',
+            gold: '#f5b942',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(245, 158, 11, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(234, 88, 12, 0.11), transparent 34%),
+        #0d0907;
+      color: #f5f0eb;
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(28, 21, 16, 0.92), rgba(18, 13, 10, 0.95));
+      border: 1px solid rgba(251, 191, 36, 0.14);
+      box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .menu-card {
+      background: linear-gradient(160deg, rgba(31, 23, 18, 0.94), rgba(17, 13, 10, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .menu-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(245, 185, 66, 0.42);
+      box-shadow: 0 16px 32px -20px rgba(245, 158, 11, 0.35);
+    }
+    .hero-banner {
+      background:
+        radial-gradient(circle at 90% 15%, rgba(253, 224, 71, 0.22), transparent 45%),
+        linear-gradient(125deg, #451a03 0%, #9a3412 52%, #7c2d12 100%);
+      box-shadow: 0 24px 50px -22px rgba(124, 45, 18, 0.75);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(245, 185, 66, 0.28); border-radius: 999px; }
+  </style>
 </head>
-<body class="bg-stone-950 text-stone-100 pb-24">
+<body class="min-h-screen pb-24 antialiased selection:bg-amber-400 selection:text-stone-950">
 
   <!-- New Order Alert Banner (Flashes for Staff) -->
-  <div id="alarmBanner" class="hidden fixed inset-x-0 top-0 z-50 bg-red-600 text-white px-4 py-3 shadow-2xl animate-pulse">
+  <div id="alarmBanner" class="hidden fixed inset-x-0 top-0 z-50 bg-gradient-to-r from-red-700 via-red-600 to-rose-600 text-white px-4 py-3 shadow-2xl border-b border-red-300/30 animate-pulse">
     <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="font-bold text-sm sm:text-base">
-        NEW ORDER RECEIVED! <span id="alarmOrderText"></span>
+      <div class="font-bold text-sm sm:text-base tracking-tight">
+        NEW ORDER RECEIVED! <span id="alarmOrderText" class="font-mono text-amber-100"></span>
       </div>
       <button onclick="stopAlarm()"
-        class="bg-white text-red-700 hover:bg-amber-100 font-bold text-xs sm:text-sm px-4 py-1.5 rounded-lg shadow">
+        class="bg-white text-red-700 hover:bg-amber-100 font-bold text-xs sm:text-sm px-4 py-1.5 rounded-xl shadow transition">
         Accept / Stop Sound
       </button>
     </div>
   </div>
 
   <!-- Header -->
-  <header class="bg-amber-950/95 border-b border-amber-700/40 sticky top-0 z-30 backdrop-blur">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div>
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-espresso/80 border-b border-amber-400/15">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-lg font-bold tracking-wide text-amber-400">KULATHINKARA CAFETERIA</h1>
-          <span id="shopStatusPill" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-stone-800 text-stone-300">Checking...</span>
-          <span id="deliveryStatusPill" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-stone-800 text-stone-300">Del...</span>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight bg-gradient-to-r from-amber-200 via-amber-400 to-orange-300 bg-clip-text text-transparent">
+            KULATHINKARA CAFETERIA
+          </h1>
+          <span id="shopStatusPill" class="text-[10px] px-2.5 py-0.5 rounded-full font-bold tracking-wide bg-stone-800 text-stone-300">Checking...</span>
+          <span id="deliveryStatusPill" class="text-[10px] px-2.5 py-0.5 rounded-full font-bold tracking-wide bg-stone-800 text-stone-300">Del...</span>
         </div>
-        <p id="hoursSubtext" class="text-xs text-amber-100/80 italic">Good Food... Good Mood...</p>
+        <p id="hoursSubtext" class="text-[11px] text-amber-100/70 truncate mt-0.5">Good Food... Good Mood...</p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <button id="toggleAdminBtn" onclick="toggleView()"
-          class="bg-stone-800 hover:bg-stone-700 border border-amber-600/40 text-amber-200 text-xs px-3 py-1.5 rounded-lg font-medium transition">
+          class="bg-white/5 hover:bg-white/10 border border-amber-300/25 text-amber-100 text-xs px-3 py-2 rounded-xl font-semibold transition">
           Staff / Admin
         </button>
         <button onclick="openCart()"
-          class="bg-amber-500 hover:bg-amber-400 text-stone-950 px-3 py-1.5 rounded-lg text-sm font-bold shadow">
-          Cart <span id="cartCount" class="ml-1 bg-stone-950 text-amber-400 text-xs px-1.5 py-0.5 rounded-full">0</span>
+          class="bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-stone-950 px-3.5 py-2 rounded-xl text-sm font-extrabold shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5">
+          <span>Cart</span>
+          <span id="cartCount" class="bg-stone-950 text-amber-300 text-xs px-2 py-0.5 rounded-full font-mono">0</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- CUSTOMER VIEW -->
-  <main id="customerView" class="max-w-4xl mx-auto px-4 py-4 space-y-5">
+  <main id="customerView" class="max-w-4xl mx-auto px-4 py-5 space-y-5">
 
     <!-- Status Notice -->
-    <section id="statusNotice" class="rounded-2xl border border-amber-500/40 bg-stone-900 px-4 py-3 text-xs text-amber-100 flex flex-wrap items-center justify-between gap-2">
-      <span id="statusNoticeText">Loading IST schedule...</span>
-      <span id="istClock" class="font-mono text-amber-300 font-semibold"></span>
+    <section id="statusNotice" class="glass-card rounded-2xl px-4 py-3 text-xs text-amber-100/90 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="h-2 w-2 rounded-full bg-amber-400 inline-block"></span>
+        <span id="statusNoticeText">Loading IST schedule...</span>
+      </div>
+      <span id="istClock" class="font-mono text-[11px] text-amber-300 bg-black/35 px-2.5 py-1 rounded-lg border border-amber-400/15"></span>
     </section>
 
     <!-- Active Order Live Tracker -->
-    <section id="customerTracker" class="hidden rounded-2xl border border-emerald-500/50 bg-emerald-950/40 p-4 space-y-2">
+    <section id="customerTracker" class="hidden rounded-2xl border border-emerald-400/35 bg-gradient-to-r from-emerald-950/75 to-stone-900/90 p-4 sm:p-5 space-y-2 shadow-xl">
       <div class="flex items-center justify-between">
-        <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Live Order Status</span>
-        <span id="trackerOrderId" class="text-xs font-mono text-amber-300"></span>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-300 flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
+          Live Order Status
+        </span>
+        <span id="trackerOrderId" class="text-xs font-mono text-amber-300 bg-black/40 px-2.5 py-0.5 rounded-md"></span>
       </div>
-      <p id="trackerStatus" class="text-lg font-bold text-white">Pending</p>
-      <p id="trackerMessage" class="text-xs text-emerald-100/90"></p>
+      <p id="trackerStatus" class="text-xl font-extrabold text-white">Pending</p>
+      <p id="trackerMessage" class="text-xs text-emerald-100/85"></p>
       <p id="trackerEta" class="text-xs font-semibold text-amber-300"></p>
     </section>
 
     <!-- Rotating Ads / Promo Banner -->
-    <section class="relative overflow-hidden rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-700 via-orange-700 to-red-800 text-white p-5 shadow-lg">
-      <p id="bannerMeta" class="text-xs uppercase tracking-widest font-semibold text-amber-200">Min Delivery ₹299 • Free ≥ ₹1499 • Up to 10 km</p>
-      <h2 id="bannerTitle" class="text-xl font-bold mt-1"></h2>
-      <p id="bannerSub" class="text-sm mt-1 text-amber-50/95"></p>
-      <div id="bannerDots" class="flex gap-1.5 mt-3"></div>
+    <section class="hero-banner relative overflow-hidden rounded-3xl border border-amber-300/25 text-white p-6 sm:p-7">
+      <p id="bannerMeta" class="text-[11px] uppercase tracking-[0.18em] font-bold text-amber-200/95">Min Delivery ₹299 • Free ≥ ₹1499 • Up to 10 km</p>
+      <h2 id="bannerTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1.5"></h2>
+      <p id="bannerSub" class="text-sm mt-1.5 text-amber-50/90 max-w-2xl"></p>
+      <div id="bannerDots" class="flex gap-2 mt-4"></div>
     </section>
 
     <!-- Search, Sort & Favorites -->
     <section class="space-y-3">
-      <div class="flex flex-col sm:flex-row gap-2">
+      <div class="flex flex-col sm:flex-row gap-2.5">
         <input id="searchInput" type="text" oninput="renderProducts()" placeholder="Search Al Faham, Shawarma, Avil Milk, Lime..."
-          class="flex-1 px-4 py-2.5 rounded-xl border border-stone-700 bg-stone-900 text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm" />
-        <select id="sortSelect" onchange="renderProducts()" class="px-3 py-2.5 rounded-xl border border-stone-700 bg-stone-900 text-stone-200 text-sm">
+          class="flex-1 px-4 py-3 rounded-2xl border border-white/10 bg-roast/90 text-stone-100 placeholder-stone-400 focus:outline-none focus:border-amber-400/60 focus:ring-2 focus:ring-amber-400/20 text-sm transition" />
+        <select id="sortSelect" onchange="renderProducts()" class="px-4 py-3 rounded-2xl border border-white/10 bg-roast/90 text-stone-200 text-sm font-medium focus:outline-none focus:border-amber-400/60">
           <option value="default">Sort: Featured</option>
           <option value="price-asc">Price: Low to High</option>
           <option value="price-desc">Price: High to Low</option>
@@ -90,226 +152,258 @@
     </section>
 
     <!-- Menu Grid -->
-    <section id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></section>
+    <section id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5"></section>
 
     <!-- Past Orders / Reorder -->
-    <section class="bg-stone-900 border border-stone-800 rounded-2xl p-4 space-y-2.5">
+    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-amber-400">Your Recent Orders</h3>
-        <button onclick="openCart()" class="text-xs text-emerald-400 hover:underline">Open Cart</button>
+        <h3 class="text-sm font-bold tracking-wide text-amber-300 uppercase">Your Recent Orders</h3>
+        <button onclick="openCart()" class="text-xs font-semibold text-emerald-300 hover:text-emerald-200 transition">Open Cart →</button>
       </div>
       <div id="customerOrderHistory" class="space-y-2 text-xs"></div>
     </section>
   </main>
 
   <!-- STAFF / ADMIN VIEW -->
-  <main id="adminView" class="hidden max-w-4xl mx-auto px-4 py-4 space-y-6">
+  <main id="adminView" class="hidden max-w-4xl mx-auto px-4 py-5 space-y-5">
 
     <!-- ACCESS CONTROL -->
-    <section class="bg-stone-900 p-4 rounded-2xl border border-stone-800 space-y-3">
+    <section class="glass-card p-5 rounded-2xl space-y-3.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="font-bold text-base text-amber-400">Access Control</h2>
-          <p id="authStatus" class="text-xs text-stone-400">Not logged in — sign in with Staff or Dev Email/Password.</p>
+          <h2 class="font-bold text-base text-amber-300">Access Control</h2>
+          <p id="authStatus" class="text-xs text-stone-400 mt-0.5">Not logged in — sign in with Staff or Dev Email/Password.</p>
         </div>
-        <button id="logoutBtn" onclick="logoutStaff()" class="hidden text-xs bg-stone-800 hover:bg-stone-700 px-3 py-1.5 rounded-lg text-stone-200">
+        <button id="logoutBtn" onclick="logoutStaff()" class="hidden text-xs bg-white/10 hover:bg-white/15 border border-white/10 px-3.5 py-1.5 rounded-xl text-stone-200 font-semibold transition">
           Logout
         </button>
       </div>
 
       <div id="loginBox" class="flex flex-wrap gap-2">
-        <input id="loginEmail" type="email" placeholder="Staff / Dev Email" class="border border-stone-700 bg-stone-950 rounded-lg px-3 py-2 text-sm flex-1 min-w-[180px]" />
-        <input id="loginPassword" type="password" placeholder="Password" onkeydown="if(event.key==='Enter') loginStaff()" class="border border-stone-700 bg-stone-950 rounded-lg px-3 py-2 text-sm w-40" />
-        <button onclick="loginStaff()" class="bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-sm px-4 py-2 rounded-lg">
+        <input id="loginEmail" type="email" placeholder="Staff / Dev Email" class="border border-white/10 bg-espresso rounded-xl px-3.5 py-2.5 text-sm flex-1 min-w-[180px] focus:outline-none focus:border-amber-400/60" />
+        <input id="loginPassword" type="password" placeholder="Password" onkeydown="if(event.key==='Enter') loginStaff()" class="border border-white/10 bg-espresso rounded-xl px-3.5 py-2.5 text-sm w-44 focus:outline-none focus:border-amber-400/60" />
+        <button onclick="loginStaff()" class="bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-stone-950 font-extrabold text-sm px-5 py-2.5 rounded-xl shadow transition">
           Unlock
         </button>
       </div>
     </section>
 
     <!-- DEDICATED STAFF CONTROLS SECTION -->
-    <section id="staffControlsSection" class="bg-stone-900 p-4 rounded-2xl border border-amber-500/40 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+    <section id="staffControlsSection" class="glass-card p-5 rounded-2xl border-amber-400/25 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="font-bold text-base text-amber-400">Staff Controls</h2>
-          <p id="overrideStatusText" class="text-xs text-stone-400">Shop: Auto IST</p>
-          <p id="deliveryOverrideText" class="text-xs text-stone-400">Delivery: Auto IST</p>
+          <h2 class="font-bold text-base text-amber-300">Staff Controls</h2>
+          <div class="flex flex-wrap gap-3 mt-1 text-xs text-stone-400">
+            <span id="overrideStatusText">Shop: Auto IST</span>
+            <span>•</span>
+            <span id="deliveryOverrideText">Delivery: Auto IST</span>
+          </div>
         </div>
-        <span class="text-[11px] text-stone-400">Counter &amp; Rider Actions</span>
+        <button onclick="toggleStockInfoPanel()" class="bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-stone-950 text-xs font-extrabold px-4 py-2 rounded-xl shadow transition">
+          Stock Info
+        </button>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-bold">
-        <button id="modeAutoBtn" onclick="setShopOverride('auto')" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 py-2 rounded-lg">Shop: Auto IST</button>
-        <button id="modeOpenBtn" onclick="setShopOverride('open')" class="bg-emerald-950 hover:bg-emerald-900 border border-emerald-600 text-emerald-300 py-2 rounded-lg">Shop: Keep Open</button>
-        <button id="modeClosedBtn" onclick="setShopOverride('closed')" class="bg-red-950 hover:bg-red-900 border border-red-600 text-red-300 py-2 rounded-lg">Shop: Force Closed</button>
-        <button id="delAutoBtn" onclick="setDeliveryOverride('auto')" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 py-2 rounded-lg">Delivery: Auto IST</button>
-        <button id="delOpenBtn" onclick="setDeliveryOverride('open')" class="bg-sky-950 hover:bg-sky-900 border border-sky-600 text-sky-300 py-2 rounded-lg">Delivery: Keep ON</button>
-        <button id="delClosedBtn" onclick="setDeliveryOverride('closed')" class="bg-orange-950 hover:bg-orange-900 border border-orange-600 text-orange-300 py-2 rounded-lg">Delivery: Force OFF</button>
+        <button id="modeAutoBtn" onclick="setShopOverride('auto')" class="bg-white/5 hover:bg-white/10 border border-white/10 text-stone-200 py-2.5 rounded-xl transition">Shop: Auto IST</button>
+        <button id="modeOpenBtn" onclick="setShopOverride('open')" class="bg-emerald-950/70 hover:bg-emerald-900/70 border border-emerald-500/40 text-emerald-300 py-2.5 rounded-xl transition">Shop: Keep Open</button>
+        <button id="modeClosedBtn" onclick="setShopOverride('closed')" class="bg-red-950/70 hover:bg-red-900/70 border border-red-500/40 text-red-300 py-2.5 rounded-xl transition">Shop: Force Closed</button>
+        <button id="delAutoBtn" onclick="setDeliveryOverride('auto')" class="bg-white/5 hover:bg-white/10 border border-white/10 text-stone-200 py-2.5 rounded-xl transition">Delivery: Auto IST</button>
+        <button id="delOpenBtn" onclick="setDeliveryOverride('open')" class="bg-sky-950/70 hover:bg-sky-900/70 border border-sky-500/40 text-sky-300 py-2.5 rounded-xl transition">Delivery: Keep ON</button>
+        <button id="delClosedBtn" onclick="setDeliveryOverride('closed')" class="bg-orange-950/70 hover:bg-orange-900/70 border border-orange-500/40 text-orange-300 py-2.5 rounded-xl transition">Delivery: Force OFF</button>
+      </div>
+
+      <!-- Staff Stock Information Panel -->
+      <div id="stockInfoPanel" class="hidden bg-espresso/90 border border-amber-400/20 rounded-2xl p-4 space-y-3.5 text-xs">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-amber-300 uppercase tracking-wider">Stock Information</h3>
+          <button onclick="renderStockInfoPanel()" class="text-emerald-300 hover:underline font-semibold">Refresh</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="bg-roast border border-white/10 rounded-xl p-2.5">
+            <p class="text-stone-400">Total Items</p>
+            <p id="stockTotalCount" class="text-lg font-extrabold text-white font-mono mt-0.5">0</p>
+          </div>
+          <div class="bg-roast border border-white/10 rounded-xl p-2.5">
+            <p class="text-stone-400">Available</p>
+            <p id="stockAvailableCount" class="text-lg font-extrabold text-emerald-400 font-mono mt-0.5">0</p>
+          </div>
+          <div class="bg-roast border border-white/10 rounded-xl p-2.5">
+            <p class="text-stone-400">Sold Out</p>
+            <p id="stockSoldOutCount" class="text-lg font-extrabold text-red-400 font-mono mt-0.5">0</p>
+          </div>
+        </div>
+        <div id="stockCategoryBreakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        <div class="space-y-1.5">
+          <p class="font-semibold text-red-300">Sold Out Items</p>
+          <div id="stockSoldOutList" class="text-stone-300 space-y-1.5"></div>
+        </div>
       </div>
     </section>
 
     <!-- DEDICATED DEV COMMAND DECK SECTION -->
-    <section id="devConsole" class="hidden bg-stone-900 p-4 rounded-2xl border border-emerald-600/50 space-y-4">
+    <section id="devConsole" class="hidden glass-card p-5 rounded-2xl border-emerald-400/30 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="font-bold text-base text-emerald-400">Dev Command Deck</h2>
-          <p id="shopLocationDisplay" class="text-[11px] text-stone-400 font-mono">Not set</p>
+          <h2 class="font-bold text-base text-emerald-300">Dev Command Deck</h2>
+          <p id="shopLocationDisplay" class="text-[11px] text-stone-400 font-mono mt-0.5">Not set</p>
         </div>
         <div class="flex gap-2">
-          <button onclick="executeCommand('/help')" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-emerald-300 text-xs font-mono px-3 py-1.5 rounded-lg">All Commands (/help)</button>
-          <button onclick="executeCommand('/clearlog')" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-300 text-xs font-mono px-3 py-1.5 rounded-lg">Clear Log</button>
+          <button onclick="executeCommand('/help')" class="bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-300 text-xs font-mono px-3 py-1.5 rounded-xl transition">All Commands (/help)</button>
+          <button onclick="executeCommand('/clearlog')" class="bg-white/5 hover:bg-white/10 border border-white/10 text-stone-300 text-xs font-mono px-3 py-1.5 rounded-xl transition">Clear Log</button>
         </div>
       </div>
 
       <!-- Instant No-Arg Dev Buttons -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold">
-        <button onclick="setShopLocationFromGPS()" class="bg-sky-500 hover:bg-sky-400 text-stone-950 py-2 rounded-lg">GPS: Use Mine</button>
-        <button onclick="executeCommand('/stats')" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-amber-300 py-2 rounded-lg">/stats</button>
-        <button onclick="executeCommand('/staffinfo')" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-emerald-300 py-2 rounded-lg">/staffinfo</button>
-        <button onclick="executeCommand('/shop auto')" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 py-2 rounded-lg">/shop auto</button>
+        <button onclick="setShopLocationFromGPS()" class="bg-sky-400 hover:bg-sky-300 text-stone-950 py-2.5 rounded-xl transition">GPS: Use Mine</button>
+        <button onclick="executeCommand('/stats')" class="bg-white/5 hover:bg-white/10 border border-white/10 text-amber-300 py-2.5 rounded-xl transition">/stats</button>
+        <button onclick="executeCommand('/staffinfo')" class="bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-300 py-2.5 rounded-xl transition">/staffinfo</button>
+        <button onclick="executeCommand('/shop auto')" class="bg-white/5 hover:bg-white/10 border border-white/10 text-stone-200 py-2.5 rounded-xl transition">/shop auto</button>
       </div>
 
       <!-- Parameterized Dev Command Buttons -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
-          <input id="devHoursVal" value="9 16 22" class="w-24 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
-          <button onclick="executeCommand('/sethours ' + val('devHoursVal'))" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Set Hours</button>
+        <div class="flex gap-1.5 bg-espresso p-2 rounded-xl border border-white/10">
+          <input id="devHoursVal" value="9 16 22" class="w-24 bg-roast border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
+          <button onclick="executeCommand('/sethours ' + val('devHoursVal'))" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold rounded-lg px-2.5 py-1.5 transition">Set Hours</button>
         </div>
-        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
-          <input id="devGpsVal" value="12.50754 75.09589" class="flex-1 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
-          <button onclick="executeCommand('/setshop ' + val('devGpsVal'))" class="bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Set GPS</button>
+        <div class="flex gap-1.5 bg-espresso p-2 rounded-xl border border-white/10">
+          <input id="devGpsVal" value="12.50754 75.09589" class="flex-1 bg-roast border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
+          <button onclick="executeCommand('/setshop ' + val('devGpsVal'))" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold rounded-lg px-3 py-1.5 transition">Set GPS</button>
         </div>
-        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
-          <input id="devFeeVal" value="30 10" class="w-24 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
-          <button onclick="executeCommand('/setfee ' + val('devFeeVal'))" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Set Fee</button>
+        <div class="flex gap-1.5 bg-espresso p-2 rounded-xl border border-white/10">
+          <input id="devFeeVal" value="30 10" class="w-24 bg-roast border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
+          <button onclick="executeCommand('/setfee ' + val('devFeeVal'))" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold rounded-lg px-2.5 py-1.5 transition">Set Fee</button>
         </div>
-        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
-          <input id="devRadiusVal" value="10" class="w-16 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
-          <button onclick="executeCommand('/maxkm ' + val('devRadiusVal'))" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Max km</button>
+        <div class="flex gap-1.5 bg-espresso p-2 rounded-xl border border-white/10">
+          <input id="devRadiusVal" value="10" class="w-16 bg-roast border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
+          <button onclick="executeCommand('/maxkm ' + val('devRadiusVal'))" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold rounded-lg px-2.5 py-1.5 transition">Max km</button>
         </div>
-        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
-          <input id="devMinVal" value="299" class="w-20 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
-          <button onclick="executeCommand('/minorder ' + val('devMinVal'))" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Min Order</button>
+        <div class="flex gap-1.5 bg-espresso p-2 rounded-xl border border-white/10">
+          <input id="devMinVal" value="299" class="w-20 bg-roast border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
+          <button onclick="executeCommand('/minorder ' + val('devMinVal'))" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold rounded-lg px-2.5 py-1.5 transition">Min Order</button>
         </div>
-        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
-          <input id="devFreeVal" value="1499" class="w-20 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
-          <button onclick="executeCommand('/freedel ' + val('devFreeVal'))" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Free Del ₹</button>
+        <div class="flex gap-1.5 bg-espresso p-2 rounded-xl border border-white/10">
+          <input id="devFreeVal" value="1499" class="w-20 bg-roast border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
+          <button onclick="executeCommand('/freedel ' + val('devFreeVal'))" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold rounded-lg px-2.5 py-1.5 transition">Free Del ₹</button>
         </div>
-        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
-          <input id="devCouponVal" value="KULATHI10 10" class="flex-1 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
-          <button onclick="executeCommand('/coupon ' + val('devCouponVal'))" class="bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Coupon</button>
+        <div class="flex gap-1.5 bg-espresso p-2 rounded-xl border border-white/10">
+          <input id="devCouponVal" value="KULATHI10 10" class="flex-1 bg-roast border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
+          <button onclick="executeCommand('/coupon ' + val('devCouponVal'))" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold rounded-lg px-3 py-1.5 transition">Coupon</button>
         </div>
-        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
-          <input id="devPromoVal" value="Eid Special | Free delivery!" class="flex-1 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
-          <button onclick="executeCommand('/promo ' + val('devPromoVal'))" class="bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Promo</button>
+        <div class="flex gap-1.5 bg-espresso p-2 rounded-xl border border-white/10">
+          <input id="devPromoVal" value="Eid Special | Free delivery!" class="flex-1 bg-roast border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
+          <button onclick="executeCommand('/promo ' + val('devPromoVal'))" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold rounded-lg px-3 py-1.5 transition">Promo</button>
         </div>
-        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
-          <input id="devStockVal" value="Shawarma off" class="flex-1 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
-          <button onclick="executeCommand('/stock ' + val('devStockVal'))" class="bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Stock</button>
+        <div class="flex gap-1.5 bg-espresso p-2 rounded-xl border border-white/10">
+          <input id="devStockVal" value="Shawarma off" class="flex-1 bg-roast border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
+          <button onclick="executeCommand('/stock ' + val('devStockVal'))" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold rounded-lg px-3 py-1.5 transition">Stock</button>
         </div>
-        <div class="flex gap-1.5 bg-stone-950 p-2 rounded-xl border border-stone-800">
-          <input id="devPriceVal" value="Shawarma 95" class="flex-1 bg-stone-900 border border-stone-700 rounded px-2 py-1 font-mono" />
-          <button onclick="executeCommand('/price ' + val('devPriceVal'))" class="bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold rounded px-2 py-1">Price</button>
+        <div class="flex gap-1.5 bg-espresso p-2 rounded-xl border border-white/10">
+          <input id="devPriceVal" value="Shawarma 95" class="flex-1 bg-roast border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
+          <button onclick="executeCommand('/price ' + val('devPriceVal'))" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold rounded-lg px-3 py-1.5 transition">Price</button>
         </div>
       </div>
 
       <!-- Raw Command Box -->
       <div class="flex gap-2">
         <input id="devCmdInput" type="text" placeholder="Type any /command..." onkeydown="if(event.key==='Enter') executeCommand()"
-          class="flex-1 border border-emerald-700/60 bg-stone-950 rounded-xl px-3.5 py-2 text-sm font-mono text-emerald-300" />
-        <button onclick="executeCommand()" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-xs px-5 py-2 rounded-xl">Run</button>
+          class="flex-1 border border-emerald-500/35 bg-espresso rounded-xl px-4 py-2.5 text-sm font-mono text-emerald-300 focus:outline-none focus:border-emerald-400" />
+        <button onclick="executeCommand()" class="bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-extrabold text-xs px-6 py-2.5 rounded-xl transition">Run</button>
       </div>
 
       <!-- Expanded Log -->
-      <pre id="devConsoleLog" class="bg-black/85 border border-stone-800 rounded-xl p-3 h-56 overflow-y-auto font-mono text-xs text-emerald-300 whitespace-pre-wrap">Dev console ready. Click "All Commands (/help)".
+      <pre id="devConsoleLog" class="bg-black/85 border border-white/10 rounded-2xl p-3.5 h-56 overflow-y-auto font-mono text-xs text-emerald-300 whitespace-pre-wrap">Dev console ready. Click "All Commands (/help)".
 </pre>
-      <p class="text-[11px] text-stone-400">Staff UIDs live in Firestore <code>staffUsers/{uid}</code> with <code>{"role":"staff"}</code> or <code>{"role":"dev"}</code>.</p>
+      <p class="text-[11px] text-stone-400">Staff UIDs live in Firestore <code class="text-amber-200/80">staffUsers/{uid}</code> with <code class="text-amber-200/80">{"role":"staff"}</code> or <code class="text-amber-200/80">{"role":"dev"}</code>.</p>
     </section>
 
     <!-- Kitchen Stats Strip -->
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div class="bg-stone-900 border border-stone-800 rounded-xl p-3">
-        <p class="text-[11px] text-stone-400">Orders Loaded</p>
-        <p id="statOrdersCount" class="text-lg font-bold text-amber-400">0</p>
+      <div class="glass-card rounded-2xl p-4">
+        <p class="text-[11px] text-stone-400 uppercase tracking-wider">Orders Loaded</p>
+        <p id="statOrdersCount" class="text-2xl font-extrabold text-amber-300 font-mono mt-1">0</p>
       </div>
-      <div class="bg-stone-900 border border-stone-800 rounded-xl p-3">
-        <p class="text-[11px] text-stone-400">Pending</p>
-        <p id="statPendingCount" class="text-lg font-bold text-red-400">0</p>
+      <div class="glass-card rounded-2xl p-4">
+        <p class="text-[11px] text-stone-400 uppercase tracking-wider">Pending</p>
+        <p id="statPendingCount" class="text-2xl font-extrabold text-red-400 font-mono mt-1">0</p>
       </div>
-      <div class="bg-stone-900 border border-stone-800 rounded-xl p-3">
-        <p class="text-[11px] text-stone-400">Delivered</p>
-        <p id="statDeliveredCount" class="text-lg font-bold text-emerald-400">0</p>
+      <div class="glass-card rounded-2xl p-4">
+        <p class="text-[11px] text-stone-400 uppercase tracking-wider">Delivered</p>
+        <p id="statDeliveredCount" class="text-2xl font-extrabold text-emerald-400 font-mono mt-1">0</p>
       </div>
-      <div class="bg-stone-900 border border-stone-800 rounded-xl p-3">
-        <p class="text-[11px] text-stone-400">Revenue</p>
-        <p id="statRevenue" class="text-lg font-bold text-sky-400">₹0</p>
+      <div class="glass-card rounded-2xl p-4">
+        <p class="text-[11px] text-stone-400 uppercase tracking-wider">Revenue</p>
+        <p id="statRevenue" class="text-2xl font-extrabold text-sky-400 font-mono mt-1">₹0</p>
       </div>
     </section>
 
     <!-- Sound Alert Control -->
-    <section class="bg-stone-900 p-4 rounded-2xl border border-amber-500/40 flex flex-wrap items-center justify-between gap-3">
+    <section class="glass-card p-5 rounded-2xl flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="font-bold text-base text-amber-400">Kitchen Order Sound Alert</h2>
-        <p id="soundStatusText" class="text-xs text-stone-400">Tap "Enable Sound" at the start of your shift so new orders ring loudly.</p>
+        <h2 class="font-bold text-base text-amber-300">Kitchen Order Sound Alert</h2>
+        <p id="soundStatusText" class="text-xs text-stone-400 mt-0.5">Tap "Enable Sound" at the start of your shift so new orders ring loudly.</p>
       </div>
       <div class="flex items-center gap-2">
         <button onclick="enableSound()" id="enableSoundBtn"
-          class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 text-xs font-bold px-4 py-2 rounded-lg">
+          class="bg-emerald-400 hover:bg-emerald-300 text-stone-950 text-xs font-extrabold px-4 py-2 rounded-xl transition">
           Enable Sound
         </button>
         <button onclick="playOrderChime()"
-          class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 text-xs font-semibold px-3 py-2 rounded-lg">
+          class="bg-white/5 hover:bg-white/10 border border-white/10 text-stone-200 text-xs font-semibold px-3.5 py-2 rounded-xl transition">
           Test Sound
         </button>
       </div>
     </section>
 
     <!-- Live Orders -->
-    <section class="bg-stone-900 p-4 rounded-2xl border border-stone-800 space-y-3">
+    <section class="glass-card p-5 rounded-2xl space-y-3.5">
       <div class="flex items-center justify-between">
-        <h2 class="font-bold text-lg text-amber-400">Live Orders</h2>
-        <span id="liveBadge" class="text-xs px-2.5 py-1 rounded-full bg-stone-800 text-stone-300">Connecting...</span>
+        <h2 class="font-bold text-lg text-amber-300">Live Orders</h2>
+        <span id="liveBadge" class="text-xs px-3 py-1 rounded-full bg-white/5 text-stone-300">Connecting...</span>
       </div>
       <div id="adminOrderList" class="space-y-3"></div>
     </section>
 
     <!-- Add Item -->
-    <section class="bg-stone-900 p-4 rounded-2xl border border-stone-800 space-y-3">
-      <h2 class="font-bold text-lg text-amber-400">Add Menu Item</h2>
+    <section class="glass-card p-5 rounded-2xl space-y-3.5">
+      <h2 class="font-bold text-lg text-amber-300">Add Menu Item</h2>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <input id="newProdName" type="text" placeholder="Item Name" class="border border-stone-700 bg-stone-950 rounded-lg px-3 py-2 text-sm" />
-        <input id="newProdPrice" type="number" placeholder="Price (₹)" class="border border-stone-700 bg-stone-950 rounded-lg px-3 py-2 text-sm" />
-        <input id="newProdCat" type="text" placeholder="Category (e.g. Shakes, Hot)" class="border border-stone-700 bg-stone-950 rounded-lg px-3 py-2 text-sm" />
+        <input id="newProdName" type="text" placeholder="Item Name" class="border border-white/10 bg-espresso rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400/60" />
+        <input id="newProdPrice" type="number" placeholder="Price (₹)" class="border border-white/10 bg-espresso rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400/60" />
+        <input id="newProdCat" type="text" placeholder="Category (e.g. Shakes, Hot)" class="border border-white/10 bg-espresso rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400/60" />
       </div>
       <button onclick="addProduct()"
-        class="bg-amber-500 hover:bg-amber-400 text-stone-950 text-sm font-bold px-4 py-2 rounded-lg">
+        class="bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-stone-950 text-sm font-extrabold px-5 py-2.5 rounded-xl shadow transition">
         + Add Item
       </button>
     </section>
 
     <!-- Manage Menu -->
-    <section class="bg-stone-900 p-4 rounded-2xl border border-stone-800 space-y-3">
-      <h2 class="font-bold text-lg text-amber-400">Menu &amp; Availability</h2>
+    <section class="glass-card p-5 rounded-2xl space-y-3">
+      <h2 class="font-bold text-lg text-amber-300">Menu &amp; Availability</h2>
       <div id="adminProductList" class="space-y-2"></div>
     </section>
   </main>
 
   <!-- CART DRAWER -->
-  <div id="cartModal" class="hidden fixed inset-0 z-40 bg-black/70 flex justify-end">
-    <div class="bg-stone-900 border-l border-stone-800 w-full max-w-md h-full flex flex-col shadow-2xl">
-      <div class="p-4 border-b border-stone-800 flex items-center justify-between">
-        <h2 class="font-bold text-lg text-amber-400">Your Order</h2>
-        <button onclick="closeCart()" class="text-stone-400 hover:text-white text-xl font-bold">&times;</button>
+  <div id="cartModal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex justify-end">
+    <div class="bg-roast border-l border-amber-400/15 w-full max-w-md h-full flex flex-col shadow-2xl">
+      <div class="p-4 border-b border-white/10 flex items-center justify-between">
+        <h2 class="font-bold text-lg text-amber-300">Your Order</h2>
+        <button onclick="closeCart()" class="text-stone-400 hover:text-white text-2xl leading-none px-1">&times;</button>
       </div>
 
       <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
 
-      <div class="p-4 border-t border-stone-800 bg-stone-950 space-y-2.5">
+      <div class="p-4 border-t border-white/10 bg-espresso/95 space-y-2.5">
         <!-- Customer Location Picker -->
-        <div class="bg-stone-900 border border-stone-800 rounded-xl p-2.5 space-y-1.5">
+        <div class="bg-roast border border-white/10 rounded-xl p-3 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span id="cartLocTitle" class="text-xs font-semibold text-amber-300">Delivery Location (Max 10 km)</span>
             <button onclick="getCustomerLocation()" type="button"
-              class="bg-sky-500 hover:bg-sky-400 text-stone-950 text-[11px] font-bold px-2.5 py-1 rounded-lg">
+              class="bg-sky-400 hover:bg-sky-300 text-stone-950 text-[11px] font-extrabold px-3 py-1 rounded-lg transition">
               Use My GPS
             </button>
           </div>
@@ -319,9 +413,9 @@
         <!-- Promo Code -->
         <div class="flex gap-2">
           <input id="promoInput" type="text" placeholder="Promo code (e.g. KULATHI10)"
-            class="flex-1 border border-stone-700 bg-stone-900 rounded-lg px-3 py-1.5 text-xs uppercase" />
+            class="flex-1 border border-white/10 bg-roast rounded-xl px-3 py-2 text-xs uppercase font-mono focus:outline-none focus:border-amber-400/60" />
           <button onclick="applyPromoCode()" type="button"
-            class="bg-amber-500/20 border border-amber-500/50 text-amber-300 text-xs font-bold px-3 py-1.5 rounded-lg">
+            class="bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">
             Apply
           </button>
         </div>
@@ -330,34 +424,34 @@
         <div class="text-xs space-y-1 pt-1">
           <div class="flex justify-between text-stone-300">
             <span>Subtotal</span>
-            <span id="cartSubtotal">₹0</span>
+            <span id="cartSubtotal" class="font-mono">₹0</span>
           </div>
           <div id="discountRow" class="hidden justify-between text-emerald-400">
             <span id="discountLabel">Discount</span>
-            <span id="cartDiscount">-₹0</span>
+            <span id="cartDiscount" class="font-mono">-₹0</span>
           </div>
           <div class="flex justify-between text-stone-300">
             <span id="deliveryFeeLabel">Delivery Fee</span>
-            <span id="cartDeliveryFee">₹0</span>
+            <span id="cartDeliveryFee" class="font-mono">₹0</span>
           </div>
-          <div class="flex justify-between font-bold text-base text-white pt-1 border-t border-stone-800">
+          <div class="flex justify-between font-extrabold text-base text-white pt-1.5 border-t border-white/10">
             <span>Total</span>
-            <span id="cartTotal" class="text-amber-400">₹0</span>
+            <span id="cartTotal" class="text-amber-300 font-mono">₹0</span>
           </div>
           <p id="deliveryRuleMsg" class="text-[11px] text-emerald-400"></p>
         </div>
 
-        <input id="custName" type="text" placeholder="Your Name" class="w-full border border-stone-700 bg-stone-900 rounded-lg px-3 py-2 text-sm" />
-        <input id="custPhone" type="tel" placeholder="Phone Number" class="w-full border border-stone-700 bg-stone-900 rounded-lg px-3 py-2 text-sm" />
-        <input id="custAddress" type="text" placeholder="Delivery Address / Landmark" class="w-full border border-stone-700 bg-stone-900 rounded-lg px-3 py-2 text-sm" />
-        <input id="custNotes" type="text" placeholder="Cooking notes (e.g. extra spicy, less ice)" class="w-full border border-stone-700 bg-stone-900 rounded-lg px-3 py-2 text-sm" />
-        <select id="custPayment" class="w-full border border-stone-700 bg-stone-900 rounded-lg px-3 py-2 text-sm">
+        <input id="custName" type="text" placeholder="Your Name" class="w-full border border-white/10 bg-roast rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-amber-400/60" />
+        <input id="custPhone" type="tel" placeholder="Phone Number" class="w-full border border-white/10 bg-roast rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-amber-400/60" />
+        <input id="custAddress" type="text" placeholder="Delivery Address / Landmark" class="w-full border border-white/10 bg-roast rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-amber-400/60" />
+        <input id="custNotes" type="text" placeholder="Cooking notes (e.g. extra spicy, less ice)" class="w-full border border-white/10 bg-roast rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-amber-400/60" />
+        <select id="custPayment" class="w-full border border-white/10 bg-roast rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-amber-400/60">
           <option value="Cash on Delivery">Cash on Delivery (COD)</option>
           <option value="UPI on Delivery">UPI on Delivery</option>
         </select>
 
         <button onclick="placeOrder()" id="placeOrderBtn"
-          class="w-full bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold py-2.5 rounded-xl shadow">
+          class="w-full bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-stone-950 font-extrabold py-3 rounded-xl shadow-lg shadow-emerald-500/20 transition disabled:opacity-45">
           Place Order
         </button>
       </div>
@@ -405,8 +499,8 @@
       drinksStartHour: 9,
       bbqDeliveryStartHour: 16,
       closeHour: 22,
-      openMode: "auto",     // "auto" | "open" | "closed"
-      deliveryMode: "auto", // "auto" | "open" | "closed"
+      openMode: "auto",
+      deliveryMode: "auto",
       coupons: { KULATHI10: 10, BBQ50: 50 },
       customBanner: null
     };
@@ -495,14 +589,14 @@
       if (pill) {
         pill.textContent = sched.shopOpen ? "SHOP OPEN" : "CLOSED";
         pill.className = sched.shopOpen
-          ? "text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-950 text-emerald-300 border border-emerald-700"
-          : "text-[10px] px-2 py-0.5 rounded-full font-bold bg-red-950 text-red-300 border border-red-700";
+          ? "text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-emerald-950/90 text-emerald-300 border border-emerald-500/40"
+          : "text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-red-950/90 text-red-300 border border-red-500/40";
       }
       if (delPill) {
         delPill.textContent = sched.deliveryOpen ? "DELIVERY ON" : "DELIVERY OFF";
         delPill.className = sched.deliveryOpen
-          ? "text-[10px] px-2 py-0.5 rounded-full font-bold bg-sky-950 text-sky-300 border border-sky-700"
-          : "text-[10px] px-2 py-0.5 rounded-full font-bold bg-stone-800 text-stone-400 border border-stone-700";
+          ? "text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-sky-950/90 text-sky-300 border border-sky-500/40"
+          : "text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-white/5 text-stone-400 border border-white/10";
       }
 
       if (notice) {
@@ -674,7 +768,7 @@
           currentUser = { uid: user.uid, email: null, role: "customer", isStaff: false };
           updateAuthUI();
           attachCustomerOrderTracker();
-          setLiveBadge("Customer Mode", "bg-stone-800 text-stone-300");
+          setLiveBadge("Customer Mode", "bg-white/5 text-stone-300");
           return;
         }
         let role = "customer", isStaff = false;
@@ -965,7 +1059,7 @@
       document.getElementById("bannerTitle").textContent = b.title;
       document.getElementById("bannerSub").textContent = b.sub;
       document.getElementById("bannerDots").innerHTML = list.map((_, i) =>
-        `<span onclick="bannerIndex=${i};renderBanner()" class="h-2 w-2 rounded-full cursor-pointer ${i === bannerIndex ? 'bg-amber-300' : 'bg-white/30'}"></span>`
+        `<span onclick="bannerIndex=${i};renderBanner()" class="h-2 ${i === bannerIndex ? 'w-6 bg-amber-300' : 'w-2 bg-white/35'} rounded-full cursor-pointer transition-all"></span>`
       ).join("");
     }
     setInterval(() => { if (!isAdmin) { bannerIndex++; renderBanner(); } }, 4500);
@@ -974,8 +1068,10 @@
       const cats = ["All", ...new Set(products.map(p => p.category))];
       document.getElementById("categoryBar").innerHTML = cats.map(cat => `
         <button onclick="activeCategory='${cat.replace(/'/g, "\\'")}';renderCategories();renderProducts()"
-          class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
-            activeCategory === cat ? 'bg-amber-500 text-stone-950' : 'bg-stone-900 border border-stone-700 text-stone-300 hover:bg-stone-800'
+          class="px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition ${
+            activeCategory === cat
+              ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-stone-950 shadow-md shadow-amber-500/20'
+              : 'bg-roast/90 border border-white/10 text-stone-300 hover:border-amber-400/40'
           }">${cat}</button>
       `).join("");
     }
@@ -990,7 +1086,7 @@
       if (sort === "fav") filtered.sort((a, b) => (favorites.has(b.id) ? 1 : 0) - (favorites.has(a.id) ? 1 : 0));
 
       const grid = document.getElementById("productGrid");
-      if (!filtered.length) return (grid.innerHTML = `<p class="col-span-full text-center text-stone-400 py-8 text-sm">No items match your search.</p>`);
+      if (!filtered.length) return (grid.innerHTML = `<p class="col-span-full text-center text-stone-400 py-10 text-sm">No items match your search.</p>`);
 
       const bbqLabel = formatHour12(shopConfig.bbqDeliveryStartHour ?? 16);
       grid.innerHTML = filtered.map(p => {
@@ -998,18 +1094,18 @@
         const badge = !p.inStock ? "Sold Out" : (p.category === "BBQ & Shawarma" && sched.shopOpen && !sched.bbqOpen ? `From ${bbqLabel} IST` : "Closed");
         const isFav = favorites.has(p.id);
         return `
-          <div class="bg-stone-900 rounded-2xl border border-stone-800 p-4 flex items-center justify-between gap-3">
-            <div>
+          <div class="menu-card rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <span class="text-[10px] uppercase tracking-wider text-amber-400/90 font-semibold">${p.category}</span>
-                <button onclick="toggleFav(${p.id})" class="text-xs ${isFav ? 'text-rose-400' : 'text-stone-500'}">${isFav ? '♥' : '♡'}</button>
+                <span class="text-[10px] uppercase tracking-wider text-amber-300/90 font-bold">${p.category}</span>
+                <button onclick="toggleFav(${p.id})" class="text-xs ${isFav ? 'text-rose-400' : 'text-stone-500 hover:text-stone-300'} transition">${isFav ? '♥' : '♡'}</button>
               </div>
-              <h3 class="font-semibold text-sm text-stone-100 mt-0.5">${p.name}</h3>
-              <p class="font-bold text-amber-300 text-sm mt-1">₹${p.price}</p>
+              <h3 class="font-bold text-sm text-stone-100 mt-1 truncate">${p.name}</h3>
+              <p class="font-extrabold text-amber-300 font-mono text-sm mt-1">₹${p.price}</p>
             </div>
             ${canAdd
-              ? `<button onclick="addToCart(${p.id})" class="bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs px-3 py-1.5 rounded-lg font-bold shrink-0">+ Add</button>`
-              : `<span class="text-[11px] bg-red-950 text-red-300 border border-red-800 px-2.5 py-1 rounded-lg font-medium shrink-0">${badge}</span>`
+              ? `<button onclick="addToCart(${p.id})" class="bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs px-3.5 py-2 rounded-xl font-extrabold shrink-0 transition">+ Add</button>`
+              : `<span class="text-[11px] bg-red-950/80 text-red-300 border border-red-500/35 px-2.5 py-1.5 rounded-xl font-semibold shrink-0">${badge}</span>`
             }
           </div>
         `;
@@ -1072,15 +1168,15 @@
       container.innerHTML = cart.map(item => {
         subtotal += item.price * item.qty;
         return `
-          <div class="flex items-center justify-between bg-stone-950 p-3 rounded-xl border border-stone-800">
+          <div class="flex items-center justify-between bg-espresso p-3.5 rounded-2xl border border-white/10">
             <div>
-              <p class="font-semibold text-sm">${item.name}</p>
-              <p class="text-xs text-stone-400">₹${item.price} × ${item.qty} = ₹${item.price * item.qty}</p>
+              <p class="font-bold text-sm text-stone-100">${item.name}</p>
+              <p class="text-xs text-stone-400 font-mono">₹${item.price} × ${item.qty} = ₹${item.price * item.qty}</p>
             </div>
             <div class="flex items-center gap-2">
-              <button onclick="changeQty(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-stone-800 font-bold text-sm">-</button>
-              <span class="text-sm font-semibold w-4 text-center">${item.qty}</span>
-              <button onclick="changeQty(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-amber-500 text-stone-950 font-bold text-sm">+</button>
+              <button onclick="changeQty(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/15 font-bold text-sm">-</button>
+              <span class="text-sm font-bold w-4 text-center font-mono">${item.qty}</span>
+              <button onclick="changeQty(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-amber-400 hover:bg-amber-300 text-stone-950 font-extrabold text-sm">+</button>
             </div>
           </div>
         `;
@@ -1122,11 +1218,11 @@
       if (!box) return;
       if (!customerOrderHistory.length) return (box.innerHTML = `<p class="text-stone-500">No recent orders yet.</p>`);
       box.innerHTML = customerOrderHistory.map(h => `
-        <div class="flex items-center justify-between bg-stone-950 border border-stone-800 rounded-xl px-3 py-2">
+        <div class="flex items-center justify-between bg-espresso border border-white/10 rounded-xl px-3.5 py-2.5">
           <div>
-            <span class="font-mono text-amber-300 font-bold">${h.orderId}</span> • <span>₹${h.total}</span> • <span class="text-stone-400">${h.time}</span>
+            <span class="font-mono text-amber-300 font-bold">${h.orderId}</span> • <span class="font-mono">₹${h.total}</span> • <span class="text-stone-400">${h.time}</span>
           </div>
-          <button onclick='reorderItems(${JSON.stringify(h.items)})' class="bg-amber-500 text-stone-950 font-bold px-2.5 py-1 rounded-lg">Reorder</button>
+          <button onclick='reorderItems(${JSON.stringify(h.items)})' class="bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold px-3 py-1 rounded-lg transition">Reorder</button>
         </div>
       `).join("");
     }
@@ -1207,7 +1303,7 @@
     // ======= 7. SCOPED LISTENERS, STATS & ADMIN =======
     function setLiveBadge(text, cls) {
       const b = document.getElementById("liveBadge");
-      if (b) { b.textContent = text; b.className = `text-xs px-2.5 py-1 rounded-full font-bold ${cls}`; }
+      if (b) { b.textContent = text; b.className = `text-xs px-3 py-1 rounded-full font-bold ${cls}`; }
     }
 
     function detachOrderListeners() {
@@ -1229,7 +1325,7 @@
       if (!currentUser?.isStaff) { orders = []; renderOrdersList(); renderStats(); return; }
 
       ordersUnsubscribe = db.collection("orders").orderBy("createdAt", "desc").limit(50).onSnapshot(snap => {
-        setLiveBadge("LIVE", "bg-emerald-950 text-emerald-300 border border-emerald-700");
+        setLiveBadge("LIVE", "bg-emerald-950/90 text-emerald-300 border border-emerald-500/40");
         const next = [];
         snap.forEach(doc => next.push({ docId: doc.id, ...doc.data() }));
         if (initialLoadDone) {
@@ -1240,7 +1336,7 @@
         orders = next; initialLoadDone = true;
         renderOrdersList(); renderStats();
       }, err => {
-        setLiveBadge("Offline / Error", "bg-red-950 text-red-300 border border-red-700");
+        setLiveBadge("Offline / Error", "bg-red-950/90 text-red-300 border border-red-500/40");
         console.error(err);
       });
     }
@@ -1250,6 +1346,41 @@
       document.getElementById("statPendingCount").textContent = orders.filter(o => o.status === "Pending").length;
       document.getElementById("statDeliveredCount").textContent = orders.filter(o => o.status === "Delivered").length;
       document.getElementById("statRevenue").textContent = "₹" + orders.reduce((s, o) => s + (o.total || 0), 0);
+    }
+
+    function toggleStockInfoPanel() {
+      const panel = document.getElementById("stockInfoPanel");
+      if (!panel) return;
+      panel.classList.toggle("hidden");
+      if (!panel.classList.contains("hidden")) renderStockInfoPanel();
+    }
+
+    function renderStockInfoPanel() {
+      const total = products.length;
+      const available = products.filter(p => p.inStock).length;
+      const soldOutItems = products.filter(p => !p.inStock);
+
+      document.getElementById("stockTotalCount").textContent = total;
+      document.getElementById("stockAvailableCount").textContent = available;
+      document.getElementById("stockSoldOutCount").textContent = soldOutItems.length;
+
+      const byCat = {};
+      products.forEach(p => {
+        if (!byCat[p.category]) byCat[p.category] = { total: 0, avail: 0 };
+        byCat[p.category].total++;
+        if (p.inStock) byCat[p.category].avail++;
+      });
+
+      document.getElementById("stockCategoryBreakdown").innerHTML = Object.entries(byCat).map(([cat, c]) => `
+        <div class="flex items-center justify-between bg-roast border border-white/10 rounded-xl px-3 py-2">
+          <span class="text-stone-200">${cat}</span>
+          <span class="font-mono text-amber-300">${c.avail}/${c.total}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("stockSoldOutList").innerHTML = soldOutItems.length
+        ? soldOutItems.map(p => `<div class="flex items-center justify-between bg-red-950/40 border border-red-500/30 rounded-xl px-3 py-1.5"><span>${p.name}</span><button onclick="toggleStock(${p.id})" class="text-emerald-300 font-semibold">Restock</button></div>`).join("")
+        : `<p class="text-emerald-400">All menu items are currently in stock.</p>`;
     }
 
     async function updateOrderStatus(docId, status) {
@@ -1294,20 +1425,20 @@
       list.innerHTML = !orders.length ? `<p class="text-sm text-stone-400">No orders yet.</p>` : orders.map(o => {
         const mapsUrl = o.location ? `https://www.google.com/maps?q=${o.location.lat},${o.location.lng}` : null;
         return `
-          <div class="border ${o.status === 'Pending' ? 'border-red-500 bg-red-950/20' : 'border-stone-800 bg-stone-950'} rounded-xl p-3 text-sm space-y-2">
-            <div class="flex justify-between font-bold"><span>${o.orderId} — ${o.name}</span><span class="text-amber-300">₹${o.total}</span></div>
+          <div class="border ${o.status === 'Pending' ? 'border-red-500/60 bg-red-950/25' : 'border-white/10 bg-espresso'} rounded-2xl p-4 text-sm space-y-2">
+            <div class="flex justify-between font-bold"><span>${o.orderId} — ${o.name}</span><span class="text-amber-300 font-mono">₹${o.total}</span></div>
             <p class="text-xs text-stone-400">${o.phone} | ${o.address} | ${o.payment} | ${o.time}</p>
             ${o.notes ? `<p class="text-xs text-amber-200">Note: ${o.notes}</p>` : ''}
             <p class="text-xs text-stone-300">Items: ₹${o.subtotal ?? o.total}${o.discount ? ` • Disc: -₹${o.discount}` : ''} • Del: ${o.deliveryFee === 0 ? 'FREE' : '₹' + (o.deliveryFee ?? 0)} ${o.distanceKm != null ? `(${o.distanceKm} km)` : ''}</p>
             <p class="text-xs">${o.items.map(i => `${i.name} × ${i.qty}`).join(", ")}</p>
             ${mapsUrl ? `<a href="${mapsUrl}" target="_blank" class="inline-block text-xs text-sky-400 underline font-semibold">Open Delivery Location in Google Maps</a>` : ''}
             <div class="pt-2 flex flex-wrap items-center gap-2">
-              <input id="eta-${o.docId}" type="text" value="${o.eta || ''}" placeholder="ETA (e.g. 25 mins)" class="text-xs border border-stone-700 rounded px-2 py-1 bg-stone-900 w-32" />
-              <select onchange="updateOrderStatus('${o.docId}', this.value)" class="text-xs border border-stone-700 rounded px-2 py-1 bg-stone-900">
+              <input id="eta-${o.docId}" type="text" value="${o.eta || ''}" placeholder="ETA (e.g. 25 mins)" class="text-xs border border-white/10 rounded-xl px-2.5 py-1.5 bg-roast w-32 font-mono" />
+              <select onchange="updateOrderStatus('${o.docId}', this.value)" class="text-xs border border-white/10 rounded-xl px-2.5 py-1.5 bg-roast">
                 ${["Pending", "Preparing", "Out for Delivery", "Delivered"].map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
               </select>
-              ${o.status === "Pending" ? `<button onclick="updateOrderStatus('${o.docId}', 'Preparing')" class="bg-emerald-500 text-stone-950 text-xs font-bold px-3 py-1 rounded-lg">Accept</button>` : ''}
-              ${o.status !== "Out for Delivery" && o.status !== "Delivered" ? `<button onclick="updateOrderStatus('${o.docId}', 'Out for Delivery')" class="bg-amber-500 text-stone-950 text-xs font-bold px-3 py-1 rounded-lg">Rider Left</button>` : `<span class="text-xs text-emerald-400 font-semibold">${o.status}</span>`}
+              ${o.status === "Pending" ? `<button onclick="updateOrderStatus('${o.docId}', 'Preparing')" class="bg-emerald-400 hover:bg-emerald-300 text-stone-950 text-xs font-extrabold px-3.5 py-1.5 rounded-xl transition">Accept</button>` : ''}
+              ${o.status !== "Out for Delivery" && o.status !== "Delivered" ? `<button onclick="updateOrderStatus('${o.docId}', 'Out for Delivery')" class="bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold px-3.5 py-1.5 rounded-xl transition">Rider Left</button>` : `<span class="text-xs text-emerald-400 font-semibold">${o.status}</span>`}
             </div>
           </div>
         `;
@@ -1318,12 +1449,13 @@
       const canManage = !!currentUser?.isStaff;
       document.getElementById("staffControlsSection").classList.toggle("opacity-60", !canManage);
       renderOrdersList(); renderStats(); updateShopLocationUI(); updateScheduleUI();
+      if (!document.getElementById("stockInfoPanel").classList.contains("hidden")) renderStockInfoPanel();
       document.getElementById("adminProductList").innerHTML = products.map(p => `
-        <div class="flex items-center justify-between border-b border-stone-800 pb-2 text-sm">
-          <div><p class="font-semibold">${p.name} <span class="text-stone-400 font-normal">(${p.category})</span></p><p class="text-amber-300 font-medium">₹${p.price}</p></div>
+        <div class="flex items-center justify-between border-b border-white/10 pb-2.5 text-sm">
+          <div><p class="font-semibold">${p.name} <span class="text-stone-400 font-normal">(${p.category})</span></p><p class="text-amber-300 font-mono text-xs mt-0.5">₹${p.price}</p></div>
           <div class="flex items-center gap-2">
-            <button ${canManage ? "" : "disabled"} onclick="toggleStock(${p.id})" class="px-2.5 py-1 rounded text-xs font-semibold ${p.inStock ? 'bg-emerald-950 text-emerald-300 border border-emerald-700' : 'bg-red-950 text-red-300 border border-red-700'} disabled:opacity-50">${p.inStock ? 'Available' : 'Sold Out'}</button>
-            <button ${canManage ? "" : "disabled"} onclick="deleteProduct(${p.id})" class="text-red-400 text-xs font-semibold disabled:opacity-50">Remove</button>
+            <button ${canManage ? "" : "disabled"} onclick="toggleStock(${p.id})" class="px-3 py-1 rounded-xl text-xs font-semibold ${p.inStock ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-500/40' : 'bg-red-950/80 text-red-300 border border-red-500/40'} disabled:opacity-50">${p.inStock ? 'Available' : 'Sold Out'}</button>
+            <button ${canManage ? "" : "disabled"} onclick="deleteProduct(${p.id})" class="text-red-400 hover:text-red-300 text-xs font-semibold disabled:opacity-50">Remove</button>
           </div>
         </div>
       `).join("");

@@ -13,7 +13,9 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -21,7 +23,7 @@
         extend: {
           fontFamily: {
             display: ['"Fraunces"', 'Georgia', 'serif'],
-            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            sans: ['"Inter"', '"Noto Sans Malayalam"', 'system-ui', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace'],
           },
         },
@@ -35,36 +37,42 @@
         #0c0a09;
     }
     .surface {
-      background: rgba(28, 25, 23, 0.86);
+      background: rgba(28, 25, 23, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.08);
       backdrop-filter: blur(12px);
+    }
+    #mapPicker {
+      height: 290px;
+      width: 100%;
+      border-radius: 16px;
+      z-index: 1;
     }
   </style>
 </head>
 <body class="text-stone-100 pb-28 antialiased">
 
   <!-- Toast Host -->
-  <div id="toastHost" class="fixed bottom-24 sm:bottom-5 right-4 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toastHost" class="fixed bottom-24 sm:bottom-5 right-4 z-[80] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Staff Alert Banner (5s burst, repeats every 5m until accepted or sound turned off) -->
+  <!-- Staff Alert Banner -->
   <div id="alarmBanner" class="hidden fixed inset-x-0 top-0 z-50 bg-red-600 text-white px-4 py-3 shadow-2xl">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="text-sm font-bold flex items-center gap-2">
         <span class="h-2.5 w-2.5 rounded-full bg-white animate-ping"></span>
-        <span>NEW ORDER:</span>
+        <span data-i18n="newOrderAlert">NEW ORDER:</span>
         <span id="alarmOrderText" class="font-mono"></span>
         <span id="alarmEscalationNote" class="text-[11px] bg-black/25 px-2 py-0.5 rounded-full font-mono"></span>
       </div>
       <div class="flex gap-2">
-        <button onclick="stopAlarm()" class="bg-white text-red-700 font-bold text-xs px-3.5 py-1.5 rounded-xl">Accept / Stop</button>
-        <button onclick="turnOffSoundCompletely()" class="bg-stone-950/80 text-amber-200 font-bold text-xs px-3 py-1.5 rounded-xl border border-white/20">Sound Off</button>
+        <button onclick="stopAlarm(); stopOrderVoice();" class="bg-white text-red-700 font-bold text-xs px-3.5 py-1.5 rounded-xl" data-i18n="acceptStop">Accept / Stop</button>
+        <button onclick="turnOffSoundCompletely()" class="bg-stone-950/80 text-amber-200 font-bold text-xs px-3 py-1.5 rounded-xl border border-white/20" data-i18n="soundOff">Sound Off</button>
       </div>
     </div>
   </div>
 
   <!-- Top Bar -->
   <header class="sticky top-0 z-30 surface border-b border-amber-500/20">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="min-w-0">
         <div class="flex items-center gap-2 flex-wrap">
           <h1 class="font-display text-lg sm:text-xl font-extrabold tracking-tight text-amber-300">Kulathinkara</h1>
@@ -74,11 +82,17 @@
         <p id="hoursSubtext" class="text-[11px] text-stone-400 truncate"></p>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="installAppBtn" onclick="installPWA()" class="hidden bg-emerald-400 hover:bg-emerald-300 text-stone-950 text-xs font-bold px-3 py-2 rounded-xl">Install</button>
-        <button id="toggleAdminBtn" onclick="toggleView()" class="bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-white/10">Staff / Dev</button>
-        <button onclick="openCart()" class="bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs sm:text-sm font-extrabold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-          <span>Cart</span>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="toggleLanguage()" class="bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold px-2.5 py-2 rounded-xl border border-white/10">
+          <span id="langToggleLabel">മലയാളം</span>
+        </button>
+        <button onclick="toggleVoiceAssistant()" id="voiceToggleBtn" class="bg-stone-800 hover:bg-stone-700 text-emerald-300 text-xs font-bold px-2.5 py-2 rounded-xl border border-emerald-500/30">
+          🔊 <span id="voiceToggleLabel">Voice</span>
+        </button>
+        <button id="installAppBtn" onclick="installPWA()" class="hidden bg-emerald-400 text-stone-950 text-xs font-bold px-3 py-2 rounded-xl">Install</button>
+        <button id="toggleAdminBtn" onclick="toggleView()" class="bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-white/10" data-i18n="staffDev">Staff / Dev</button>
+        <button onclick="openCart()" class="bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs sm:text-sm font-extrabold px-3 py-2 rounded-xl flex items-center gap-1.5">
+          <span data-i18n="cart">Cart</span>
           <span id="cartCount" class="font-mono bg-stone-950 text-amber-300 text-[11px] px-1.5 py-0.5 rounded-full">0</span>
         </button>
       </div>
@@ -87,8 +101,6 @@
 
   <!-- CUSTOMER VIEW -->
   <main id="customerView" class="max-w-5xl mx-auto px-4 py-5 space-y-5">
-
-    <!-- Live Schedule & Offer Strip (100% driven by Dev config) -->
     <section class="surface rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex flex-wrap items-center gap-2">
         <span id="statusNoticeText" class="text-amber-100 font-medium"></span>
@@ -97,7 +109,6 @@
       <span id="istClock" class="font-mono text-amber-300"></span>
     </section>
 
-    <!-- Live Order Timeline -->
     <section id="customerTracker" class="hidden rounded-2xl border border-emerald-500/40 bg-emerald-950/30 p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
         <span id="trackerLabel" class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Live Order Timeline</span>
@@ -111,7 +122,6 @@
       <div id="trackerSteps" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]"></div>
     </section>
 
-    <!-- Hero Offer Banner (Replaces dynamically when Dev updates hours/rules/promo) -->
     <section class="relative overflow-hidden rounded-3xl border border-amber-400/25 bg-gradient-to-br from-amber-500/25 via-orange-700/25 to-stone-900 p-6 sm:p-7">
       <p id="bannerMeta" class="font-mono text-[11px] uppercase tracking-wider text-amber-300 font-bold"></p>
       <h2 id="bannerTitle" class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1.5"></h2>
@@ -119,7 +129,6 @@
       <div id="bannerDots" class="flex gap-1.5 mt-4"></div>
     </section>
 
-    <!-- Search & Sort -->
     <section class="space-y-3">
       <div class="flex flex-col sm:flex-row gap-2.5">
         <div class="relative flex-1">
@@ -137,14 +146,12 @@
       <div id="categoryBar" class="flex gap-2 overflow-x-auto pb-1"></div>
     </section>
 
-    <!-- Menu Grid -->
     <section id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></section>
 
-    <!-- Recent Orders -->
     <section class="surface rounded-2xl p-4 space-y-2.5">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-amber-300">Recent Orders</h3>
-        <button onclick="openCart()" class="text-xs font-semibold text-emerald-300 hover:underline">Open Cart</button>
+        <h3 class="text-sm font-bold text-amber-300" data-i18n="recentOrders">Recent Orders</h3>
+        <button onclick="openCart()" class="text-xs font-semibold text-emerald-300 hover:underline" data-i18n="openCart">Open Cart</button>
       </div>
       <div id="customerOrderHistory" class="space-y-2 text-xs"></div>
     </section>
@@ -153,46 +160,43 @@
   <!-- Mobile Bottom Cart Dock -->
   <div id="floatingCartBar" class="hidden sm:hidden fixed inset-x-3 bottom-3 z-30">
     <button onclick="openCart()" class="w-full bg-amber-400 text-stone-950 font-extrabold px-4 py-3.5 rounded-2xl shadow-2xl flex items-center justify-between text-sm">
-      <span><span id="floatCartCount" class="font-mono bg-stone-950 text-amber-300 px-2 py-0.5 rounded-lg mr-2">0</span>View Order</span>
+      <span><span id="floatCartCount" class="font-mono bg-stone-950 text-amber-300 px-2 py-0.5 rounded-lg mr-2">0</span><span data-i18n="viewOrder">View Order</span></span>
       <span id="floatCartSubtotal" class="font-mono">₹0</span>
     </button>
   </div>
 
   <!-- STAFF / DEV VIEW -->
   <main id="adminView" class="hidden max-w-5xl mx-auto px-4 py-5 space-y-5">
-
-    <!-- Auth -->
     <section class="surface rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300">Account</h2>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300" data-i18n="account">Account</h2>
           <p id="authStatus" class="text-xs text-stone-400">Sign in with Staff or Dev credentials.</p>
         </div>
         <div class="flex gap-2">
           <button id="copyUidBtn" onclick="copyCurrentUid()" class="hidden text-xs font-mono bg-stone-800 px-3 py-1.5 rounded-xl border border-white/10 text-amber-200">Copy UID</button>
-          <button id="logoutBtn" onclick="logoutStaff()" class="hidden text-xs font-semibold bg-stone-800 px-3 py-1.5 rounded-xl">Logout</button>
+          <button id="logoutBtn" onclick="logoutStaff()" class="hidden text-xs font-semibold bg-stone-800 px-3 py-1.5 rounded-xl" data-i18n="logout">Logout</button>
         </div>
       </div>
       <div id="loginBox" class="flex flex-wrap gap-2">
         <input id="loginEmail" type="email" placeholder="Email" class="flex-1 min-w-[180px] rounded-xl bg-stone-950 border border-white/10 px-3.5 py-2 text-sm" />
         <input id="loginPassword" type="password" placeholder="Password" onkeydown="if(event.key==='Enter') loginStaff()" class="w-44 rounded-xl bg-stone-950 border border-white/10 px-3.5 py-2 text-sm" />
-        <button onclick="loginStaff()" class="bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-sm px-5 py-2 rounded-xl">Sign In</button>
+        <button onclick="loginStaff()" class="bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-sm px-5 py-2 rounded-xl" data-i18n="signIn">Sign In</button>
       </div>
     </section>
 
-    <!-- Staff Shift & Overrides -->
     <section id="staffControlsSection" class="surface rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 flex-wrap">
-          <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300">Shift &amp; Counter</h2>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300" data-i18n="shiftCounter">Shift &amp; Counter</h2>
           <span id="shiftBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-stone-800 text-stone-400">OFF DUTY</span>
           <span id="overrideStatusText" class="text-xs text-stone-400 font-mono"></span>
           <span id="deliveryOverrideText" class="text-xs text-stone-400 font-mono"></span>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button id="startWorkBtn" onclick="setStaffShift(true)" class="bg-emerald-400 hover:bg-emerald-300 text-stone-950 text-xs font-extrabold px-3.5 py-2 rounded-xl">Start Work</button>
-          <button id="endWorkBtn" onclick="setStaffShift(false)" class="bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold px-3.5 py-2 rounded-xl border border-white/10">End Work</button>
-          <button onclick="toggleStockInfoPanel()" class="bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/40 text-xs font-bold px-3.5 py-2 rounded-xl">Stock Summary</button>
+          <button id="startWorkBtn" onclick="setStaffShift(true)" class="bg-emerald-400 hover:bg-emerald-300 text-stone-950 text-xs font-extrabold px-3.5 py-2 rounded-xl" data-i18n="startWork">Start Work</button>
+          <button id="endWorkBtn" onclick="setStaffShift(false)" class="bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold px-3.5 py-2 rounded-xl border border-white/10" data-i18n="endWork">End Work</button>
+          <button onclick="toggleStockInfoPanel()" class="bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/40 text-xs font-bold px-3.5 py-2 rounded-xl" data-i18n="stockSummary">Stock Summary</button>
         </div>
       </div>
 
@@ -216,7 +220,7 @@
       </div>
     </section>
 
-    <!-- DEV BUTTON CONTROLS (Every field has clear buttons) -->
+    <!-- DEV BUTTON CONTROLS -->
     <section id="devConsole" class="hidden surface rounded-2xl p-4 border-emerald-500/35 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -277,10 +281,9 @@
         <input id="devCmdInput" type="text" placeholder="Optional /command..." onkeydown="if(event.key==='Enter') executeCommand()" class="flex-1 rounded-xl bg-stone-950 border border-white/10 px-3.5 py-2 text-xs font-mono text-emerald-300" />
         <button onclick="executeCommand()" class="bg-stone-800 hover:bg-stone-700 text-emerald-300 font-bold text-xs px-4 py-2 rounded-xl border border-white/10">Run</button>
       </div>
-      <pre id="devConsoleLog" class="bg-black/80 border border-white/10 rounded-xl p-3 h-32 overflow-y-auto font-mono text-[11px] text-emerald-300"></pre>
+      <pre id="devConsoleLog" class="bg-black/80 border border-white/10 rounded-xl p-3 h-28 overflow-y-auto font-mono text-[11px] text-emerald-300"></pre>
     </section>
 
-    <!-- Stats -->
     <section class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
       <div class="surface rounded-2xl p-3"><p class="text-[11px] text-stone-400">Orders</p><p id="statOrdersCount" class="font-mono text-lg font-bold text-amber-300">0</p></div>
       <div class="surface rounded-2xl p-3"><p class="text-[11px] text-stone-400">Pending</p><p id="statPendingCount" class="font-mono text-lg font-bold text-red-400">0</p></div>
@@ -289,25 +292,23 @@
       <div class="surface rounded-2xl p-3 col-span-2 sm:col-span-1"><p class="text-[11px] text-stone-400">Revenue</p><p id="statRevenue" class="font-mono text-lg font-bold text-sky-400">₹0</p></div>
     </section>
 
-    <!-- Sound & Push -->
     <section class="surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="text-sm font-bold text-amber-300">Alert Controls</h2>
-        <p id="soundStatusText" class="text-xs text-stone-400">5s burst • repeats every 5m if unacknowledged • stays active until off.</p>
+        <h2 class="text-sm font-bold text-amber-300" data-i18n="alertControls">Alert Controls</h2>
+        <p id="soundStatusText" class="text-xs text-stone-400">5s burst • repeats every 5m • stays active until off.</p>
       </div>
       <div class="flex flex-wrap gap-2">
         <button id="enableSoundBtn" onclick="enableSound()" class="bg-emerald-400 text-stone-950 text-xs font-bold px-3.5 py-2 rounded-xl">Enable Sound</button>
-        <button onclick="turnOffSoundCompletely()" class="bg-red-950 border border-red-700 text-red-200 text-xs font-bold px-3.5 py-2 rounded-xl">Turn Sound Off</button>
+        <button onclick="turnOffSoundCompletely()" class="bg-red-950 border border-red-700 text-red-200 text-xs font-bold px-3.5 py-2 rounded-xl" data-i18n="soundOff">Sound Off</button>
         <button id="enablePushBtn" onclick="registerStaffPushToken()" class="bg-amber-400 text-stone-950 text-xs font-bold px-3.5 py-2 rounded-xl">Push Alerts</button>
         <button onclick="playFiveSecondBurst()" class="bg-stone-800 border border-white/10 text-xs font-semibold px-3 py-2 rounded-xl">Test 5s</button>
       </div>
     </section>
 
-    <!-- Live Orders -->
     <section class="surface rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <h2 class="text-base font-bold text-amber-300">Live Orders</h2>
+          <h2 class="text-base font-bold text-amber-300" data-i18n="liveOrders">Live Orders</h2>
           <span id="liveBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-stone-800 text-stone-300">Connecting...</span>
         </div>
         <div class="flex gap-1.5 text-xs">
@@ -320,9 +321,8 @@
       <div id="adminOrderList" class="space-y-3"></div>
     </section>
 
-    <!-- Add & Manage Menu -->
     <section class="surface rounded-2xl p-4 space-y-4">
-      <h2 class="text-base font-bold text-amber-300">Menu, Price &amp; Stock</h2>
+      <h2 class="text-base font-bold text-amber-300" data-i18n="menuManage">Menu, Price &amp; Stock</h2>
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
         <input id="newProdName" type="text" placeholder="Item name" class="rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-sm" />
         <input id="newProdPrice" type="number" placeholder="Price ₹" class="rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-sm font-mono" />
@@ -332,6 +332,27 @@
       <div id="adminProductList" class="space-y-2"></div>
     </section>
   </main>
+
+  <!-- Interactive Map Picker Modal -->
+  <div id="mapModal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4">
+    <div class="surface rounded-2xl w-full max-w-lg p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base text-amber-300" data-i18n="pickMapTitle">Choose Delivery Pin on Map</h3>
+          <p class="text-xs text-stone-400" data-i18n="pickMapSub">Tap anywhere or drag the pin — no fake address names needed.</p>
+        </div>
+        <button onclick="closeMapModal()" class="text-stone-400 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <div id="mapPicker"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span id="mapPickedCoords" class="font-mono text-amber-300"></span>
+        <div class="flex gap-2">
+          <button type="button" onclick="centerMapOnGPS()" class="bg-sky-400 text-stone-950 font-bold px-3 py-1.5 rounded-xl">My GPS</button>
+          <button type="button" onclick="confirmMapLocation()" class="bg-emerald-400 text-stone-950 font-extrabold px-4 py-1.5 rounded-xl" data-i18n="confirmPin">Confirm Pin</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Price Modal -->
   <div id="priceModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
@@ -373,22 +394,28 @@
   <div id="cartModal" class="hidden fixed inset-0 z-40 bg-black/75 flex justify-end">
     <div class="bg-stone-950 border-l border-white/10 w-full max-w-md h-full flex flex-col">
       <div class="p-4 border-b border-white/10 flex items-center justify-between">
-        <h2 class="font-bold text-lg text-amber-300">Your Order</h2>
+        <h2 class="font-bold text-lg text-amber-300" data-i18n="yourOrder">Your Order</h2>
         <button onclick="closeCart()" class="text-stone-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
       <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
-      <div class="p-4 border-t border-white/10 bg-stone-900/90 space-y-2.5">
-        <div class="bg-stone-950 border border-white/10 rounded-xl p-2.5 space-y-1">
-          <div class="flex items-center justify-between">
+      <div class="p-4 border-t border-white/10 bg-stone-900/90 space-y-2.5 overflow-y-auto max-h-[68vh]">
+        <!-- Map Pin Selector -->
+        <div class="bg-stone-950 border border-white/10 rounded-xl p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
             <span id="cartLocTitle" class="text-xs font-semibold text-amber-300"></span>
-            <button onclick="getCustomerLocation()" type="button" class="bg-sky-400 text-stone-950 text-[11px] font-bold px-2.5 py-1 rounded-lg">Use GPS</button>
+            <div class="flex gap-1.5">
+              <button onclick="openMapPicker()" type="button" class="bg-amber-400 text-stone-950 text-[11px] font-extrabold px-2.5 py-1 rounded-lg" data-i18n="pickOnMap">Pick on Map</button>
+              <button onclick="getCustomerLocation()" type="button" class="bg-sky-400 text-stone-950 text-[11px] font-bold px-2.5 py-1 rounded-lg">GPS</button>
+            </div>
           </div>
-          <p id="custLocationStatus" class="text-[11px] text-stone-400">Tap Use GPS to check distance &amp; fee.</p>
+          <p id="custLocationStatus" class="text-[11px] text-stone-400" data-i18n="mapHint">Pin your exact spot on the map so riders find you easily.</p>
         </div>
+
         <div class="flex gap-2">
           <input id="promoInput" type="text" placeholder="Promo code" class="flex-1 rounded-xl bg-stone-950 border border-white/10 px-3 py-1.5 text-xs font-mono uppercase" />
           <button onclick="applyPromoCode()" type="button" class="bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-bold px-3.5 py-1.5 rounded-xl">Apply</button>
         </div>
+
         <div class="text-xs space-y-1">
           <div class="flex justify-between text-stone-300"><span>Subtotal</span><span id="cartSubtotal" class="font-mono">₹0</span></div>
           <div id="discountRow" class="hidden justify-between text-emerald-400"><span id="discountLabel">Discount</span><span id="cartDiscount" class="font-mono">-₹0</span></div>
@@ -396,15 +423,31 @@
           <div class="flex justify-between font-extrabold text-base pt-1 border-t border-white/10"><span>Total</span><span id="cartTotal" class="font-mono text-amber-300">₹0</span></div>
           <p id="deliveryRuleMsg" class="text-[11px] text-emerald-400"></p>
         </div>
+
         <input id="custName" type="text" placeholder="Your Name" class="w-full rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-sm" />
         <input id="custPhone" type="tel" placeholder="Phone Number" class="w-full rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-sm" />
-        <input id="custAddress" type="text" placeholder="Address / Landmark" class="w-full rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-sm" />
-        <input id="custNotes" type="text" placeholder="Notes (optional)" class="w-full rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-sm" />
+        <input id="custAddress" type="text" placeholder="House / Gate / Landmark (optional if pin set)" class="w-full rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-sm" />
+
+        <!-- Text Note + Voice Note for Rider -->
+        <div class="bg-stone-950 border border-white/10 rounded-xl p-2.5 space-y-2">
+          <input id="custNotes" type="text" placeholder="Text note for rider (e.g. blue gate, call on arrival)" class="w-full rounded-lg bg-stone-900 border border-white/10 px-3 py-1.5 text-xs" />
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button id="recordVoiceBtn" type="button" onclick="toggleVoiceRecording()" class="bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">
+                🎙️ <span id="recordVoiceLabel" data-i18n="recordVoice">Record Voice Note</span>
+              </button>
+              <button id="clearVoiceBtn" type="button" onclick="clearVoiceNote()" class="hidden bg-stone-800 text-stone-300 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg">✕</button>
+            </div>
+            <span id="voiceNoteStatus" class="text-[11px] text-stone-400 font-mono">No voice note</span>
+          </div>
+          <audio id="voiceNotePreview" controls class="hidden w-full h-8"></audio>
+        </div>
+
         <select id="custPayment" class="w-full rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-sm">
           <option value="Cash on Delivery">Cash on Delivery (COD)</option>
           <option value="UPI on Delivery">UPI on Delivery</option>
         </select>
-        <button id="placeOrderBtn" onclick="placeOrder()" class="w-full bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-extrabold py-2.5 rounded-xl">Place Order</button>
+        <button id="placeOrderBtn" onclick="placeOrder()" class="w-full bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-extrabold py-2.5 rounded-xl" data-i18n="placeOrder">Place Order</button>
       </div>
     </div>
   </div>
@@ -419,15 +462,93 @@
   <script>
     const VAPID_PUBLIC_KEY = "<YOUR_WEB_PUSH_VAPID_KEY>";
 
+    // ======= BILINGUAL (EN / ML) & VOICE ASSISTANT =======
+    const I18N = {
+      en: {
+        newOrderAlert: "NEW ORDER:", acceptStop: "Accept / Stop", soundOff: "Sound Off",
+        staffDev: "Staff / Dev", cart: "Cart", recentOrders: "Recent Orders", openCart: "Open Cart",
+        viewOrder: "View Order", account: "Account", logout: "Logout", signIn: "Sign In",
+        shiftCounter: "Shift & Counter", startWork: "Start Work", endWork: "End Work",
+        stockSummary: "Stock Summary", alertControls: "Alert Controls", liveOrders: "Live Orders",
+        menuManage: "Menu, Price & Stock", pickMapTitle: "Choose Delivery Pin on Map",
+        pickMapSub: "Tap anywhere or drag the pin — no fake address names needed.",
+        confirmPin: "Confirm Pin", yourOrder: "Your Order", pickOnMap: "Pick on Map",
+        mapHint: "Pin your exact spot on the map so riders find you easily.",
+        recordVoice: "Record Voice Note", placeOrder: "Place Order", listen: "Listen",
+        status: { Pending: "Pending", Preparing: "Preparing", "Out for Delivery": "Out for Delivery", Delivered: "Delivered", Cancelled: "Cancelled" }
+      },
+      ml: {
+        newOrderAlert: "പുതിയ ഓർഡർ:", acceptStop: "സ്വീകരിക്കുക / നിർത്തുക", soundOff: "ശബ്ദം ഓഫ്",
+        staffDev: "സ്റ്റാഫ് / ഡെവ്", cart: "കാർട്ട്", recentOrders: "സമീപകാല ഓർഡറുകൾ", openCart: "കാർട്ട് തുറക്കുക",
+        viewOrder: "ഓർഡർ കാണുക", account: "അക്കൗണ്ട്", logout: "ലോഗ്ഔട്ട്", signIn: "ലോഗിൻ",
+        shiftCounter: "ഷിഫ്റ്റ് & കൗണ്ടർ", startWork: "ജോലി തുടങ്ങുക", endWork: "ജോലി അവസാനിപ്പിക്കുക",
+        stockSummary: "സ്റ്റോക്ക് വിവരം", alertControls: "അലേർട്ട് നിയന്ത്രണം", liveOrders: "തത്സമയ ഓർഡറുകൾ",
+        menuManage: "മെനു, വില & സ്റ്റോക്ക്", pickMapTitle: "മാപ്പിൽ ഡെലിവറി പിൻ തിരഞ്ഞെടുക്കുക",
+        pickMapSub: "മാപ്പിൽ ടാപ്പ് ചെയ്യുക അല്ലെങ്കിൽ പിൻ നീക്കുക — വ്യാജ വിലാസം വേണ്ട.",
+        confirmPin: "പിൻ ഉറപ്പിക്കുക", yourOrder: "നിങ്ങളുടെ ഓർഡർ", pickOnMap: "മാപ്പിൽ തിരഞ്ഞെടുക്കുക",
+        mapHint: "റൈഡർക്ക് എളുപ്പത്തിൽ എത്താൻ മാപ്പിൽ കൃത്യമായ സ്ഥലം പിൻ ചെയ്യുക.",
+        recordVoice: "ശബ്ദക്കുറിപ്പ് റെക്കോർഡ് ചെയ്യുക", placeOrder: "ഓർഡർ നൽകുക", listen: "കേൾക്കുക",
+        status: { Pending: "കാത്തിരിക്കുന്നു", Preparing: "തയ്യാറാക്കുന്നു", "Out for Delivery": "ഡെലിവറിക്ക് പുറപ്പെട്ടു", Delivered: "വിതരണം ചെയ്തു", Cancelled: "റദ്ദാക്കി" }
+      }
+    };
+
+    let currentLang = localStorage.getItem("kc_lang") || "en";
+    let voiceAssistantEnabled = localStorage.getItem("kc_voice_enabled") !== "false";
+
+    function t(key) {
+      return I18N[currentLang]?.[key] || I18N.en[key] || key;
+    }
+    function applyLanguageUI() {
+      document.documentElement.lang = currentLang === "ml" ? "ml" : "en";
+      document.getElementById("langToggleLabel").textContent = currentLang === "en" ? "മലയാളം" : "English";
+      document.getElementById("voiceToggleLabel").textContent = currentLang === "ml" ? "ശബ്ദം" : "Voice";
+      document.getElementById("voiceToggleBtn").classList.toggle("opacity-50", !voiceAssistantEnabled);
+      document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+    }
+    function toggleLanguage() {
+      currentLang = currentLang === "en" ? "ml" : "en";
+      localStorage.setItem("kc_lang", currentLang);
+      applyLanguageUI();
+      renderOrdersList();
+      if (orders.length && activeCustomerOrderId) {
+        const cur = orders.find(o => o.docId === activeCustomerOrderId);
+        if (cur) renderCustomerTracker(cur);
+      }
+    }
+    function toggleVoiceAssistant() {
+      voiceAssistantEnabled = !voiceAssistantEnabled;
+      localStorage.setItem("kc_voice_enabled", String(voiceAssistantEnabled));
+      if (!voiceAssistantEnabled) stopOrderVoice();
+      applyLanguageUI();
+      showToast(voiceAssistantEnabled ? "Voice assistant ON" : "Voice assistant OFF", "emerald");
+    }
+    function pickMalayalamVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      return (speechSynthesis.getVoices() || []).find(v => /ml/i.test(v.lang)) || null;
+    }
+    function stopOrderVoice() {
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+    }
+    function speakOrder(order) {
+      if (!voiceAssistantEnabled || !("speechSynthesis" in window) || !order) return;
+      stopOrderVoice();
+      const itemsText = (order.items || []).map(i => `${i.name} ${i.qty}`).join(", ");
+      const mlVoice = pickMalayalamVoice();
+      const text = (currentLang === "ml" && mlVoice)
+        ? `പുതിയ ഓർഡർ ${order.orderId}. ${order.name}. സാധനങ്ങൾ: ${itemsText}. ആകെ തുക ${order.total} രൂപ.`
+        : `New order ${order.orderId}. ${order.name}. Items: ${itemsText}. Total ${order.total} rupees.`;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = (currentLang === "ml" && mlVoice) ? mlVoice.lang : "en-IN";
+      if (currentLang === "ml" && mlVoice) utter.voice = mlVoice;
+      utter.rate = 0.92;
+      speechSynthesis.speak(utter);
+    }
+
     function showToast(msg, tone = "amber") {
       const host = document.getElementById("toastHost");
       if (!host) return;
       const el = document.createElement("div");
-      const map = {
-        amber: "bg-stone-900 border-amber-400/50 text-amber-200",
-        emerald: "bg-emerald-950 border-emerald-400/50 text-emerald-200",
-        rose: "bg-rose-950 border-rose-400/50 text-rose-200"
-      };
+      const map = { amber: "bg-stone-900 border-amber-400/50 text-amber-200", emerald: "bg-emerald-950 border-emerald-400/50 text-emerald-200", rose: "bg-rose-950 border-rose-400/50 text-rose-200" };
       el.className = `pointer-events-auto border rounded-xl px-4 py-2.5 text-xs font-semibold shadow-2xl ${map[tone] || map.amber}`;
       el.textContent = msg;
       host.appendChild(el);
@@ -436,21 +557,9 @@
 
     // PWA
     let deferredInstallPrompt = null;
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      document.getElementById("installAppBtn")?.classList.remove("hidden");
-    });
-    async function installPWA() {
-      if (!deferredInstallPrompt) return showToast("iOS Safari: Share → Add to Home Screen.");
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      document.getElementById("installAppBtn")?.classList.add("hidden");
-    }
-    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("./firebase-messaging-sw.js").catch(() => {}));
-    }
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById("installAppBtn")?.classList.remove("hidden"); });
+    async function installPWA() { if (!deferredInstallPrompt) return showToast("iOS Safari: Share → Add to Home Screen."); deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; document.getElementById("installAppBtn")?.classList.add("hidden"); }
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) window.addEventListener("load", () => navigator.serviceWorker.register("./firebase-messaging-sw.js").catch(() => {}));
 
     // Firebase
     const firebaseConfig = {
@@ -465,26 +574,22 @@
     let db = null, auth = null, messaging = null;
     try {
       firebase.initializeApp(firebaseConfig);
-      auth = firebase.auth();
-      db = firebase.firestore();
+      auth = firebase.auth(); db = firebase.firestore();
       if (typeof firebase.messaging === "function") messaging = firebase.messaging();
       if (typeof firebase.analytics === "function") firebase.analytics();
     } catch (e) { console.error(e); }
 
     async function registerStaffPushToken() {
-      if (!currentUser?.isStaff) return showToast("Sign in as Staff or Dev first.", "rose");
+      if (!currentUser?.isStaff) return showToast("Sign in first.", "rose");
       if (!messaging || VAPID_PUBLIC_KEY.startsWith("<")) return showToast("Set VAPID_PUBLIC_KEY first.", "rose");
       const perm = await Notification.requestPermission();
-      if (perm !== "granted") return showToast("Notification permission denied.", "rose");
+      if (perm !== "granted") return showToast("Permission denied.", "rose");
       const reg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
       const token = await messaging.getToken({ vapidKey: VAPID_PUBLIC_KEY, serviceWorkerRegistration: reg });
-      if (token) {
-        await db.collection("staffUsers").doc(currentUser.uid).set({ fcmTokens: firebase.firestore.FieldValue.arrayUnion(token), onShift: staffOnShift }, { merge: true });
-        showToast("Push alerts registered.", "emerald");
-      }
+      if (token) { await db.collection("staffUsers").doc(currentUser.uid).set({ fcmTokens: firebase.firestore.FieldValue.arrayUnion(token), onShift: staffOnShift }, { merge: true }); showToast("Push alerts enabled.", "emerald"); }
     }
 
-    // Config & Dynamic Offer/Time Sync
+    // Config & Schedule
     const defaultShopConfig = {
       lat: 12.50754, lng: 75.09589, baseFee: 30, perKmFee: 10, maxKm: 10,
       minDeliveryOrder: 299, freeDeliveryMin: 1499, drinksStartHour: 9,
@@ -497,10 +602,7 @@
     let favorites = new Set(JSON.parse(localStorage.getItem("kc_favorites")) || []);
     let appliedCoupon = null, pendingCancelDocId = null, pendingPriceProductId = null, orderFilter = "all", staffOnShift = false;
 
-    const formatHour12 = (h) => {
-      const hour = ((Number(h) % 24) + 24) % 24;
-      return `${hour % 12 === 0 ? 12 : hour % 12} ${hour >= 12 ? "PM" : "AM"}`;
-    };
+    const formatHour12 = (h) => { const hour = ((Number(h) % 24) + 24) % 24; return `${hour % 12 === 0 ? 12 : hour % 12} ${hour >= 12 ? "PM" : "AM"}`; };
     function getISTMinutesAndLabel() {
       const now = new Date();
       const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(now);
@@ -522,14 +624,9 @@
 
     function syncDevInputsFromConfig() {
       const setV = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
-      setV("cfgDrinksHour", shopConfig.drinksStartHour ?? 9);
-      setV("cfgBbqHour", shopConfig.bbqDeliveryStartHour ?? 16);
-      setV("cfgCloseHour", shopConfig.closeHour ?? 22);
-      setV("cfgBaseFee", shopConfig.baseFee ?? 30);
-      setV("cfgPerKm", shopConfig.perKmFee ?? 10);
-      setV("cfgMinOrder", shopConfig.minDeliveryOrder ?? 299);
-      setV("cfgFreeMin", shopConfig.freeDeliveryMin ?? 1499);
-      setV("cfgMaxKm", shopConfig.maxKm ?? 10);
+      setV("cfgDrinksHour", shopConfig.drinksStartHour ?? 9); setV("cfgBbqHour", shopConfig.bbqDeliveryStartHour ?? 16); setV("cfgCloseHour", shopConfig.closeHour ?? 22);
+      setV("cfgBaseFee", shopConfig.baseFee ?? 30); setV("cfgPerKm", shopConfig.perKmFee ?? 10); setV("cfgMinOrder", shopConfig.minDeliveryOrder ?? 299);
+      setV("cfgFreeMin", shopConfig.freeDeliveryMin ?? 1499); setV("cfgMaxKm", shopConfig.maxKm ?? 10);
       const firstCoupon = Object.entries(shopConfig.coupons || {})[0];
       if (firstCoupon) { setV("cfgCouponCode", firstCoupon[0]); setV("cfgCouponOff", firstCoupon[1]); }
       if (shopConfig.customBanner) { setV("cfgPromoTitle", shopConfig.customBanner.title || ""); setV("cfgPromoSub", shopConfig.customBanner.sub || ""); }
@@ -537,33 +634,23 @@
 
     function syncAllDynamicCopy() {
       const sched = getScheduleState();
-      const dLabel = formatHour12(shopConfig.drinksStartHour ?? 9);
-      const bLabel = formatHour12(shopConfig.bbqDeliveryStartHour ?? 16);
-      const cLabel = formatHour12(shopConfig.closeHour ?? 22);
+      const dLabel = formatHour12(shopConfig.drinksStartHour ?? 9), bLabel = formatHour12(shopConfig.bbqDeliveryStartHour ?? 16), cLabel = formatHour12(shopConfig.closeHour ?? 22);
       const maxKm = shopConfig.maxKm ?? 10, minOrder = shopConfig.minDeliveryOrder ?? 299, freeMin = shopConfig.freeDeliveryMin ?? 1499;
       const coupons = Object.entries(shopConfig.coupons || {}).map(([k, v]) => `${k} ₹${v} off`).join(" • ");
-
       document.getElementById("istClock").textContent = `${sched.istLabel} IST`;
       document.getElementById("hoursSubtext").textContent = `Counter ${dLabel}–${cLabel} • BBQ & Delivery ${bLabel}–${cLabel} IST • ${maxKm} km`;
       const pill = document.getElementById("shopStatusPill"), delPill = document.getElementById("deliveryStatusPill");
-      pill.textContent = sched.shopOpen ? "OPEN" : "CLOSED";
+      pill.textContent = sched.shopOpen ? (currentLang === "ml" ? "തുറന്നിരിക്കുന്നു" : "OPEN") : (currentLang === "ml" ? "അടച്ചു" : "CLOSED");
       pill.className = sched.shopOpen ? "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700" : "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-red-950 text-red-300 border border-red-700";
-      delPill.textContent = sched.deliveryOpen ? "DELIVERY ON" : "DELIVERY OFF";
+      delPill.textContent = sched.deliveryOpen ? (currentLang === "ml" ? "ഡെലിവറി ഓൺ" : "DELIVERY ON") : (currentLang === "ml" ? "ഡെലിവറി ഓഫ്" : "DELIVERY OFF");
       delPill.className = sched.deliveryOpen ? "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-700" : "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-stone-800 text-stone-400";
-
-      document.getElementById("statusNoticeText").textContent = !sched.shopOpen
-        ? `Closed now • Reopens ${dLabel} IST (BBQ ${bLabel} IST)`
-        : (!sched.deliveryOpen ? `Counter open • Delivery ${bLabel}–${cLabel} IST` : `Delivery active • Min ₹${minOrder} • Free ≥ ₹${freeMin}`);
-      document.getElementById("offerStripBadge").textContent = coupons || `Free delivery ≥ ₹${freeMin}`;
+      document.getElementById("statusNoticeText").textContent = !sched.shopOpen ? `Closed • Opens ${dLabel} IST` : (!sched.deliveryOpen ? `Counter open • Delivery ${bLabel}–${cLabel} IST` : `Delivery active • Min ₹${minOrder} • Free ≥ ₹${freeMin}`);
+      document.getElementById("offerStripBadge").textContent = coupons || `Free ≥ ₹${freeMin}`;
       document.getElementById("bannerMeta").textContent = `Min ₹${minOrder} • Free ≥ ₹${freeMin} • Max ${maxKm} km • ${bLabel}–${cLabel} IST`;
-      document.getElementById("cartLocTitle").textContent = `Location (Max ${maxKm} km)`;
+      document.getElementById("cartLocTitle").textContent = `Map Pin (Max ${maxKm} km)`;
       document.getElementById("overrideStatusText").textContent = `Shop: ${sched.shopModeLabel}`;
       document.getElementById("deliveryOverrideText").textContent = `Del: ${sched.deliveryModeLabel}`;
       document.getElementById("shopLocationDisplay").textContent = `${Number(shopConfig.lat).toFixed(5)}, ${Number(shopConfig.lng).toFixed(5)} • ₹${shopConfig.baseFee}+₹${shopConfig.perKmFee}/km`;
-
-      const ring = (id, on) => document.getElementById(id)?.classList.toggle("ring-2", on);
-      ring("modeAutoBtn", shopConfig.openMode === "auto"); ring("modeOpenBtn", shopConfig.openMode === "open"); ring("modeClosedBtn", shopConfig.openMode === "closed");
-      ring("delAutoBtn", shopConfig.deliveryMode === "auto"); ring("delOpenBtn", shopConfig.deliveryMode === "open"); ring("delClosedBtn", shopConfig.deliveryMode === "closed");
       syncDevInputsFromConfig();
     }
 
@@ -572,59 +659,66 @@
       syncAllDynamicCopy(); renderBanner(); renderProducts(); renderCart();
       if (db && currentUser?.isStaff) await db.collection("settings").doc("shop").set(shopConfig, { merge: true });
     }
-    async function saveHoursButtons() {
-      if (!currentUser?.isStaff) return showToast("Sign in first.", "rose");
-      shopConfig.drinksStartHour = Number(document.getElementById("cfgDrinksHour").value);
-      shopConfig.bbqDeliveryStartHour = Number(document.getElementById("cfgBbqHour").value);
-      shopConfig.closeHour = Number(document.getElementById("cfgCloseHour").value);
-      await saveShopConfig(); showToast("Hours updated everywhere.", "emerald");
-    }
-    async function savePricingButtons() {
-      if (!currentUser?.isStaff) return showToast("Sign in first.", "rose");
-      shopConfig.baseFee = Number(document.getElementById("cfgBaseFee").value);
-      shopConfig.perKmFee = Number(document.getElementById("cfgPerKm").value);
-      shopConfig.minDeliveryOrder = Number(document.getElementById("cfgMinOrder").value);
-      shopConfig.freeDeliveryMin = Number(document.getElementById("cfgFreeMin").value);
-      shopConfig.maxKm = Number(document.getElementById("cfgMaxKm").value);
-      await saveShopConfig(); showToast("Pricing & order rules updated.", "emerald");
-    }
-    async function savePromoButtons() {
-      if (!currentUser?.isStaff) return showToast("Sign in first.", "rose");
-      shopConfig.customBanner = { title: document.getElementById("cfgPromoTitle").value.trim() || "Special Offer", sub: document.getElementById("cfgPromoSub").value.trim() || "" };
-      await saveShopConfig(); showToast("Banner updated.", "emerald");
-    }
-    async function saveCouponButtons() {
-      if (!currentUser?.isStaff) return showToast("Sign in first.", "rose");
-      const code = document.getElementById("cfgCouponCode").value.trim().toUpperCase(), off = Number(document.getElementById("cfgCouponOff").value);
-      if (!code || !off) return showToast("Enter code and amount.", "rose");
-      shopConfig.coupons = { ...(shopConfig.coupons || {}), [code]: off };
-      await saveShopConfig(); showToast(`Saved ${code}.`, "emerald");
-    }
-    function loadShopConfigFromFirestore() {
-      if (!db) return;
-      db.collection("settings").doc("shop").onSnapshot(doc => {
-        if (doc.exists) {
-          shopConfig = { ...defaultShopConfig, ...doc.data() };
-          localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
-          syncAllDynamicCopy(); renderBanner(); renderProducts(); renderCart();
-        }
-      });
-    }
+    async function saveHoursButtons() { if (!currentUser?.isStaff) return; shopConfig.drinksStartHour = +cfgDrinksHour.value; shopConfig.bbqDeliveryStartHour = +cfgBbqHour.value; shopConfig.closeHour = +cfgCloseHour.value; await saveShopConfig(); showToast("Hours updated.", "emerald"); }
+    async function savePricingButtons() { if (!currentUser?.isStaff) return; shopConfig.baseFee = +cfgBaseFee.value; shopConfig.perKmFee = +cfgPerKm.value; shopConfig.minDeliveryOrder = +cfgMinOrder.value; shopConfig.freeDeliveryMin = +cfgFreeMin.value; shopConfig.maxKm = +cfgMaxKm.value; await saveShopConfig(); showToast("Rules updated.", "emerald"); }
+    async function savePromoButtons() { if (!currentUser?.isStaff) return; shopConfig.customBanner = { title: cfgPromoTitle.value.trim() || "Special Offer", sub: cfgPromoSub.value.trim() || "" }; await saveShopConfig(); showToast("Banner updated.", "emerald"); }
+    async function saveCouponButtons() { if (!currentUser?.isStaff) return; const code = cfgCouponCode.value.trim().toUpperCase(), off = +cfgCouponOff.value; if (!code || !off) return; shopConfig.coupons = { ...(shopConfig.coupons || {}), [code]: off }; await saveShopConfig(); showToast(`Saved ${code}`, "emerald"); }
+    function loadShopConfigFromFirestore() { if (!db) return; db.collection("settings").doc("shop").onSnapshot(d => { if (d.exists) { shopConfig = { ...defaultShopConfig, ...d.data() }; localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig)); syncAllDynamicCopy(); renderBanner(); renderProducts(); renderCart(); } }); }
     async function setShopOverride(mode) { if (!currentUser?.isStaff) return; shopConfig.openMode = mode; await saveShopConfig(); }
     async function setDeliveryOverride(mode) { if (!currentUser?.isStaff) return; shopConfig.deliveryMode = mode; await saveShopConfig(); }
-    function setShopLocationFromGPS() {
-      if (!currentUser?.isStaff || !navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(pos => { shopConfig.lat = pos.coords.latitude; shopConfig.lng = pos.coords.longitude; saveShopConfig(); });
+    function setShopLocationFromGPS() { if (!currentUser?.isStaff || !navigator.geolocation) return; navigator.geolocation.getCurrentPosition(pos => { shopConfig.lat = pos.coords.latitude; shopConfig.lng = pos.coords.longitude; saveShopConfig(); }); }
+
+    // ======= LEAFLET MAP PICKER (NO FAKE ADDRESS NAMES) =======
+    let leafletMap = null, leafletMarker = null, tempPickedCoords = null;
+    function ensureMapInitialized(centerLat, centerLng) {
+      if (!window.L) return;
+      if (!leafletMap) {
+        leafletMap = L.map("mapPicker").setView([centerLat, centerLng], 15);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(leafletMap);
+        L.circle([shopConfig.lat, shopConfig.lng], { radius: (shopConfig.maxKm ?? 10) * 1000, color: "#f59e0b", fillOpacity: 0.06 }).addTo(leafletMap);
+        leafletMarker = L.marker([centerLat, centerLng], { draggable: true }).addTo(leafletMap);
+        leafletMarker.on("dragend", () => { const p = leafletMarker.getLatLng(); setTempPin(p.lat, p.lng); });
+        leafletMap.on("click", (e) => { leafletMarker.setLatLng(e.latlng); setTempPin(e.latlng.lat, e.latlng.lng); });
+      } else {
+        leafletMap.setView([centerLat, centerLng], 15);
+        leafletMarker.setLatLng([centerLat, centerLng]);
+      }
+      setTempPin(centerLat, centerLng);
+      setTimeout(() => leafletMap.invalidateSize(), 120);
+    }
+    function setTempPin(lat, lng) {
+      tempPickedCoords = { lat, lng };
+      const km = calculateDistanceKm(shopConfig.lat, shopConfig.lng, lat, lng);
+      document.getElementById("mapPickedCoords").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)} (${km.toFixed(1)} km)`;
+    }
+    function openMapPicker() {
+      const start = customerCoords || { lat: shopConfig.lat, lng: shopConfig.lng };
+      document.getElementById("mapModal").classList.remove("hidden");
+      ensureMapInitialized(start.lat, start.lng);
+    }
+    function closeMapModal() { document.getElementById("mapModal").classList.add("hidden"); }
+    function centerMapOnGPS() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(pos => ensureMapInitialized(pos.coords.latitude, pos.coords.longitude), () => showToast("GPS denied.", "rose"));
+    }
+    function confirmMapLocation() {
+      if (!tempPickedCoords) return;
+      customerCoords = { ...tempPickedCoords };
+      const km = calculateDistanceKm(shopConfig.lat, shopConfig.lng, customerCoords.lat, customerCoords.lng);
+      document.getElementById("custLocationStatus").textContent = km > (shopConfig.maxKm ?? 10)
+        ? `Outside zone (${km.toFixed(1)} km)`
+        : `Map pin locked (${customerCoords.lat.toFixed(5)}, ${customerCoords.lng.toFixed(5)} • ${km.toFixed(1)} km)`;
+      closeMapModal(); renderCart();
     }
     function getCustomerLocation() {
       const status = document.getElementById("custLocationStatus");
-      if (!navigator.geolocation) return (status.textContent = "GPS unavailable.");
+      if (!navigator.geolocation) return openMapPicker();
       navigator.geolocation.getCurrentPosition(pos => {
         customerCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         const km = calculateDistanceKm(shopConfig.lat, shopConfig.lng, customerCoords.lat, customerCoords.lng);
-        status.textContent = km > (shopConfig.maxKm ?? 10) ? `Outside zone (${km.toFixed(1)} km)` : `Locked (${km.toFixed(1)} km)`;
+        status.textContent = km > (shopConfig.maxKm ?? 10) ? `Outside zone (${km.toFixed(1)} km)` : `GPS locked (${km.toFixed(1)} km)`;
         renderCart();
-      }, () => (status.textContent = "Permission denied."));
+      }, () => openMapPicker(), { enableHighAccuracy: true });
     }
     function calculateDistanceKm(lat1, lon1, lat2, lon2) {
       const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
@@ -641,16 +735,57 @@
       return { distanceKm: km, fee: Math.round(shopConfig.baseFee + km * shopConfig.perKmFee), isFree: false, outOfRange, belowMinimum };
     }
 
+    // ======= VOICE NOTE RECORDER =======
+    let mediaRecorder = null, recordedChunks = [], voiceNoteDataUrl = null;
+    async function toggleVoiceRecording() {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) return showToast("Mic not supported on this browser.", "rose");
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(tr => tr.stop());
+          const blob = new Blob(recordedChunks, { type: "audio/webm" });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            voiceNoteDataUrl = reader.result;
+            const audio = document.getElementById("voiceNotePreview");
+            audio.src = voiceNoteDataUrl; audio.classList.remove("hidden");
+            document.getElementById("clearVoiceBtn").classList.remove("hidden");
+            document.getElementById("voiceNoteStatus").textContent = "Voice ready";
+          };
+          reader.readAsDataURL(blob);
+          document.getElementById("recordVoiceLabel").textContent = t("recordVoice");
+        };
+        mediaRecorder.start();
+        document.getElementById("recordVoiceLabel").textContent = currentLang === "ml" ? "നിർത്തുക..." : "Stop...";
+        document.getElementById("voiceNoteStatus").textContent = "Recording...";
+      } catch (_) {
+        showToast("Allow microphone access to record.", "rose");
+      }
+    }
+    function clearVoiceNote() {
+      voiceNoteDataUrl = null;
+      const audio = document.getElementById("voiceNotePreview");
+      audio.src = ""; audio.classList.add("hidden");
+      document.getElementById("clearVoiceBtn").classList.add("hidden");
+      document.getElementById("voiceNoteStatus").textContent = "No voice note";
+    }
+
     // Auth & Shift
     let currentUser = null, ordersUnsubscribe = null, customerTrackerUnsubscribe = null;
     function devLog(msg) { const b = document.getElementById("devConsoleLog"); if (b) { b.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`; b.scrollTop = b.scrollHeight; } }
     function copyCurrentUid() { if (currentUser?.uid) { navigator.clipboard?.writeText(currentUser.uid); showToast("UID copied.", "emerald"); } }
     function renderShiftUI() {
-      const badge = document.getElementById("shiftBadge");
-      if (!badge) return;
+      const badge = document.getElementById("shiftBadge"); if (!badge) return;
       badge.textContent = staffOnShift ? "ON SHIFT" : "OFF DUTY";
       badge.className = staffOnShift ? "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600" : "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-stone-800 text-stone-400";
-      if (!staffOnShift) stopAlarm();
+      if (!staffOnShift) { stopAlarm(); stopOrderVoice(); }
     }
     async function setStaffShift(active) {
       if (!currentUser?.isStaff) return showToast("Sign in first.", "rose");
@@ -679,17 +814,12 @@
       document.getElementById("authStatus").textContent = logged ? `${currentUser.email} (${currentUser.role.toUpperCase()})` : "Sign in with Staff or Dev credentials.";
       renderAdmin();
     }
-    async function loginStaff() {
-      const email = document.getElementById("loginEmail").value.trim(), pass = document.getElementById("loginPassword").value;
-      if (!email || !pass) return showToast("Enter email & password.", "rose");
-      try { await auth.signInWithEmailAndPassword(email, pass); document.getElementById("loginPassword").value = ""; } catch (e) { showToast(e.message || "Sign-in failed", "rose"); }
-    }
-    async function logoutStaff() { turnOffSoundCompletely(); staffOnShift = false; renderShiftUI(); orders = []; renderOrdersList(); renderStats(); await auth.signOut(); }
+    async function loginStaff() { const email = loginEmail.value.trim(), pass = loginPassword.value; if (!email || !pass) return; try { await auth.signInWithEmailAndPassword(email, pass); loginPassword.value = ""; } catch (e) { showToast(e.message || "Failed", "rose"); } }
+    async function logoutStaff() { turnOffSoundCompletely(); stopOrderVoice(); staffOnShift = false; renderShiftUI(); orders = []; renderOrdersList(); renderStats(); await auth.signOut(); }
     async function executeCommand(overrideRaw) {
       if (currentUser?.role !== "dev") return;
-      const inp = document.getElementById("devCmdInput"), raw = (overrideRaw ?? inp?.value ?? "").trim();
-      if (!raw) return;
-      if (raw === "/help") { devLog("/sethours d b c | /setfee base km | /maxkm km | /minorder ₹ | /freedel ₹ | /shop auto|open|closed | /delivery auto|open|closed | /stats"); if (!overrideRaw && inp) inp.value = ""; return; }
+      const raw = (overrideRaw ?? devCmdInput.value ?? "").trim(); if (!raw) return;
+      if (raw === "/help") { devLog("/sethours d b c | /setfee base km | /maxkm km | /minorder ₹ | /freedel ₹ | /shop auto|open|closed | /delivery auto|open|closed | /stats"); if (!overrideRaw) devCmdInput.value = ""; return; }
       const p = raw.split(/\s+/), cmd = p[0].toLowerCase();
       if (cmd === "/sethours") { shopConfig.drinksStartHour = +p[1]; shopConfig.bbqDeliveryStartHour = +p[2]; shopConfig.closeHour = +p[3]; await saveShopConfig(); }
       else if (cmd === "/setfee") { shopConfig.baseFee = +p[1]; shopConfig.perKmFee = +p[2]; await saveShopConfig(); }
@@ -699,38 +829,39 @@
       else if (cmd === "/shop") await setShopOverride(p[1]);
       else if (cmd === "/delivery") await setDeliveryOverride(p[1]);
       else if (cmd === "/stats") devLog(`Orders ${orders.length} • Pending ${orders.filter(o => o.status === "Pending").length}`);
-      devLog(`Ran: ${raw}`);
-      if (!overrideRaw && inp) inp.value = "";
+      devLog(`Ran: ${raw}`); if (!overrideRaw) devCmdInput.value = "";
     }
 
-    // Sound (5s burst + 5m escalation + permanent until off)
+    // Sound (5s burst + 5m escalation)
     let audioCtx = null, soundEnabled = false, retryFiveMinTimeout = null, activeAlarmOrder = null, alarmCycles = 0, knownOrderIds = new Set(), initialLoadDone = false;
     async function ensureAudioReady() { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null; if (!audioCtx) audioCtx = new Ctx(); if (audioCtx.state === "suspended") { try { await audioCtx.resume(); } catch (_) {} } return audioCtx; }
-    async function enableSound() { const ctx = await ensureAudioReady(); soundEnabled = !!ctx; document.getElementById("enableSoundBtn").textContent = ctx ? "Sound ON" : "Blocked"; document.getElementById("soundStatusText").textContent = ctx ? "Sound ON (5s burst, repeats every 5m)." : "Audio blocked."; if (ctx) await playFiveSecondBurst(); }
-    function turnOffSoundCompletely() { soundEnabled = false; stopAlarm(); document.getElementById("enableSoundBtn").textContent = "Enable Sound"; document.getElementById("soundStatusText").textContent = "Sound OFF."; }
+    async function enableSound() { const ctx = await ensureAudioReady(); soundEnabled = !!ctx; enableSoundBtn.textContent = ctx ? "Sound ON" : "Blocked"; if (ctx) await playFiveSecondBurst(); }
+    function turnOffSoundCompletely() { soundEnabled = false; stopAlarm(); stopOrderVoice(); enableSoundBtn.textContent = "Enable Sound"; }
     function playTone(ctx, f, t, d, v = 0.65) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "square"; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d + 0.02); }
     async function playFiveSecondBurst() { const ctx = await ensureAudioReady(); if (!ctx) return; const s = ctx.currentTime + 0.04; for (let t = 0; t < 4.6; t += 0.92) { playTone(ctx, 880, s + t, 0.2, 0.65); playTone(ctx, 1175, s + t + 0.24, 0.2, 0.65); playTone(ctx, 1568, s + t + 0.48, 0.28, 0.72); } }
     function scheduleFiveMinuteReminder() {
       if (retryFiveMinTimeout) clearTimeout(retryFiveMinTimeout);
       retryFiveMinTimeout = setTimeout(() => {
-        if (!activeAlarmOrder || !soundEnabled || !staffOnShift) return;
+        if (!activeAlarmOrder || !staffOnShift) return;
         if (!orders.some(o => o.docId === activeAlarmOrder.docId && o.status === "Pending")) return stopAlarm();
-        alarmCycles += 1;
-        document.getElementById("alarmEscalationNote").textContent = `Reminder #${alarmCycles} (5m)`;
-        playFiveSecondBurst();
+        alarmCycles += 1; alarmEscalationNote.textContent = `Reminder #${alarmCycles} (5m)`;
+        if (soundEnabled) playFiveSecondBurst();
+        speakOrder(activeAlarmOrder);
         scheduleFiveMinuteReminder();
       }, 5 * 60 * 1000);
     }
     function startAlarm(order) {
       if (!staffOnShift) return;
       activeAlarmOrder = order; alarmCycles = 1;
-      document.getElementById("alarmOrderText").textContent = `${order.orderId} • ${order.name} (₹${order.total})`;
-      document.getElementById("alarmEscalationNote").textContent = "5s • 5m retry";
-      document.getElementById("alarmBanner").classList.remove("hidden");
-      if (soundEnabled) { playFiveSecondBurst(); scheduleFiveMinuteReminder(); }
+      alarmOrderText.textContent = `${order.orderId} • ${order.name} (₹${order.total})`;
+      alarmEscalationNote.textContent = "5s • 5m retry";
+      alarmBanner.classList.remove("hidden");
+      if (soundEnabled) playFiveSecondBurst();
+      speakOrder(order);
+      scheduleFiveMinuteReminder();
       if ("Notification" in window && Notification.permission === "granted") new Notification("New Order", { body: `${order.orderId} • ₹${order.total}` });
     }
-    function stopAlarm() { if (retryFiveMinTimeout) { clearTimeout(retryFiveMinTimeout); retryFiveMinTimeout = null; } activeAlarmOrder = null; alarmCycles = 0; document.getElementById("alarmBanner").classList.add("hidden"); }
+    function stopAlarm() { if (retryFiveMinTimeout) { clearTimeout(retryFiveMinTimeout); retryFiveMinTimeout = null; } activeAlarmOrder = null; alarmCycles = 0; alarmBanner.classList.add("hidden"); }
     function requestBrowserNotifications() { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); }
 
     // Menu & Cart
@@ -743,107 +874,106 @@
       { id: 43, name: "Avil Milk", price: 50, category: "Special Additions", inStock: true }
     ];
     const defaultBanners = [
-      { id: 1, title: "Freshly Flame-Grilled Tonight", sub: "Order BBQ & delivery directly with live kitchen updates." },
+      { id: 1, title: "Freshly Flame-Grilled Tonight", sub: "Pin your exact spot on the map for fast delivery." },
       { id: 2, title: "All-Day Counter & Shakes", sub: "Tap any item to build your order in seconds." }
     ];
     let products = JSON.parse(localStorage.getItem("kc_products")) || defaultProducts;
     let orders = [], cart = JSON.parse(localStorage.getItem("kc_cart")) || [], activeCategory = "All", bannerIndex = 0, isAdmin = false;
 
-    function clearSearch() { document.getElementById("searchInput").value = ""; renderProducts(); }
+    function clearSearch() { searchInput.value = ""; renderProducts(); }
     function saveLocal() { localStorage.setItem("kc_products", JSON.stringify(products)); localStorage.setItem("kc_cart", JSON.stringify(cart)); localStorage.setItem("kc_favorites", JSON.stringify([...favorites])); localStorage.setItem("kc_order_history", JSON.stringify(customerOrderHistory.slice(0, 10))); }
     function toggleFav(id) { if (favorites.has(id)) favorites.delete(id); else favorites.add(id); saveLocal(); renderProducts(); }
-    function setViewAdmin(show) { isAdmin = show; document.getElementById("customerView").classList.toggle("hidden", isAdmin); document.getElementById("adminView").classList.toggle("hidden", !isAdmin); document.getElementById("toggleAdminBtn").textContent = isAdmin ? "Menu" : "Staff / Dev"; updateFloatingCartBar(); if (isAdmin) { requestBrowserNotifications(); renderAdmin(); } else renderAllCustomer(); }
+    function setViewAdmin(show) { isAdmin = show; customerView.classList.toggle("hidden", isAdmin); adminView.classList.toggle("hidden", !isAdmin); toggleAdminBtn.textContent = isAdmin ? "Menu" : t("staffDev"); updateFloatingCartBar(); if (isAdmin) { requestBrowserNotifications(); renderAdmin(); } else renderAllCustomer(); }
     function toggleView() { setViewAdmin(!isAdmin); }
     function renderBanner() {
       const list = shopConfig.customBanner ? [shopConfig.customBanner, ...defaultBanners] : defaultBanners;
       const b = list[bannerIndex % list.length];
-      document.getElementById("bannerTitle").textContent = b.title;
-      document.getElementById("bannerSub").textContent = b.sub;
-      document.getElementById("bannerDots").innerHTML = list.map((_, i) => `<span onclick="bannerIndex=${i};renderBanner()" class="h-1.5 rounded-full cursor-pointer ${i === bannerIndex % list.length ? 'w-6 bg-amber-300' : 'w-2 bg-white/30'}"></span>`).join("");
+      bannerTitle.textContent = b.title; bannerSub.textContent = b.sub;
+      bannerDots.innerHTML = list.map((_, i) => `<span onclick="bannerIndex=${i};renderBanner()" class="h-1.5 rounded-full cursor-pointer ${i === bannerIndex % list.length ? 'w-6 bg-amber-300' : 'w-2 bg-white/30'}"></span>`).join("");
     }
     setInterval(() => { if (!isAdmin) { bannerIndex++; renderBanner(); } }, 5000);
     function renderCategories() {
       const cats = ["All", ...new Set(products.map(p => p.category))];
-      document.getElementById("categoryBar").innerHTML = cats.map(c => `<button onclick="activeCategory='${c.replace(/'/g, "\\'")}';renderCategories();renderProducts()" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${activeCategory === c ? 'bg-amber-400 text-stone-950' : 'surface text-stone-300'}">${c}</button>`).join("");
+      categoryBar.innerHTML = cats.map(c => `<button onclick="activeCategory='${c.replace(/'/g, "\\'")}';renderCategories();renderProducts()" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${activeCategory === c ? 'bg-amber-400 text-stone-950' : 'surface text-stone-300'}">${c}</button>`).join("");
     }
     function renderProducts() {
-      const sched = getScheduleState(), q = (document.getElementById("searchInput")?.value || "").toLowerCase(), sort = document.getElementById("sortSelect")?.value || "default";
+      const sched = getScheduleState(), q = (searchInput?.value || "").toLowerCase(), sort = sortSelect?.value || "default";
       let list = products.filter(p => (activeCategory === "All" || p.category === activeCategory) && p.name.toLowerCase().includes(q));
       if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
       if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
       if (sort === "fav") list.sort((a, b) => (favorites.has(b.id) ? 1 : 0) - (favorites.has(a.id) ? 1 : 0));
       const bbqLabel = formatHour12(shopConfig.bbqDeliveryStartHour ?? 16);
-      document.getElementById("productGrid").innerHTML = list.map(p => {
+      productGrid.innerHTML = list.map(p => {
         const canAdd = p.inStock && isCategoryAvailable(p.category, sched);
         const badge = !p.inStock ? "Sold Out" : (p.category === "BBQ & Shawarma" && sched.shopOpen && !sched.bbqOpen ? `From ${bbqLabel}` : "Closed");
         return `<div class="surface rounded-2xl p-4 flex items-center justify-between gap-3"><div><div class="flex items-center gap-2"><span class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">${p.category}</span><button onclick="toggleFav(${p.id})" class="text-xs ${favorites.has(p.id) ? 'text-rose-400' : 'text-stone-500'}">${favorites.has(p.id) ? '♥' : '♡'}</button></div><h3 class="font-bold text-sm mt-0.5">${p.name}</h3><p class="font-mono text-sm text-amber-300 mt-1">₹${p.price}</p></div>${canAdd ? `<button onclick="addToCart(${p.id})" class="bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shrink-0">+ Add</button>` : `<span class="text-[11px] bg-red-950 text-red-300 border border-red-800 px-2.5 py-1 rounded-xl shrink-0">${badge}</span>`}</div>`;
       }).join("") || `<p class="col-span-full text-center text-stone-400 py-8 text-sm">No matching items.</p>`;
     }
-    function updateFloatingCartBar() {
-      const count = cart.reduce((s, i) => s + i.qty, 0), sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      document.getElementById("floatCartCount").textContent = count; document.getElementById("floatCartSubtotal").textContent = `₹${sub}`;
-      document.getElementById("floatingCartBar")?.classList.toggle("hidden", isAdmin || count === 0);
-    }
-    function updateCartBadge() { document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0); updateFloatingCartBar(); }
+    function updateFloatingCartBar() { const count = cart.reduce((s, i) => s + i.qty, 0), sub = cart.reduce((s, i) => s + i.price * i.qty, 0); floatCartCount.textContent = count; floatCartSubtotal.textContent = `₹${sub}`; floatingCartBar?.classList.toggle("hidden", isAdmin || count === 0); }
+    function updateCartBadge() { cartCount.textContent = cart.reduce((s, i) => s + i.qty, 0); updateFloatingCartBar(); }
     function addToCart(id) { const p = products.find(x => x.id === id); if (!p || !p.inStock || !isCategoryAvailable(p.category, getScheduleState())) return; const ex = cart.find(x => x.id === id); if (ex) ex.qty++; else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 }); saveLocal(); updateCartBadge(); showToast(`Added ${p.name}`, "emerald"); }
     function changeQty(id, d) { const it = cart.find(x => x.id === id); if (!it) return; it.qty += d; if (it.qty <= 0) cart = cart.filter(x => x.id !== id); saveLocal(); updateCartBadge(); renderCart(); }
-    function openCart() { renderCart(); document.getElementById("cartModal").classList.remove("hidden"); }
-    function closeCart() { document.getElementById("cartModal").classList.add("hidden"); }
-    function applyPromoCode() { const code = document.getElementById("promoInput").value.trim().toUpperCase(), c = shopConfig.coupons || {}; appliedCoupon = c[code] ? { code, discount: Number(c[code]) } : null; showToast(appliedCoupon ? `Applied ${code}` : "Invalid code", appliedCoupon ? "emerald" : "rose"); renderCart(); }
+    function openCart() { renderCart(); cartModal.classList.remove("hidden"); }
+    function closeCart() { cartModal.classList.add("hidden"); }
+    function applyPromoCode() { const code = promoInput.value.trim().toUpperCase(), c = shopConfig.coupons || {}; appliedCoupon = c[code] ? { code, discount: Number(c[code]) } : null; showToast(appliedCoupon ? `Applied ${code}` : "Invalid code", appliedCoupon ? "emerald" : "rose"); renderCart(); }
     function renderCart() {
-      const sched = getScheduleState(), btn = document.getElementById("placeOrderBtn"), box = document.getElementById("cartItems");
-      const maxKm = shopConfig.maxKm ?? 10, minOrder = shopConfig.minDeliveryOrder ?? 299, freeMin = shopConfig.freeDeliveryMin ?? 1499;
-      if (!cart.length) { box.innerHTML = `<p class="text-center text-stone-400 text-sm py-10">Cart is empty.</p>`; ["cartSubtotal", "cartDeliveryFee", "cartTotal"].forEach(id => (document.getElementById(id).textContent = "₹0")); document.getElementById("discountRow").classList.add("hidden"); btn.disabled = true; return; }
+      const sched = getScheduleState(), maxKm = shopConfig.maxKm ?? 10, minOrder = shopConfig.minDeliveryOrder ?? 299, freeMin = shopConfig.freeDeliveryMin ?? 1499;
+      if (!cart.length) { cartItems.innerHTML = `<p class="text-center text-stone-400 text-sm py-10">Cart is empty.</p>`; ["cartSubtotal", "cartDeliveryFee", "cartTotal"].forEach(id => (document.getElementById(id).textContent = "₹0")); discountRow.classList.add("hidden"); placeOrderBtn.disabled = true; return; }
       let sub = 0;
-      box.innerHTML = cart.map(i => { sub += i.price * i.qty; return `<div class="flex items-center justify-between surface rounded-xl p-3"><div><p class="text-sm font-semibold">${i.name}</p><p class="text-xs font-mono text-stone-400">₹${i.price} × ${i.qty}</p></div><div class="flex items-center gap-2"><button onclick="changeQty(${i.id},-1)" class="w-7 h-7 rounded-lg bg-stone-800 font-bold">-</button><span class="font-mono text-sm">${i.qty}</span><button onclick="changeQty(${i.id},1)" class="w-7 h-7 rounded-lg bg-amber-400 text-stone-950 font-bold">+</button></div></div>`; }).join("");
+      cartItems.innerHTML = cart.map(i => { sub += i.price * i.qty; return `<div class="flex items-center justify-between surface rounded-xl p-3"><div><p class="text-sm font-semibold">${i.name}</p><p class="text-xs font-mono text-stone-400">₹${i.price} × ${i.qty}</p></div><div class="flex items-center gap-2"><button onclick="changeQty(${i.id},-1)" class="w-7 h-7 rounded-lg bg-stone-800 font-bold">-</button><span class="font-mono text-sm">${i.qty}</span><button onclick="changeQty(${i.id},1)" class="w-7 h-7 rounded-lg bg-amber-400 text-stone-950 font-bold">+</button></div></div>`; }).join("");
       const disc = appliedCoupon ? Math.min(sub, appliedCoupon.discount) : 0, dSub = Math.max(0, sub - disc), d = getDeliveryBreakdown(dSub);
-      document.getElementById("discountRow").classList.toggle("hidden", !disc); document.getElementById("discountRow").classList.toggle("flex", !!disc);
-      if (disc) { document.getElementById("discountLabel").textContent = `Promo (${appliedCoupon.code})`; document.getElementById("cartDiscount").textContent = `-₹${disc}`; }
-      document.getElementById("cartSubtotal").textContent = `₹${sub}`;
-      document.getElementById("deliveryFeeLabel").textContent = d.isFree ? `Delivery (FREE ≥ ₹${freeMin})` : (d.distanceKm !== null ? `Delivery (${d.distanceKm.toFixed(1)} km)` : "Delivery (GPS)");
-      document.getElementById("cartDeliveryFee").textContent = d.isFree ? "FREE" : `₹${d.fee}`;
-      document.getElementById("cartTotal").textContent = `₹${dSub + d.fee}`;
-      const msg = document.getElementById("deliveryRuleMsg");
-      const err = !sched.deliveryOpen ? "Delivery OFF" : (d.belowMinimum ? `Min ₹${minOrder} (add ₹${minOrder - dSub})` : (d.outOfRange ? `Max ${maxKm} km` : ""));
-      msg.className = err ? "text-[11px] text-red-400 font-semibold" : "text-[11px] text-emerald-400";
-      msg.textContent = err || (d.isFree ? "Free delivery unlocked" : `Free delivery at ₹${freeMin}`);
-      btn.disabled = !!err;
+      discountRow.classList.toggle("hidden", !disc); discountRow.classList.toggle("flex", !!disc);
+      if (disc) { discountLabel.textContent = `Promo (${appliedCoupon.code})`; cartDiscount.textContent = `-₹${disc}`; }
+      cartSubtotal.textContent = `₹${sub}`;
+      deliveryFeeLabel.textContent = d.isFree ? `Delivery (FREE ≥ ₹${freeMin})` : (d.distanceKm !== null ? `Delivery (${d.distanceKm.toFixed(1)} km)` : "Delivery (Pin map)");
+      cartDeliveryFee.textContent = d.isFree ? "FREE" : `₹${d.fee}`;
+      cartTotal.textContent = `₹${dSub + d.fee}`;
+      const err = !sched.deliveryOpen ? "Delivery OFF" : (!customerCoords ? "Tap Pick on Map or GPS" : (d.belowMinimum ? `Min ₹${minOrder}` : (d.outOfRange ? `Max ${maxKm} km` : "")));
+      deliveryRuleMsg.className = err ? "text-[11px] text-red-400 font-semibold" : "text-[11px] text-emerald-400";
+      deliveryRuleMsg.textContent = err || (d.isFree ? "Free delivery unlocked" : `Free delivery at ₹${freeMin}`);
+      placeOrderBtn.disabled = !!err;
     }
-    function renderCustomerHistory() {
-      document.getElementById("customerOrderHistory").innerHTML = customerOrderHistory.map(h => `<div class="flex items-center justify-between bg-stone-950 border border-white/10 rounded-xl px-3 py-2"><div><span class="font-mono text-amber-300 font-bold">${h.orderId}</span> • <span class="font-mono">₹${h.total}</span></div><button onclick='reorderItems(${JSON.stringify(h.items)})' class="bg-amber-400 text-stone-950 font-bold px-2.5 py-1 rounded-lg">Reorder</button></div>`).join("") || `<p class="text-stone-500">No recent orders.</p>`;
-    }
+    function renderCustomerHistory() { customerOrderHistory.innerHTML = customerOrderHistory.map(h => `<div class="flex items-center justify-between bg-stone-950 border border-white/10 rounded-xl px-3 py-2"><div><span class="font-mono text-amber-300 font-bold">${h.orderId}</span> • <span class="font-mono">₹${h.total}</span></div><button onclick='reorderItems(${JSON.stringify(h.items)})' class="bg-amber-400 text-stone-950 font-bold px-2.5 py-1 rounded-lg">Reorder</button></div>`).join("") || `<p class="text-stone-500">No recent orders.</p>`; }
     function reorderItems(items) { cart = items.map(i => ({ ...i })); saveLocal(); updateCartBadge(); openCart(); }
 
-    // Orders & Tracker
+    // Place Order & Tracker
     async function placeOrder() {
-      const sched = getScheduleState(); if (!sched.deliveryOpen) return showToast("Delivery is OFF.", "rose");
+      const sched = getScheduleState(); if (!sched.deliveryOpen || !customerCoords) return showToast("Pin your location on the map first.", "rose");
       const sub = cart.reduce((s, i) => s + i.price * i.qty, 0), disc = appliedCoupon ? Math.min(sub, appliedCoupon.discount) : 0, dSub = Math.max(0, sub - disc), d = getDeliveryBreakdown(dSub);
-      const name = document.getElementById("custName").value.trim(), phone = document.getElementById("custPhone").value.trim(), address = document.getElementById("custAddress").value.trim();
-      if (!name || !phone || !address) return showToast("Complete name, phone & address.", "rose");
-      const uid = auth?.currentUser?.uid; if (!uid) return showToast("Auth not ready.", "rose");
+      const name = custName.value.trim(), phone = custPhone.value.trim(), landmark = custAddress.value.trim();
+      if (!name || !phone) return showToast("Enter name and phone.", "rose");
+      const uid = auth?.currentUser?.uid; if (!uid) return;
       const orderId = "KC-" + Date.now().toString().slice(-5);
-      const data = { customerUid: uid, orderId, name, phone, address, notes: document.getElementById("custNotes").value.trim(), payment: document.getElementById("custPayment").value, items: [...cart], subtotal: sub, discount: disc, deliveryFee: d.fee, location: customerCoords || null, total: dSub + d.fee, status: "Pending", cancelReason: "", eta: "", createdAt: Date.now(), time: new Date().toLocaleString() };
+      const data = {
+        customerUid: uid, orderId, name, phone,
+        address: landmark || `Map Pin (${customerCoords.lat.toFixed(5)}, ${customerCoords.lng.toFixed(5)})`,
+        notes: custNotes.value.trim(), voiceNote: voiceNoteDataUrl || null,
+        payment: custPayment.value, items: [...cart], subtotal: sub, discount: disc,
+        deliveryFee: d.fee, location: customerCoords, total: dSub + d.fee,
+        status: "Pending", cancelReason: "", eta: "", createdAt: Date.now(), time: new Date().toLocaleString()
+      };
       const ref = await db.collection("orders").add(data);
       activeCustomerOrderId = ref.id; localStorage.setItem("kc_last_order_doc", ref.id);
       customerOrderHistory.unshift({ docId: ref.id, orderId, total: data.total, time: data.time, items: data.items });
-      cart = []; appliedCoupon = null; saveLocal(); updateCartBadge(); renderCustomerHistory(); renderCustomerTracker({ ...data, docId: ref.id }); attachCustomerOrderTracker(); closeCart();
+      cart = []; appliedCoupon = null; clearVoiceNote(); custNotes.value = ""; saveLocal(); updateCartBadge(); renderCustomerHistory();
+      renderCustomerTracker({ ...data, docId: ref.id }); attachCustomerOrderTracker(); closeCart();
       showToast(`Placed ${orderId}`, "emerald");
     }
     function renderCustomerTracker(o) {
       if (!o) return;
-      const box = document.getElementById("customerTracker"), steps = ["Pending", "Preparing", "Out for Delivery", "Delivered"], idx = steps.indexOf(o.status);
+      const steps = ["Pending", "Preparing", "Out for Delivery", "Delivered"], idx = steps.indexOf(o.status);
       const copy = { "Pending": "Waiting for staff confirmation.", "Preparing": "Kitchen is preparing your order.", "Out for Delivery": "Rider is on the way!", "Delivered": "Delivered — enjoy!" };
-      box.classList.remove("hidden");
-      document.getElementById("trackerOrderId").textContent = o.orderId;
-      document.getElementById("trackerStatus").textContent = o.status;
-      document.getElementById("trackerEta").textContent = o.eta ? `ETA: ${o.eta}` : "";
-      document.getElementById("trackerMessage").textContent = o.status === "Cancelled" ? `Sorry, cancelled (${o.cancelReason || "out of stock"}).` : (copy[o.status] || "");
-      document.getElementById("trackerSteps").innerHTML = o.status === "Cancelled" ? `<div class="col-span-full bg-rose-950/70 border border-rose-700 rounded-xl px-3 py-2 text-rose-200">Cancelled</div>` : steps.map((s, i) => `<div class="rounded-xl px-2.5 py-2 border font-semibold ${i <= idx ? "bg-emerald-500/20 border-emerald-400 text-emerald-200" : "bg-stone-950/60 border-white/10 text-stone-500"}">${i + 1}. ${s}</div>`).join("");
+      customerTracker.classList.remove("hidden");
+      trackerOrderId.textContent = o.orderId;
+      trackerStatus.textContent = I18N[currentLang]?.status?.[o.status] || o.status;
+      trackerEta.textContent = o.eta ? `ETA: ${o.eta}` : "";
+      trackerMessage.textContent = o.status === "Cancelled" ? `Sorry, cancelled (${o.cancelReason || "out of stock"}).` : (copy[o.status] || "");
+      trackerSteps.innerHTML = o.status === "Cancelled" ? `<div class="col-span-full bg-rose-950/70 border border-rose-700 rounded-xl px-3 py-2 text-rose-200">${t("status").Cancelled}</div>` : steps.map((s, i) => `<div class="rounded-xl px-2.5 py-2 border font-semibold ${i <= idx ? "bg-emerald-500/20 border-emerald-400 text-emerald-200" : "bg-stone-950/60 border-white/10 text-stone-500"}">${i + 1}. ${I18N[currentLang]?.status?.[s] || s}</div>`).join("");
     }
 
     // Admin
     function setOrderFilter(f) { orderFilter = f; document.querySelectorAll(".order-filter-btn").forEach(b => b.className = `order-filter-btn px-2.5 py-1 rounded-lg text-xs ${b.dataset.filter === f ? "bg-amber-400 text-stone-950 font-bold" : "bg-stone-800 text-stone-300"}`); renderOrdersList(); }
-    function setLiveBadge(t, c) { const b = document.getElementById("liveBadge"); if (b) { b.textContent = t; b.className = `text-xs px-2.5 py-0.5 rounded-full font-bold ${c}`; } }
+    function setLiveBadge(t, c) { liveBadge.textContent = t; liveBadge.className = `text-xs px-2.5 py-0.5 rounded-full font-bold ${c}`; }
     function detachOrderListeners() { if (ordersUnsubscribe) { ordersUnsubscribe(); ordersUnsubscribe = null; } if (customerTrackerUnsubscribe) { customerTrackerUnsubscribe(); customerTrackerUnsubscribe = null; } }
     function attachCustomerOrderTracker() { if (customerTrackerUnsubscribe) customerTrackerUnsubscribe(); if (!db || !activeCustomerOrderId || !auth?.currentUser) return; customerTrackerUnsubscribe = db.collection("orders").doc(activeCustomerOrderId).onSnapshot(d => d.exists && renderCustomerTracker({ docId: d.id, ...d.data() })); }
     function attachOrderListeners() {
@@ -858,64 +988,61 @@
         renderOrdersList(); renderStats();
       });
     }
-    function renderStats() {
-      document.getElementById("statOrdersCount").textContent = orders.length;
-      document.getElementById("statPendingCount").textContent = orders.filter(o => o.status === "Pending").length;
-      document.getElementById("statDeliveredCount").textContent = orders.filter(o => o.status === "Delivered").length;
-      document.getElementById("statCancelledCount").textContent = orders.filter(o => o.status === "Cancelled").length;
-      document.getElementById("statRevenue").textContent = "₹" + orders.filter(o => o.status !== "Cancelled").reduce((s, o) => s + (o.total || 0), 0);
-    }
-    function toggleStockInfoPanel() { const p = document.getElementById("stockInfoPanel"); p.classList.toggle("hidden"); if (!p.classList.contains("hidden")) renderStockInfoPanel(); }
+    function renderStats() { statOrdersCount.textContent = orders.length; statPendingCount.textContent = orders.filter(o => o.status === "Pending").length; statDeliveredCount.textContent = orders.filter(o => o.status === "Delivered").length; statCancelledCount.textContent = orders.filter(o => o.status === "Cancelled").length; statRevenue.textContent = "₹" + orders.filter(o => o.status !== "Cancelled").reduce((s, o) => s + (o.total || 0), 0); }
+    function toggleStockInfoPanel() { stockInfoPanel.classList.toggle("hidden"); if (!stockInfoPanel.classList.contains("hidden")) renderStockInfoPanel(); }
     function renderStockInfoPanel() {
       const avail = products.filter(p => p.inStock), sold = products.filter(p => !p.inStock);
-      document.getElementById("stockTotalCount").textContent = products.length; document.getElementById("stockAvailableCount").textContent = avail.length; document.getElementById("stockSoldOutCount").textContent = sold.length;
+      stockTotalCount.textContent = products.length; stockAvailableCount.textContent = avail.length; stockSoldOutCount.textContent = sold.length;
       const byCat = {}; products.forEach(p => { byCat[p.category] = byCat[p.category] || { t: 0, a: 0 }; byCat[p.category].t++; if (p.inStock) byCat[p.category].a++; });
-      document.getElementById("stockCategoryBreakdown").innerHTML = Object.entries(byCat).map(([k, v]) => `<div class="flex justify-between bg-stone-900 rounded-lg px-2.5 py-1.5"><span>${k}</span><span class="font-mono text-amber-300">${v.a}/${v.t}</span></div>`).join("");
-      document.getElementById("stockSoldOutList").innerHTML = sold.map(p => `<div class="flex justify-between bg-red-950/30 rounded px-2.5 py-1"><span>${p.name}</span><button onclick="toggleStock(${p.id})" class="text-emerald-300 font-semibold">Restock</button></div>`).join("") || `<p class="text-emerald-400">All in stock.</p>`;
+      stockCategoryBreakdown.innerHTML = Object.entries(byCat).map(([k, v]) => `<div class="flex justify-between bg-stone-900 rounded-lg px-2.5 py-1.5"><span>${k}</span><span class="font-mono text-amber-300">${v.a}/${v.t}</span></div>`).join("");
+      stockSoldOutList.innerHTML = sold.map(p => `<div class="flex justify-between bg-red-950/30 rounded px-2.5 py-1"><span>${p.name}</span><button onclick="toggleStock(${p.id})" class="text-emerald-300 font-semibold">Restock</button></div>`).join("") || `<p class="text-emerald-400">All in stock.</p>`;
     }
-    function openPriceModal(id) { const p = products.find(x => x.id === id); if (!p || !currentUser?.isStaff) return; pendingPriceProductId = id; document.getElementById("priceModalItemName").textContent = p.name; document.getElementById("priceModalInput").value = p.price; document.getElementById("priceModal").classList.remove("hidden"); }
-    function closePriceModal() { pendingPriceProductId = null; document.getElementById("priceModal").classList.add("hidden"); }
-    function confirmEditPrice() { const pr = Number(document.getElementById("priceModalInput").value), p = products.find(x => x.id === pendingPriceProductId); if (p && pr > 0) { p.price = pr; saveLocal(); renderAdmin(); renderProducts(); showToast(`Updated ${p.name} to ₹${pr}`, "emerald"); } closePriceModal(); }
-    function setCancelPreset(t) { document.getElementById("cancelReasonInput").value = t; }
-    function openCancelModal(docId) { if (!currentUser?.isStaff) return; pendingCancelDocId = docId; const o = orders.find(x => x.docId === docId); document.getElementById("cancelModalOrderLabel").textContent = o ? `${o.orderId} • ${o.name}` : docId; document.getElementById("cancelReasonInput").value = "Stock finished just before preparation"; document.getElementById("cancelModal").classList.remove("hidden"); }
-    function closeCancelModal() { pendingCancelDocId = null; document.getElementById("cancelModal").classList.add("hidden"); }
+    function openPriceModal(id) { const p = products.find(x => x.id === id); if (!p || !currentUser?.isStaff) return; pendingPriceProductId = id; priceModalItemName.textContent = p.name; priceModalInput.value = p.price; priceModal.classList.remove("hidden"); }
+    function closePriceModal() { pendingPriceProductId = null; priceModal.classList.add("hidden"); }
+    function confirmEditPrice() { const pr = Number(priceModalInput.value), p = products.find(x => x.id === pendingPriceProductId); if (p && pr > 0) { p.price = pr; saveLocal(); renderAdmin(); renderProducts(); showToast(`Updated ${p.name} to ₹${pr}`, "emerald"); } closePriceModal(); }
+    function setCancelPreset(t) { cancelReasonInput.value = t; }
+    function openCancelModal(docId) { if (!currentUser?.isStaff) return; pendingCancelDocId = docId; const o = orders.find(x => x.docId === docId); cancelModalOrderLabel.textContent = o ? `${o.orderId} • ${o.name}` : docId; cancelReasonInput.value = "Stock finished just before preparation"; cancelModal.classList.remove("hidden"); }
+    function closeCancelModal() { pendingCancelDocId = null; cancelModal.classList.add("hidden"); }
     async function confirmCancelOrder() {
-      const docId = pendingCancelDocId, o = orders.find(x => x.docId === docId), reason = document.getElementById("cancelReasonInput").value.trim();
+      const docId = pendingCancelDocId, o = orders.find(x => x.docId === docId), reason = cancelReasonInput.value.trim();
       stopAlarm(); await db.collection("orders").doc(docId).update({ status: "Cancelled", cancelReason: reason, cancelledAt: Date.now() });
-      if (document.getElementById("cancelMarkSoldOut").checked && o?.items?.length) { const names = new Set(o.items.map(i => i.name.toLowerCase())); products = products.map(p => names.has(p.name.toLowerCase()) ? { ...p, inStock: false } : p); saveLocal(); renderAdmin(); }
+      if (cancelMarkSoldOut.checked && o?.items?.length) { const names = new Set(o.items.map(i => i.name.toLowerCase())); products = products.map(p => names.has(p.name.toLowerCase()) ? { ...p, inStock: false } : p); saveLocal(); renderAdmin(); }
       closeCancelModal();
     }
     async function updateOrderStatus(docId, status) {
       if (!currentUser?.isStaff) return;
       if (status === "Cancelled") return openCancelModal(docId);
-      if (status !== "Pending") stopAlarm();
+      if (status !== "Pending") { stopAlarm(); stopOrderVoice(); }
       const eta = document.getElementById(`eta-${docId}`)?.value.trim() || "";
       const up = { status, updatedAt: Date.now() }; if (eta) up.eta = eta;
       await db.collection("orders").doc(docId).update(up); showToast(`Order → ${status}`, "emerald");
     }
-    function addProduct() {
-      if (!currentUser?.isStaff) return;
-      const name = document.getElementById("newProdName").value.trim(), price = Number(document.getElementById("newProdPrice").value), category = document.getElementById("newProdCat").value.trim() || "Special Additions";
-      if (!name || !price) return; products.unshift({ id: Date.now(), name, price, category, inStock: true }); saveLocal();
-      ["newProdName", "newProdPrice", "newProdCat"].forEach(id => (document.getElementById(id).value = "")); renderAdmin();
-    }
+    function addProduct() { if (!currentUser?.isStaff) return; const name = newProdName.value.trim(), price = +newProdPrice.value, category = newProdCat.value.trim() || "Special Additions"; if (!name || !price) return; products.unshift({ id: Date.now(), name, price, category, inStock: true }); saveLocal(); [newProdName, newProdPrice, newProdCat].forEach(i => (i.value = "")); renderAdmin(); }
     function toggleStock(id) { if (!currentUser?.isStaff) return; const p = products.find(x => x.id === id); if (p) p.inStock = !p.inStock; saveLocal(); renderAdmin(); }
     function deleteProduct(id) { if (!currentUser?.isStaff) return; products = products.filter(x => x.id !== id); saveLocal(); renderAdmin(); }
+
     function renderOrdersList() {
-      const box = document.getElementById("adminOrderList");
-      if (!currentUser?.isStaff) return (box.innerHTML = `<p class="text-sm text-stone-400">Sign in to view live orders.</p>`);
+      if (!currentUser?.isStaff) return (adminOrderList.innerHTML = `<p class="text-sm text-stone-400">Sign in to view live orders.</p>`);
       const list = orders.filter(o => orderFilter === "all" ? true : orderFilter === "active" ? (o.status === "Preparing" || o.status === "Out for Delivery") : o.status === orderFilter);
-      box.innerHTML = list.map(o => {
+      adminOrderList.innerHTML = list.map((o, idx) => {
         const hasGPS = o.location && typeof o.location.lat === "number";
         const mapsUrl = hasGPS ? `https://www.google.com/maps/search/?api=1&query=${o.location.lat},${o.location.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address || "")}`;
         return `<div class="rounded-2xl border ${o.status === "Cancelled" ? "border-rose-900 bg-rose-950/20" : o.status === "Pending" ? "border-red-500/80 bg-red-950/20" : "border-white/10 bg-stone-950"} p-3.5 space-y-2 text-sm">
-          <div class="flex justify-between font-bold"><span>${o.orderId} • ${o.name}</span><span class="font-mono text-amber-300">₹${o.total}</span></div>
+          <div class="flex justify-between items-center gap-2 font-bold">
+            <span>${o.orderId} • ${o.name}</span>
+            <div class="flex items-center gap-2">
+              <button onclick="speakOrder(orders[${orders.indexOf(o)}])" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs px-2.5 py-1 rounded-lg">🔊 ${t("listen")}</button>
+              <span class="font-mono text-amber-300">₹${o.total}</span>
+            </div>
+          </div>
           <p class="text-xs text-stone-400">${o.phone} • ${o.address} • ${o.payment}</p>
           <p class="text-xs">${o.items.map(i => `${i.name} × ${i.qty}`).join(", ")}</p>
+          ${o.notes ? `<p class="text-xs text-amber-200">Note: ${o.notes}</p>` : ""}
+          ${o.voiceNote ? `<audio controls src="${o.voiceNote}" class="w-full h-8"></audio>` : ""}
           <div class="flex flex-wrap gap-2 pt-1 items-center">
-            <a href="${mapsUrl}" target="_blank" rel="noopener" class="text-xs text-sky-400 underline mr-2">${hasGPS ? "GPS Pin" : "Maps"}</a>
+            <a href="${mapsUrl}" target="_blank" rel="noopener" class="text-xs text-sky-400 underline mr-2">${hasGPS ? `Google Maps (${o.location.lat.toFixed(4)}, ${o.location.lng.toFixed(4)})` : "Maps"}</a>
             <input id="eta-${o.docId}" value="${o.eta || ""}" placeholder="ETA" class="text-xs font-mono bg-stone-900 border border-white/10 rounded-lg px-2 py-1 w-24" />
-            <select onchange="updateOrderStatus('${o.docId}', this.value)" class="text-xs bg-stone-900 border border-white/10 rounded-lg px-2 py-1">${["Pending","Preparing","Out for Delivery","Delivered","Cancelled"].map(s => `<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select>
+            <select onchange="updateOrderStatus('${o.docId}', this.value)" class="text-xs bg-stone-900 border border-white/10 rounded-lg px-2 py-1">${["Pending","Preparing","Out for Delivery","Delivered","Cancelled"].map(s => `<option value="${s}" ${o.status===s?"selected":""}>${I18N[currentLang]?.status?.[s] || s}</option>`).join("")}</select>
             ${o.status !== "Cancelled" ? `<button onclick="openCancelModal('${o.docId}')" class="text-xs bg-rose-950 border border-rose-700 text-rose-200 px-2.5 py-1 rounded-lg">Cancel</button>` : ""}
           </div>
         </div>`;
@@ -923,12 +1050,12 @@
     }
     function renderAdmin() {
       const ok = !!currentUser?.isStaff;
-      document.getElementById("staffControlsSection").classList.toggle("opacity-60", !ok);
+      staffControlsSection.classList.toggle("opacity-60", !ok);
       renderOrdersList(); renderStats(); syncAllDynamicCopy(); renderShiftUI();
-      if (!document.getElementById("stockInfoPanel").classList.contains("hidden")) renderStockInfoPanel();
-      document.getElementById("adminProductList").innerHTML = products.map(p => `<div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 text-sm"><div><span class="font-semibold">${p.name}</span> <span class="text-xs text-stone-400">(${p.category})</span> <span class="font-mono text-amber-300 ml-1">₹${p.price}</span></div><div class="flex gap-2"><button ${ok?"":"disabled"} onclick="openPriceModal(${p.id})" class="text-xs bg-amber-950 text-amber-300 border border-amber-700 px-2.5 py-1 rounded-lg disabled:opacity-50">Edit Price</button><button ${ok?"":"disabled"} onclick="toggleStock(${p.id})" class="text-xs px-2.5 py-1 rounded-lg border disabled:opacity-50 ${p.inStock?'bg-emerald-950 text-emerald-300 border-emerald-700':'bg-red-950 text-red-300 border-red-700'}">${p.inStock?'In Stock':'Sold Out'}</button><button ${ok?"":"disabled"} onclick="deleteProduct(${p.id})" class="text-xs text-red-400 px-2 py-1 disabled:opacity-50">Delete</button></div></div>`).join("");
+      if (!stockInfoPanel.classList.contains("hidden")) renderStockInfoPanel();
+      adminProductList.innerHTML = products.map(p => `<div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 text-sm"><div><span class="font-semibold">${p.name}</span> <span class="text-xs text-stone-400">(${p.category})</span> <span class="font-mono text-amber-300 ml-1">₹${p.price}</span></div><div class="flex gap-2"><button ${ok?"":"disabled"} onclick="openPriceModal(${p.id})" class="text-xs bg-amber-950 text-amber-300 border border-amber-700 px-2.5 py-1 rounded-lg disabled:opacity-50">Edit Price</button><button ${ok?"":"disabled"} onclick="toggleStock(${p.id})" class="text-xs px-2.5 py-1 rounded-lg border disabled:opacity-50 ${p.inStock?'bg-emerald-950 text-emerald-300 border-emerald-700':'bg-red-950 text-red-300 border-red-700'}">${p.inStock?'In Stock':'Sold Out'}</button><button ${ok?"":"disabled"} onclick="deleteProduct(${p.id})" class="text-xs text-red-400 px-2 py-1 disabled:opacity-50">Delete</button></div></div>`).join("");
     }
-    function renderAllCustomer() { renderBanner(); renderCategories(); renderProducts(); updateCartBadge(); syncAllDynamicCopy(); renderCustomerHistory(); }
+    function renderAllCustomer() { applyLanguageUI(); renderBanner(); renderCategories(); renderProducts(); updateCartBadge(); syncAllDynamicCopy(); renderCustomerHistory(); }
     if (new URLSearchParams(location.search).get("view") === "admin") setViewAdmin(true);
     renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
     setInterval(() => { syncAllDynamicCopy(); if (!isAdmin) renderProducts(); }, 30000);

@@ -86,12 +86,12 @@
   <!-- STAFF / ADMIN VIEW -->
   <main id="adminView" class="hidden max-w-4xl mx-auto px-4 py-4 space-y-6">
 
-    <!-- STAFF & DEV AUTH BAR -->
+    <!-- STAFF & DEV AUTH BAR (Firebase Email/Password Auth) -->
     <section class="bg-stone-900 p-4 rounded-2xl border border-stone-800 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="font-bold text-base text-amber-400">Access Control</h2>
-          <p id="authStatus" class="text-xs text-stone-400">Not logged in — enter Staff or Dev PIN.</p>
+          <p id="authStatus" class="text-xs text-stone-400">Not logged in — sign in with Staff or Dev Email/Password.</p>
         </div>
         <button id="logoutBtn" onclick="logoutStaff()" class="hidden text-xs bg-stone-800 hover:bg-stone-700 px-3 py-1.5 rounded-lg text-stone-200">
           Logout
@@ -99,8 +99,8 @@
       </div>
 
       <div id="loginBox" class="flex flex-wrap gap-2">
-        <input id="loginName" type="text" placeholder="Name (e.g. dev)" class="border border-stone-700 bg-stone-950 rounded-lg px-3 py-2 text-sm flex-1 min-w-[120px]" />
-        <input id="loginPin" type="password" placeholder="PIN" onkeydown="if(event.key==='Enter') loginStaff()" class="border border-stone-700 bg-stone-950 rounded-lg px-3 py-2 text-sm w-32" />
+        <input id="loginEmail" type="email" placeholder="Staff / Dev Email" class="border border-stone-700 bg-stone-950 rounded-lg px-3 py-2 text-sm flex-1 min-w-[180px]" />
+        <input id="loginPassword" type="password" placeholder="Password" onkeydown="if(event.key==='Enter') loginStaff()" class="border border-stone-700 bg-stone-950 rounded-lg px-3 py-2 text-sm w-40" />
         <button onclick="loginStaff()" class="bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-sm px-4 py-2 rounded-lg">
           Unlock
         </button>
@@ -110,7 +110,7 @@
       <div id="devConsole" class="hidden pt-3 border-t border-stone-800 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Dev Command Console</span>
-          <span class="text-[11px] text-stone-400"><code>/addstaff</code> • <code>/rmstaff</code> • <code>/setshop lat lng</code> • <code>/setfee base perKm</code></span>
+          <span class="text-[11px] text-stone-400"><code>/setshop lat lng</code> • <code>/setfee base perKm</code> • <code>/staffinfo</code></span>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 bg-stone-950 border border-stone-800 p-3 rounded-xl">
@@ -124,7 +124,7 @@
         </div>
 
         <div class="flex gap-2">
-          <input id="devCmdInput" type="text" placeholder="/addstaff Rahul 4455 kitchen"
+          <input id="devCmdInput" type="text" placeholder="/setfee 30 10"
             onkeydown="if(event.key==='Enter') runDevCommand()"
             class="flex-1 border border-emerald-700/60 bg-stone-950 rounded-lg px-3 py-2 text-sm font-mono text-emerald-300" />
           <button onclick="runDevCommand()" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-xs px-4 py-2 rounded-lg">
@@ -132,7 +132,7 @@
           </button>
         </div>
         <p id="devCmdOutput" class="text-xs font-mono text-stone-300"></p>
-        <div id="staffList" class="space-y-1.5"></div>
+        <p class="text-[11px] text-stone-400">Manage staff accounts in Firebase Console → Authentication → Users, and add their UID doc in Firestore <code>staffUsers/{uid}</code> with <code>{"role":"staff"}</code> or <code>{"role":"dev"}</code>.</p>
       </div>
     </section>
 
@@ -261,6 +261,7 @@
 
   <!-- Firebase SDKs (v10 Compat for single-file use) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
 
@@ -277,8 +278,10 @@
     };
 
     let db = null;
+    let auth = null;
     try {
       firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth();
       db = firebase.firestore();
       if (typeof firebase.analytics === "function") {
         firebase.analytics();
@@ -404,7 +407,7 @@
     }
 
     async function setShopOverride(mode) {
-      if (!currentUser) return alert("Log in as Staff or Dev first.");
+      if (!currentUser || !currentUser.isStaff) return alert("Sign in as Staff or Dev first.");
       shopConfig.openMode = mode;
       await saveShopConfig();
       updateScheduleUI();
@@ -422,27 +425,23 @@
     async function saveShopConfig() {
       localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
       updateShopLocationUI();
-      if (db) {
+      if (db && currentUser?.isStaff) {
         await db.collection("settings").doc("shop").set(shopConfig, { merge: true });
       }
     }
 
-    async function loadShopConfigFromFirestore() {
+    function loadShopConfigFromFirestore() {
       if (!db) return;
-      try {
-        db.collection("settings").doc("shop").onSnapshot(doc => {
-          if (doc.exists) {
-            shopConfig = { ...shopConfig, ...doc.data() };
-            localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
-            updateShopLocationUI();
-            updateScheduleUI();
-            renderProducts();
-            renderCart();
-          }
-        });
-      } catch (e) {
-        console.error("Failed to load shop config:", e);
-      }
+      db.collection("settings").doc("shop").onSnapshot(doc => {
+        if (doc.exists) {
+          shopConfig = { ...shopConfig, ...doc.data() };
+          localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
+          updateShopLocationUI();
+          updateScheduleUI();
+          renderProducts();
+          renderCart();
+        }
+      }, err => console.error("Failed to load shop config:", err));
     }
 
     function setShopLocationFromGPS() {
@@ -506,63 +505,96 @@
       return { distanceKm, fee, isFree: false, outOfRange, belowMinimum };
     }
 
-    // ======= 3. DEV & STAFF ACCESS =======
-    const DEV_NAME = "call_ace";
-    const DEV_PIN = "1332"; // Change this to your secret Dev PIN
+    // ======= 3. FIREBASE AUTH (ANON CUSTOMER + EMAIL/PASSWORD STAFF) =======
+    let currentUser = null; // { uid, email, role, isStaff }
+    let ordersUnsubscribe = null;
+    let customerTrackerUnsubscribe = null;
 
-    let currentUser = null;
-    let staffAccounts = JSON.parse(localStorage.getItem("kc_staff")) || [
-      { name: "counter1", pin: "1234", role: "staff" }
-    ];
+    async function initAuthAndListeners() {
+      if (!auth || !db) return;
 
-    async function saveStaffAccounts() {
-      localStorage.setItem("kc_staff", JSON.stringify(staffAccounts));
-      if (db) {
-        await db.collection("settings").doc("staff").set({ list: staffAccounts });
-      }
-    }
-
-    async function loadStaffFromFirestore() {
-      if (!db) return;
-      try {
-        const doc = await db.collection("settings").doc("staff").get();
-        if (doc.exists && doc.data().list) {
-          staffAccounts = doc.data().list;
-          localStorage.setItem("kc_staff", JSON.stringify(staffAccounts));
-          renderStaffList();
+      auth.onAuthStateChanged(async user => {
+        if (!user) {
+          currentUser = null;
+          detachOrderListeners();
+          updateAuthUI();
+          try {
+            await auth.signInAnonymously();
+          } catch (e) {
+            console.error("Anonymous sign-in failed:", e);
+            setLiveBadge("Auth Error", "bg-red-950 text-red-300 border border-red-700");
+          }
+          return;
         }
-      } catch (e) {
-        console.error("Failed to load staff list:", e);
-      }
+
+        if (user.isAnonymous) {
+          currentUser = { uid: user.uid, email: null, role: "customer", isStaff: false };
+          updateAuthUI();
+          attachCustomerOrderTracker();
+          setLiveBadge("Customer Mode", "bg-stone-800 text-stone-300");
+          return;
+        }
+
+        let role = "customer";
+        let isStaff = false;
+        try {
+          const staffDoc = await db.collection("staffUsers").doc(user.uid).get();
+          if (staffDoc.exists) {
+            role = staffDoc.data().role || "staff";
+            isStaff = role === "staff" || role === "dev";
+          }
+        } catch (e) {
+          console.error("Role lookup failed:", e);
+        }
+
+        currentUser = { uid: user.uid, email: user.email, role, isStaff };
+        updateAuthUI();
+        attachOrderListeners();
+      });
     }
 
-    function loginStaff() {
-      const name = document.getElementById("loginName").value.trim().toLowerCase();
-      const pin = document.getElementById("loginPin").value.trim();
+    function updateAuthUI() {
+      const loginBox = document.getElementById("loginBox");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const devConsole = document.getElementById("devConsole");
+      const authStatus = document.getElementById("authStatus");
 
-      if (name === DEV_NAME && pin === DEV_PIN) {
-        currentUser = { name: "Dev", role: "dev" };
+      if (currentUser?.isStaff) {
+        loginBox.classList.add("hidden");
+        logoutBtn.classList.remove("hidden");
+        authStatus.textContent = `Signed in as ${currentUser.email} (${currentUser.role.toUpperCase()})`;
+        devConsole.classList.toggle("hidden", currentUser.role !== "dev");
+        updateShopLocationUI();
       } else {
-        const match = staffAccounts.find(s => s.name.toLowerCase() === name && s.pin === pin);
-        if (!match) return alert("Invalid name or PIN.");
-        currentUser = { name: match.name, role: match.role || "staff" };
+        loginBox.classList.remove("hidden");
+        logoutBtn.classList.add("hidden");
+        devConsole.classList.add("hidden");
+        authStatus.textContent = currentUser?.email
+          ? `Signed in as ${currentUser.email}, but this UID is not in staffUsers.`
+          : "Not logged in — sign in with Staff or Dev Email/Password.";
       }
-
-      document.getElementById("loginBox").classList.add("hidden");
-      document.getElementById("logoutBtn").classList.remove("hidden");
-      document.getElementById("authStatus").textContent = `Logged in as ${currentUser.name} (${currentUser.role.toUpperCase()})`;
-      document.getElementById("devConsole").classList.toggle("hidden", currentUser.role !== "dev");
-      updateShopLocationUI();
-      renderStaffList();
     }
 
-    function logoutStaff() {
-      currentUser = null;
-      document.getElementById("loginBox").classList.remove("hidden");
-      document.getElementById("logoutBtn").classList.add("hidden");
-      document.getElementById("devConsole").classList.add("hidden");
-      document.getElementById("authStatus").textContent = "Not logged in — enter Staff or Dev PIN.";
-      document.getElementById("loginPin").value = "";
+    async function loginStaff() {
+      if (!auth) return alert("Firebase Auth not ready.");
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      if (!email || !password) return alert("Enter email and password.");
+
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+        document.getElementById("loginPassword").value = "";
+      } catch (err) {
+        alert("Sign-in failed: " + (err?.code || err?.message || err));
+      }
+    }
+
+    async function logoutStaff() {
+      if (!auth) return;
+      stopAlarm();
+      orders = [];
+      renderOrdersList();
+      await auth.signOut();
     }
 
     function runDevCommand() {
@@ -572,22 +604,7 @@
       const parts = raw.split(/\s+/);
       const cmd = (parts[0] || "").toLowerCase();
 
-      if (cmd === "/addstaff") {
-        const name = parts[1], pin = parts[2], role = parts[3] || "staff";
-        if (!name || !pin) { out.textContent = "Usage: /addstaff <name> <pin> [role]"; return; }
-        staffAccounts = staffAccounts.filter(s => s.name.toLowerCase() !== name.toLowerCase());
-        staffAccounts.push({ name, pin, role });
-        saveStaffAccounts();
-        out.textContent = `Added staff: ${name} (${role})`;
-        renderStaffList();
-      } else if (cmd === "/rmstaff") {
-        const name = parts[1];
-        if (!name) { out.textContent = "Usage: /rmstaff <name>"; return; }
-        staffAccounts = staffAccounts.filter(s => s.name.toLowerCase() !== name.toLowerCase());
-        saveStaffAccounts();
-        out.textContent = `Removed staff: ${name}`;
-        renderStaffList();
-      } else if (cmd === "/setshop") {
+      if (cmd === "/setshop") {
         const lat = parseFloat(parts[1]), lng = parseFloat(parts[2]);
         if (isNaN(lat) || isNaN(lng)) { out.textContent = "Usage: /setshop <lat> <lng>"; return; }
         shopConfig.lat = lat; shopConfig.lng = lng;
@@ -599,30 +616,12 @@
         shopConfig.baseFee = base; shopConfig.perKmFee = perKm;
         saveShopConfig();
         out.textContent = `Delivery fee updated: ₹${base} + ₹${perKm}/km`;
-      } else if (cmd === "/liststaff") {
-        out.textContent = staffAccounts.map(s => `${s.name} (${s.role})`).join(", ") || "No staff added.";
+      } else if (cmd === "/staffinfo") {
+        out.textContent = `UID: ${currentUser.uid} | Role: ${currentUser.role}`;
       } else {
-        out.textContent = "Commands: /addstaff, /rmstaff, /liststaff, /setshop, /setfee";
+        out.textContent = "Commands: /setshop, /setfee, /staffinfo";
       }
       document.getElementById("devCmdInput").value = "";
-    }
-
-    function removeStaffByName(name) {
-      if (!currentUser || currentUser.role !== "dev") return;
-      staffAccounts = staffAccounts.filter(s => s.name !== name);
-      saveStaffAccounts();
-      renderStaffList();
-    }
-
-    function renderStaffList() {
-      const el = document.getElementById("staffList");
-      if (!el) return;
-      el.innerHTML = staffAccounts.map(s => `
-        <div class="flex items-center justify-between bg-stone-950 border border-stone-800 px-3 py-1.5 rounded-lg text-xs">
-          <span><strong class="text-amber-300">${s.name}</strong> • PIN: ${s.pin} • ${s.role}</span>
-          <button onclick="removeStaffByName('${s.name.replace(/'/g, "\\'")}')" class="text-red-400 hover:text-red-300 font-semibold">Remove</button>
-        </div>
-      `).join("");
     }
 
     // ======= 4. NOTIFICATION SOUND ENGINE =======
@@ -954,6 +953,9 @@
       const payment = document.getElementById("custPayment").value;
       if (!name || !phone || !address) return alert("Please fill name, phone, and address.");
 
+      const uid = auth?.currentUser?.uid;
+      if (!uid) return alert("Authentication still connecting. Please wait a second and try again.");
+
       const btn = document.getElementById("placeOrderBtn");
       btn.disabled = true;
       btn.textContent = "Sending order...";
@@ -961,6 +963,7 @@
       const total = subtotal + d.fee;
       const orderId = "KC-" + Date.now().toString().slice(-5);
       const orderData = {
+        customerUid: uid,
         orderId,
         name,
         phone,
@@ -980,28 +983,18 @@
       };
 
       try {
-        if (db) {
-          const ref = await db.collection("orders").add(orderData);
-          activeCustomerOrderId = ref.id;
-          localStorage.setItem("kc_last_order_doc", ref.id);
-          renderCustomerTracker({ ...orderData, docId: ref.id });
-        } else {
-          const localId = "local-" + Date.now();
-          const saved = { ...orderData, docId: localId };
-          orders.unshift(saved);
-          activeCustomerOrderId = localId;
-          localStorage.setItem("kc_last_order_doc", localId);
-          renderCustomerTracker(saved);
-          if (isAdmin) startAlarm(saved);
-          renderOrdersList();
-        }
+        const ref = await db.collection("orders").add(orderData);
+        activeCustomerOrderId = ref.id;
+        localStorage.setItem("kc_last_order_doc", ref.id);
+        renderCustomerTracker({ ...orderData, docId: ref.id });
+        attachCustomerOrderTracker();
         cart = [];
         saveLocal();
         updateCartBadge();
         closeCart();
         alert(`Order ${orderId} placed! Total: ₹${total}`);
       } catch (err) {
-        alert("Failed to send order. Please try again.");
+        alert("Order error: " + (err?.code || err?.message || err));
         console.error(err);
       } finally {
         btn.disabled = false;
@@ -1026,21 +1019,58 @@
       }
     }
 
-    // ======= 7. REAL-TIME LISTENER & STAFF ETA / DISPATCH =======
-    function listenForOrders() {
+    // ======= 7. SCOPED REAL-TIME LISTENERS & STAFF DISPATCH =======
+    function setLiveBadge(text, className) {
       const badge = document.getElementById("liveBadge");
-      if (!db) {
-        badge.textContent = "Demo Mode (Paste Firebase Config)";
-        badge.className = "text-xs px-2.5 py-1 rounded-full bg-amber-950 text-amber-300 border border-amber-700";
+      if (!badge) return;
+      badge.textContent = text;
+      badge.className = `text-xs px-2.5 py-1 rounded-full font-bold ${className}`;
+    }
+
+    function detachOrderListeners() {
+      if (ordersUnsubscribe) {
+        ordersUnsubscribe();
+        ordersUnsubscribe = null;
+      }
+      if (customerTrackerUnsubscribe) {
+        customerTrackerUnsubscribe();
+        customerTrackerUnsubscribe = null;
+      }
+    }
+
+    function attachCustomerOrderTracker() {
+      if (customerTrackerUnsubscribe) {
+        customerTrackerUnsubscribe();
+        customerTrackerUnsubscribe = null;
+      }
+      if (!db || !activeCustomerOrderId || !auth?.currentUser) return;
+
+      customerTrackerUnsubscribe = db.collection("orders")
+        .doc(activeCustomerOrderId)
+        .onSnapshot(doc => {
+          if (doc.exists) {
+            renderCustomerTracker({ docId: doc.id, ...doc.data() });
+          }
+        }, err => {
+          console.error("Tracker error:", err);
+        });
+    }
+
+    function attachOrderListeners() {
+      detachOrderListeners();
+      attachCustomerOrderTracker();
+
+      if (!currentUser?.isStaff) {
+        orders = [];
+        renderOrdersList();
         return;
       }
 
-      db.collection("orders")
+      ordersUnsubscribe = db.collection("orders")
         .orderBy("createdAt", "desc")
         .limit(30)
         .onSnapshot(snapshot => {
-          badge.textContent = "LIVE";
-          badge.className = "text-xs px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold";
+          setLiveBadge("LIVE", "bg-emerald-950 text-emerald-300 border border-emerald-700");
 
           const newOrders = [];
           snapshot.forEach(doc => newOrders.push({ docId: doc.id, ...doc.data() }));
@@ -1050,23 +1080,18 @@
             if (brandNew) startAlarm(brandNew);
           }
 
-          if (activeCustomerOrderId) {
-            const mine = newOrders.find(o => o.docId === activeCustomerOrderId);
-            if (mine) renderCustomerTracker(mine);
-          }
-
           knownOrderIds = new Set(newOrders.map(o => o.docId));
           orders = newOrders;
           initialLoadDone = true;
           renderOrdersList();
         }, err => {
-          badge.textContent = "Offline / Error";
-          badge.className = "text-xs px-2.5 py-1 rounded-full bg-red-950 text-red-300 border border-red-700";
+          setLiveBadge("Offline / Error", "bg-red-950 text-red-300 border border-red-700");
           console.error(err);
         });
     }
 
     async function updateOrderStatus(docId, status) {
+      if (!currentUser?.isStaff) return alert("Sign in as Staff or Dev first.");
       if (status !== "Pending") stopAlarm();
       const etaInput = document.getElementById(`eta-${docId}`);
       const etaVal = etaInput ? etaInput.value.trim() : "";
@@ -1074,15 +1099,10 @@
       if (etaVal) update.eta = etaVal;
       if (status === "Out for Delivery") update.riderNotified = true;
 
-      if (db && !docId.startsWith("local-")) {
+      try {
         await db.collection("orders").doc(docId).update(update);
-      } else {
-        const o = orders.find(x => x.docId === docId);
-        if (o) {
-          Object.assign(o, update);
-          if (o.docId === activeCustomerOrderId) renderCustomerTracker(o);
-        }
-        renderOrdersList();
+      } catch (err) {
+        alert("Update failed: " + (err?.code || err?.message || err));
       }
     }
 
@@ -1115,6 +1135,10 @@
     function renderOrdersList() {
       const list = document.getElementById("adminOrderList");
       if (!list) return;
+      if (!currentUser?.isStaff) {
+        list.innerHTML = `<p class="text-sm text-stone-400">Sign in above with a Staff or Dev account to view live orders.</p>`;
+        return;
+      }
       list.innerHTML = !orders.length
         ? `<p class="text-sm text-stone-400">No orders yet.</p>`
         : orders.map(o => {
@@ -1158,9 +1182,9 @@
 
     function renderAdmin() {
       renderOrdersList();
-      renderStaffList();
       updateShopLocationUI();
       updateScheduleUI();
+      updateAuthUI();
       document.getElementById("adminProductList").innerHTML = products.map(p => `
         <div class="flex items-center justify-between border-b border-stone-800 pb-2 text-sm">
           <div>
@@ -1186,8 +1210,7 @@
     }
 
     renderAllCustomer();
-    listenForOrders();
-    loadStaffFromFirestore();
+    initAuthAndListeners();
     loadShopConfigFromFirestore();
     setInterval(() => {
       updateScheduleUI();

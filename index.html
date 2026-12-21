@@ -7,7 +7,7 @@
   <title>Kulathinkara Cafeteria — Order & Delivery</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-stone-950 text-stone-100 pb-28">
+<body class="bg-stone-950 text-stone-100 pb-24">
 
   <!-- New Order Alert Banner (Flashes for Staff) -->
   <div id="alarmBanner" class="hidden fixed inset-x-0 top-0 z-50 bg-red-600 text-white px-4 py-3 shadow-2xl animate-pulse">
@@ -31,7 +31,7 @@
           <span id="shopStatusPill" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-stone-800 text-stone-300">Checking...</span>
           <span id="deliveryStatusPill" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-stone-800 text-stone-300">Del...</span>
         </div>
-        <p id="hoursSubtext" class="text-xs text-amber-100/80 italic">Drinks/Tea 9 AM–10 PM • BBQ & Delivery 4 PM–10 PM IST</p>
+        <p id="hoursSubtext" class="text-xs text-amber-100/80 italic">Good Food... Good Mood...</p>
       </div>
       <div class="flex items-center gap-2">
         <button id="toggleAdminBtn" onclick="toggleView()"
@@ -74,7 +74,7 @@
       <div id="bannerDots" class="flex gap-1.5 mt-3"></div>
     </section>
 
-    <!-- Search, Sort & Categories -->
+    <!-- Search, Sort & Favorites -->
     <section class="space-y-3">
       <div class="flex flex-col sm:flex-row gap-2">
         <input id="searchInput" type="text" oninput="renderProducts()" placeholder="Search Al Faham, Shawarma, Avil Milk, Lime..."
@@ -100,19 +100,6 @@
       </div>
       <div id="customerOrderHistory" class="space-y-2 text-xs"></div>
     </section>
-
-    <!-- Sticky Bottom Quick Checkout Bar -->
-    <div id="stickyOrderBar" class="hidden fixed inset-x-0 bottom-0 z-30 bg-stone-950/95 border-t border-amber-500/40 px-4 py-3 backdrop-blur">
-      <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
-        <div>
-          <p id="stickySummary" class="text-xs text-stone-300">0 items</p>
-          <p id="stickySubtotal" class="text-base font-bold text-amber-400">₹0</p>
-        </div>
-        <button onclick="openCart()" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-sm px-5 py-2.5 rounded-xl shadow">
-          Checkout →
-        </button>
-      </div>
-    </div>
   </main>
 
   <!-- STAFF / ADMIN VIEW -->
@@ -142,26 +129,29 @@
       <div id="devConsole" class="hidden pt-4 border-t border-stone-800 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span class="text-sm font-bold uppercase tracking-wider text-emerald-400">Dev Command Console v2</span>
-            <p class="text-[11px] text-stone-400">Live Firestore control for shop, delivery, fees, coupons, menu & promos.</p>
+            <span class="text-sm font-bold uppercase tracking-wider text-emerald-400">Dev Command Console v2.1</span>
+            <p class="text-[11px] text-stone-400">Live Firestore control for hours, shop, delivery, fees, coupons, menu & promos.</p>
           </div>
-          <div class="flex gap-2">
-            <a id="devShopMapsLink" href="#" target="_blank" class="text-xs bg-sky-950 border border-sky-700 px-2.5 py-1 rounded-lg text-sky-300 font-semibold">Shop Map</a>
-            <button onclick="runDevCmd('/help')" class="text-xs bg-stone-800 hover:bg-stone-700 border border-stone-600 px-2.5 py-1 rounded-lg text-emerald-300 font-mono">/help</button>
-          </div>
+          <button onclick="runDevCommand('/help')" class="text-xs bg-stone-800 hover:bg-stone-700 border border-stone-600 px-2.5 py-1 rounded-lg text-emerald-300 font-mono">/help</button>
         </div>
 
+        <!-- Shop GPS Card -->
         <div class="flex flex-wrap items-center justify-between gap-2 bg-stone-950 border border-stone-800 p-3 rounded-xl">
           <div class="text-xs">
             <p class="font-semibold text-amber-300">Shop GPS & Rules</p>
             <p id="shopLocationDisplay" class="text-stone-400 font-mono">Not set</p>
           </div>
           <div class="flex gap-2">
-            <button onclick="setShopLocationFromGPS()" class="bg-sky-500 hover:bg-sky-400 text-stone-950 text-xs font-bold px-3 py-2 rounded-lg">Use My GPS</button>
-            <button onclick="runDevCmd('/stats')" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-amber-300 text-xs font-bold px-3 py-2 rounded-lg">Stats</button>
+            <button onclick="setShopLocationFromGPS()" class="bg-sky-500 hover:bg-sky-400 text-stone-950 text-xs font-bold px-3 py-2 rounded-lg">
+              Use My GPS
+            </button>
+            <button onclick="runDevCommand('/stats')" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-amber-300 text-xs font-bold px-3 py-2 rounded-lg">
+              Stats
+            </button>
           </div>
         </div>
 
+        <!-- Quick Dev Action Buttons -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button onclick="setShopOverride('open')" class="bg-emerald-950 hover:bg-emerald-900 border border-emerald-600 text-emerald-300 text-xs font-bold py-2 rounded-lg">Force Shop OPEN</button>
           <button onclick="setShopOverride('closed')" class="bg-red-950 hover:bg-red-900 border border-red-600 text-red-300 text-xs font-bold py-2 rounded-lg">Force Shop CLOSED</button>
@@ -169,14 +159,19 @@
           <button onclick="setDeliveryOverride('closed')" class="bg-orange-950 hover:bg-orange-900 border border-orange-600 text-orange-300 text-xs font-bold py-2 rounded-lg">Force Delivery OFF</button>
         </div>
 
+        <!-- Command Input -->
         <div class="flex gap-2">
-          <input id="devCmdInput" type="text" placeholder="/setshop 12.50754 75.09589  |  /setfee 30 10  |  /delivery open"
+          <input id="devCmdInput" type="text" placeholder="/sethours 9 16 22  |  /setfee 30 10  |  /promo Eid Special | Free delivery!"
             onkeydown="if(event.key==='Enter') runDevCommand()"
             class="flex-1 border border-emerald-700/60 bg-stone-950 rounded-xl px-3.5 py-2.5 text-sm font-mono text-emerald-300" />
-          <button onclick="runDevCommand()" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-xs px-5 py-2.5 rounded-xl">Run</button>
+          <button onclick="runDevCommand()" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-xs px-5 py-2.5 rounded-xl">
+            Run
+          </button>
         </div>
 
+        <!-- Reference Pills -->
         <div class="flex flex-wrap gap-1.5 text-[11px] font-mono">
+          <button onclick="fillDevCmd('/sethours 9 16 22')" class="bg-stone-950 border border-stone-800 px-2 py-1 rounded text-stone-300 hover:text-emerald-300">/sethours</button>
           <button onclick="fillDevCmd('/setshop 12.50754 75.09589')" class="bg-stone-950 border border-stone-800 px-2 py-1 rounded text-stone-300 hover:text-emerald-300">/setshop</button>
           <button onclick="fillDevCmd('/setfee 30 10')" class="bg-stone-950 border border-stone-800 px-2 py-1 rounded text-stone-300 hover:text-emerald-300">/setfee</button>
           <button onclick="fillDevCmd('/maxkm 10')" class="bg-stone-950 border border-stone-800 px-2 py-1 rounded text-stone-300 hover:text-emerald-300">/maxkm</button>
@@ -188,9 +183,11 @@
           <button onclick="fillDevCmd('/clearlog')" class="bg-stone-950 border border-stone-800 px-2 py-1 rounded text-stone-300 hover:text-emerald-300">/clearlog</button>
         </div>
 
-        <div id="devConsoleLog" class="bg-black/80 border border-stone-800 rounded-xl p-3 h-36 overflow-y-auto font-mono text-xs text-emerald-300 space-y-1">
+        <!-- Console Output Terminal -->
+        <div id="devConsoleLog" class="bg-black/80 border border-stone-800 rounded-xl p-3 h-40 overflow-y-auto font-mono text-xs text-emerald-300 space-y-1">
           <p class="text-stone-500">Dev console ready. Type /help for all commands.</p>
         </div>
+        <p class="text-[11px] text-stone-400">Staff UIDs live in Firestore <code>staffUsers/{uid}</code> with <code>{"role":"staff"}</code> or <code>{"role":"dev"}</code>.</p>
       </div>
     </section>
 
@@ -211,7 +208,7 @@
       <div class="bg-stone-900 p-4 rounded-2xl border border-sky-500/40 space-y-2.5">
         <div>
           <h2 class="font-bold text-sm text-sky-400">Delivery Open / Closed</h2>
-          <p id="deliveryOverrideText" class="text-xs text-stone-400">Auto IST (4 PM–10 PM)</p>
+          <p id="deliveryOverrideText" class="text-xs text-stone-400">Auto IST</p>
         </div>
         <div class="flex flex-wrap gap-1.5">
           <button id="delAutoBtn" onclick="setDeliveryOverride('auto')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-600 bg-stone-800 text-stone-200">Auto IST</button>
@@ -248,8 +245,14 @@
         <p id="soundStatusText" class="text-xs text-stone-400">Tap "Enable Sound" at the start of your shift so new orders ring loudly.</p>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="enableSound()" id="enableSoundBtn" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 text-xs font-bold px-4 py-2 rounded-lg">Enable Sound</button>
-        <button onclick="playOrderChime()" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 text-xs font-semibold px-3 py-2 rounded-lg">Test Sound</button>
+        <button onclick="enableSound()" id="enableSoundBtn"
+          class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 text-xs font-bold px-4 py-2 rounded-lg">
+          Enable Sound
+        </button>
+        <button onclick="playOrderChime()"
+          class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 text-xs font-semibold px-3 py-2 rounded-lg">
+          Test Sound
+        </button>
       </div>
     </section>
 
@@ -270,7 +273,10 @@
         <input id="newProdPrice" type="number" placeholder="Price (₹)" class="border border-stone-700 bg-stone-950 rounded-lg px-3 py-2 text-sm" />
         <input id="newProdCat" type="text" placeholder="Category (e.g. Shakes, Hot)" class="border border-stone-700 bg-stone-950 rounded-lg px-3 py-2 text-sm" />
       </div>
-      <button onclick="addProduct()" class="bg-amber-500 hover:bg-amber-400 text-stone-950 text-sm font-bold px-4 py-2 rounded-lg">+ Add Item</button>
+      <button onclick="addProduct()"
+        class="bg-amber-500 hover:bg-amber-400 text-stone-950 text-sm font-bold px-4 py-2 rounded-lg">
+        + Add Item
+      </button>
     </section>
 
     <!-- Manage Menu -->
@@ -284,30 +290,23 @@
   <div id="cartModal" class="hidden fixed inset-0 z-40 bg-black/70 flex justify-end">
     <div class="bg-stone-900 border-l border-stone-800 w-full max-w-md h-full flex flex-col shadow-2xl">
       <div class="p-4 border-b border-stone-800 flex items-center justify-between">
-        <h2 class="font-bold text-lg text-amber-400">Quick Checkout</h2>
+        <h2 class="font-bold text-lg text-amber-400">Your Order</h2>
         <button onclick="closeCart()" class="text-stone-400 hover:text-white text-xl font-bold">&times;</button>
       </div>
 
       <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
 
-      <div class="p-4 border-t border-stone-800 bg-stone-950 space-y-2.5 overflow-y-auto max-h-[68vh]">
-        <!-- Customer Location Picker + Embedded Google Map -->
-        <div class="bg-stone-900 border border-stone-800 rounded-xl p-2.5 space-y-2">
+      <div class="p-4 border-t border-stone-800 bg-stone-950 space-y-2.5">
+        <!-- Customer Location Picker -->
+        <div class="bg-stone-900 border border-stone-800 rounded-xl p-2.5 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <span id="cartLocTitle" class="text-xs font-semibold text-amber-300">Delivery Location</span>
-            <div class="flex gap-1.5">
-              <button onclick="getCustomerLocation()" type="button" class="bg-sky-500 hover:bg-sky-400 text-stone-950 text-[11px] font-bold px-2.5 py-1 rounded-lg">Use GPS</button>
-              <a id="cartMapsLink" href="#" target="_blank" class="bg-stone-800 border border-stone-700 text-sky-300 text-[11px] font-semibold px-2 py-1 rounded-lg">Maps</a>
-            </div>
+            <span id="cartLocTitle" class="text-xs font-semibold text-amber-300">Delivery Location (Max 10 km)</span>
+            <button onclick="getCustomerLocation()" type="button"
+              class="bg-sky-500 hover:bg-sky-400 text-stone-950 text-[11px] font-bold px-2.5 py-1 rounded-lg">
+              Use My GPS
+            </button>
           </div>
-          <p id="custLocationStatus" class="text-[11px] text-stone-400">Tap "Use GPS" or paste coordinates below.</p>
-          <div class="flex gap-1.5">
-            <input id="manualCoordsInput" type="text" placeholder="Optional: 12.50754, 75.09589"
-              oninput="applyManualCoords()"
-              class="flex-1 border border-stone-700 bg-stone-950 rounded-lg px-2.5 py-1 text-[11px] font-mono" />
-          </div>
-          <iframe id="cartMapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-            class="w-full h-36 rounded-lg border border-stone-800 bg-stone-950"></iframe>
+          <p id="custLocationStatus" class="text-[11px] text-stone-400">Tap "Use My GPS" to check distance limit & fee.</p>
         </div>
 
         <!-- Promo Code -->
@@ -315,22 +314,36 @@
           <input id="promoInput" type="text" placeholder="Promo code (e.g. KULATHI10)"
             class="flex-1 border border-stone-700 bg-stone-900 rounded-lg px-3 py-1.5 text-xs uppercase" />
           <button onclick="applyPromoCode()" type="button"
-            class="bg-amber-500/20 border border-amber-500/50 text-amber-300 text-xs font-bold px-3 py-1.5 rounded-lg">Apply</button>
+            class="bg-amber-500/20 border border-amber-500/50 text-amber-300 text-xs font-bold px-3 py-1.5 rounded-lg">
+            Apply
+          </button>
         </div>
 
         <!-- Totals Breakdown -->
         <div class="text-xs space-y-1 pt-1">
-          <div class="flex justify-between text-stone-300"><span>Subtotal</span><span id="cartSubtotal">₹0</span></div>
-          <div id="discountRow" class="hidden justify-between text-emerald-400"><span id="discountLabel">Discount</span><span id="cartDiscount">-₹0</span></div>
-          <div class="flex justify-between text-stone-300"><span id="deliveryFeeLabel">Delivery Fee</span><span id="cartDeliveryFee">₹0</span></div>
-          <div class="flex justify-between font-bold text-base text-white pt-1 border-t border-stone-800"><span>Total</span><span id="cartTotal" class="text-amber-400">₹0</span></div>
+          <div class="flex justify-between text-stone-300">
+            <span>Subtotal</span>
+            <span id="cartSubtotal">₹0</span>
+          </div>
+          <div id="discountRow" class="hidden justify-between text-emerald-400">
+            <span id="discountLabel">Discount</span>
+            <span id="cartDiscount">-₹0</span>
+          </div>
+          <div class="flex justify-between text-stone-300">
+            <span id="deliveryFeeLabel">Delivery Fee</span>
+            <span id="cartDeliveryFee">₹0</span>
+          </div>
+          <div class="flex justify-between font-bold text-base text-white pt-1 border-t border-stone-800">
+            <span>Total</span>
+            <span id="cartTotal" class="text-amber-400">₹0</span>
+          </div>
           <p id="deliveryRuleMsg" class="text-[11px] text-emerald-400"></p>
         </div>
 
         <input id="custName" type="text" placeholder="Your Name" class="w-full border border-stone-700 bg-stone-900 rounded-lg px-3 py-2 text-sm" />
         <input id="custPhone" type="tel" placeholder="Phone Number" class="w-full border border-stone-700 bg-stone-900 rounded-lg px-3 py-2 text-sm" />
         <input id="custAddress" type="text" placeholder="Delivery Address / Landmark" class="w-full border border-stone-700 bg-stone-900 rounded-lg px-3 py-2 text-sm" />
-        <input id="custNotes" type="text" placeholder="Cooking notes (optional)" class="w-full border border-stone-700 bg-stone-900 rounded-lg px-3 py-2 text-sm" />
+        <input id="custNotes" type="text" placeholder="Cooking notes (e.g. extra spicy, less ice)" class="w-full border border-stone-700 bg-stone-900 rounded-lg px-3 py-2 text-sm" />
         <select id="custPayment" class="w-full border border-stone-700 bg-stone-900 rounded-lg px-3 py-2 text-sm">
           <option value="Cash on Delivery">Cash on Delivery (COD)</option>
           <option value="UPI on Delivery">UPI on Delivery</option>
@@ -351,6 +364,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
 
   <script>
+    // ======= 1. FIREBASE CONFIG =======
     const firebaseConfig = {
       apiKey: "AIzaSyCNyR5xsjy6A8X3-pqmwT1zOQZwzEvfulY",
       authDomain: "kulathinkara-cafeteria.firebaseapp.com",
@@ -361,57 +375,86 @@
       measurementId: "G-JW4G94PKSC"
     };
 
-    let db = null, auth = null;
+    let db = null;
+    let auth = null;
     try {
       firebase.initializeApp(firebaseConfig);
       auth = firebase.auth();
       db = firebase.firestore();
       if (typeof firebase.analytics === "function") firebase.analytics();
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error("Firebase init failed:", e);
+    }
 
+    // ======= 2. SHOP CONFIG, RULES & IST SCHEDULE =======
     const defaultShopConfig = {
-      lat: 12.50754, lng: 75.09589,
-      baseFee: 30, perKmFee: 10, maxKm: 10,
-      minDeliveryOrder: 299, freeDeliveryMin: 1499,
-      openMode: "auto", deliveryMode: "auto",
+      lat: 12.50754,
+      lng: 75.09589,
+      baseFee: 30,
+      perKmFee: 10,
+      maxKm: 10,
+      minDeliveryOrder: 299,
+      freeDeliveryMin: 1499,
+      drinksStartHour: 9,
+      bbqDeliveryStartHour: 16,
+      closeHour: 22,
+      openMode: "auto",     // "auto" | "open" | "closed"
+      deliveryMode: "auto", // "auto" | "open" | "closed"
       coupons: { KULATHI10: 10, BBQ50: 50 },
       customBanner: null
     };
 
     let shopConfig = { ...defaultShopConfig, ...(JSON.parse(localStorage.getItem("kc_shop_config")) || {}) };
+
     let customerCoords = null;
     let activeCustomerOrderId = localStorage.getItem("kc_last_order_doc") || null;
     let customerOrderHistory = JSON.parse(localStorage.getItem("kc_order_history")) || [];
     let favorites = new Set(JSON.parse(localStorage.getItem("kc_favorites")) || []);
     let appliedCoupon = null;
-    let openMapsCards = new Set();
 
-    function mapsEmbedUrl(lat, lng) {
-      return `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
-    }
-    function mapsLinkUrl(lat, lng) {
-      return `https://www.google.com/maps?q=${lat},${lng}`;
+    function formatHour12(h) {
+      const hour = ((Number(h) % 24) + 24) % 24;
+      const suffix = hour >= 12 ? "PM" : "AM";
+      const h12 = hour % 12 === 0 ? 12 : hour % 12;
+      return `${h12} ${suffix}`;
     }
 
     function getISTMinutesAndLabel() {
       const now = new Date();
-      const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(now);
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).formatToParts(now);
       const hour = Number(parts.find(p => p.type === "hour").value);
       const minute = Number(parts.find(p => p.type === "minute").value);
-      const label = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true }).format(now);
+      const label = new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      }).format(now);
       return { minutes: hour * 60 + minute, label };
     }
 
     function getScheduleState() {
       const { minutes, label } = getISTMinutesAndLabel();
-      const inDrinksWindow = minutes >= 9 * 60 && minutes < 22 * 60;
-      const inBbqAndDeliveryWindow = minutes >= 16 * 60 && minutes < 22 * 60;
+      const drinksStart = (shopConfig.drinksStartHour ?? 9) * 60;
+      const bbqDeliveryStart = (shopConfig.bbqDeliveryStartHour ?? 16) * 60;
+      const closeTime = (shopConfig.closeHour ?? 22) * 60;
 
-      let shopOpen = inDrinksWindow, bbqOpen = inBbqAndDeliveryWindow, shopModeLabel = "Auto IST";
+      const inDrinksWindow = minutes >= drinksStart && minutes < closeTime;
+      const inBbqAndDeliveryWindow = minutes >= bbqDeliveryStart && minutes < closeTime;
+
+      let shopOpen = inDrinksWindow;
+      let bbqOpen = inBbqAndDeliveryWindow;
+      let shopModeLabel = "Auto IST";
       if (shopConfig.openMode === "open") { shopOpen = true; bbqOpen = true; shopModeLabel = "Forced Open"; }
       if (shopConfig.openMode === "closed") { shopOpen = false; bbqOpen = false; shopModeLabel = "Forced Closed"; }
 
-      let deliveryOpen = shopOpen && inBbqAndDeliveryWindow, deliveryModeLabel = "Auto IST";
+      let deliveryOpen = shopOpen && inBbqAndDeliveryWindow;
+      let deliveryModeLabel = "Auto IST";
       if (shopConfig.deliveryMode === "open") { deliveryOpen = true; deliveryModeLabel = "Forced ON"; }
       if (shopConfig.deliveryMode === "closed") { deliveryOpen = false; deliveryModeLabel = "Forced OFF"; }
 
@@ -426,67 +469,97 @@
 
     function updateScheduleUI() {
       const sched = getScheduleState();
-      const maxKm = Number(shopConfig.maxKm || 10);
-      const minOrd = Number(shopConfig.minDeliveryOrder || 299);
-      const freeMin = Number(shopConfig.freeDeliveryMin || 1499);
-
-      document.getElementById("istClock").textContent = `${sched.istLabel} IST • Shop: ${sched.shopModeLabel} • Del: ${sched.deliveryModeLabel}`;
-      document.getElementById("hoursSubtext").textContent = `Drinks/Tea 9 AM–10 PM • BBQ & Delivery 4 PM–10 PM IST • Max ${maxKm} km`;
-
       const pill = document.getElementById("shopStatusPill");
-      pill.textContent = sched.shopOpen ? "SHOP OPEN" : "CLOSED";
-      pill.className = sched.shopOpen
-        ? "text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-950 text-emerald-300 border border-emerald-700"
-        : "text-[10px] px-2 py-0.5 rounded-full font-bold bg-red-950 text-red-300 border border-red-700";
-
       const delPill = document.getElementById("deliveryStatusPill");
-      delPill.textContent = sched.deliveryOpen ? "DELIVERY ON" : "DELIVERY OFF";
-      delPill.className = sched.deliveryOpen
-        ? "text-[10px] px-2 py-0.5 rounded-full font-bold bg-sky-950 text-sky-300 border border-sky-700"
-        : "text-[10px] px-2 py-0.5 rounded-full font-bold bg-stone-800 text-stone-400 border border-stone-700";
+      const sub = document.getElementById("hoursSubtext");
+      const notice = document.getElementById("statusNoticeText");
+      const clock = document.getElementById("istClock");
 
-      document.getElementById("statusNoticeText").textContent = !sched.shopOpen
-        ? "Cafeteria is currently closed. Reopens at 9:00 AM IST (BBQ & delivery at 4:00 PM IST)."
-        : (!sched.deliveryOpen ? "Counter open for drinks/tea. Delivery is currently paused or outside 4 PM–10 PM IST."
-        : `Delivery active (max ${maxKm} km • min ₹${minOrd} • free ≥ ₹${freeMin}).`);
+      const drinksLabel = formatHour12(shopConfig.drinksStartHour ?? 9);
+      const bbqLabel = formatHour12(shopConfig.bbqDeliveryStartHour ?? 16);
+      const closeLabel = formatHour12(shopConfig.closeHour ?? 22);
+      const maxKm = shopConfig.maxKm ?? 10;
+      const minOrder = shopConfig.minDeliveryOrder ?? 299;
+      const freeMin = shopConfig.freeDeliveryMin ?? 1499;
 
-      document.getElementById("overrideStatusText").textContent = `Mode: ${sched.shopModeLabel}`;
-      document.getElementById("deliveryOverrideText").textContent = `Mode: ${sched.deliveryModeLabel}`;
-      document.getElementById("cartLocTitle").textContent = `Delivery Location (Max ${maxKm} km)`;
-      document.getElementById("bannerMeta").textContent = `Min Delivery ₹${minOrd} • Free ≥ ₹${freeMin} • Up to ${maxKm} km`;
+      if (clock) clock.textContent = `${sched.istLabel} IST • Shop: ${sched.shopModeLabel} • Del: ${sched.deliveryModeLabel}`;
+      if (sub) sub.textContent = `Drinks/Tea ${drinksLabel}–${closeLabel} • BBQ & Delivery ${bbqLabel}–${closeLabel} IST • Max ${maxKm} km`;
 
-      const toggleRing = (id, on) => { const el = document.getElementById(id); if (el) { el.classList.toggle("ring-2", on); el.classList.toggle("ring-amber-300", on); } };
+      if (pill) {
+        pill.textContent = sched.shopOpen ? "SHOP OPEN" : "CLOSED";
+        pill.className = sched.shopOpen
+          ? "text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-950 text-emerald-300 border border-emerald-700"
+          : "text-[10px] px-2 py-0.5 rounded-full font-bold bg-red-950 text-red-300 border border-red-700";
+      }
+      if (delPill) {
+        delPill.textContent = sched.deliveryOpen ? "DELIVERY ON" : "DELIVERY OFF";
+        delPill.className = sched.deliveryOpen
+          ? "text-[10px] px-2 py-0.5 rounded-full font-bold bg-sky-950 text-sky-300 border border-sky-700"
+          : "text-[10px] px-2 py-0.5 rounded-full font-bold bg-stone-800 text-stone-400 border border-stone-700";
+      }
+
+      if (notice) {
+        if (!sched.shopOpen) notice.textContent = `Cafeteria is currently closed. Reopens at ${drinksLabel} IST (BBQ & delivery at ${bbqLabel} IST).`;
+        else if (!sched.deliveryOpen) notice.textContent = `Counter open for drinks/tea. Delivery is paused or outside ${bbqLabel}–${closeLabel} IST.`;
+        else notice.textContent = `Delivery active (max ${maxKm} km • min ₹${minOrder} • free ≥ ₹${freeMin}).`;
+      }
+
+      const ov = document.getElementById("overrideStatusText");
+      if (ov) ov.textContent = `Mode: ${sched.shopModeLabel}`;
+      const dov = document.getElementById("deliveryOverrideText");
+      if (dov) dov.textContent = `Mode: ${sched.deliveryModeLabel}`;
+
+      const toggleRing = (id, on) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle("ring-2", on);
+        el.classList.toggle("ring-amber-300", on);
+      };
       toggleRing("modeAutoBtn", shopConfig.openMode === "auto");
       toggleRing("modeOpenBtn", shopConfig.openMode === "open");
       toggleRing("modeClosedBtn", shopConfig.openMode === "closed");
       toggleRing("delAutoBtn", shopConfig.deliveryMode === "auto");
       toggleRing("delOpenBtn", shopConfig.deliveryMode === "open");
       toggleRing("delClosedBtn", shopConfig.deliveryMode === "closed");
+
+      const locTitle = document.getElementById("cartLocTitle");
+      if (locTitle) locTitle.textContent = `Delivery Location (Max ${maxKm} km)`;
+      const meta = document.getElementById("bannerMeta");
+      if (meta) meta.textContent = `Min Delivery ₹${minOrder} • Free ≥ ₹${freeMin} • Up to ${maxKm} km`;
     }
 
     async function setShopOverride(mode) {
       if (!currentUser?.isStaff) return alert("Sign in as Staff or Dev first.");
-      shopConfig.openMode = mode; await saveShopConfig(); devLog(`Shop mode -> ${mode}`);
+      shopConfig.openMode = mode;
+      await saveShopConfig();
+      devLog(`Shop mode -> ${mode}`);
       updateScheduleUI(); renderProducts(); renderCart();
     }
+
     async function setDeliveryOverride(mode) {
       if (!currentUser?.isStaff) return alert("Sign in as Staff or Dev first.");
-      shopConfig.deliveryMode = mode; await saveShopConfig(); devLog(`Delivery mode -> ${mode}`);
+      shopConfig.deliveryMode = mode;
+      await saveShopConfig();
+      devLog(`Delivery mode -> ${mode}`);
       updateScheduleUI(); renderCart();
     }
 
     function updateShopLocationUI() {
-      const lat = Number(shopConfig.lat), lng = Number(shopConfig.lng);
-      document.getElementById("shopLocationDisplay").textContent =
-        `${lat.toFixed(5)}, ${lng.toFixed(5)} | ₹${shopConfig.baseFee}+₹${shopConfig.perKmFee}/km | Max ${shopConfig.maxKm}km`;
-      const link = document.getElementById("devShopMapsLink");
-      if (link) link.href = mapsLinkUrl(lat, lng);
+      const el = document.getElementById("shopLocationDisplay");
+      if (el) {
+        const dH = shopConfig.drinksStartHour ?? 9;
+        const bH = shopConfig.bbqDeliveryStartHour ?? 16;
+        const cH = shopConfig.closeHour ?? 22;
+        el.textContent = `${Number(shopConfig.lat).toFixed(5)}, ${Number(shopConfig.lng).toFixed(5)} | ₹${shopConfig.baseFee}+₹${shopConfig.perKmFee}/km | Max ${shopConfig.maxKm ?? 10}km | Min ₹${shopConfig.minDeliveryOrder ?? 299} | Free ≥₹${shopConfig.freeDeliveryMin ?? 1499} | ${dH}–${cH}h (BBQ ${bH}h)`;
+      }
     }
 
     async function saveShopConfig() {
       localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
       updateShopLocationUI();
-      if (db && currentUser?.isStaff) await db.collection("settings").doc("shop").set(shopConfig, { merge: true });
+      if (db && currentUser?.isStaff) {
+        await db.collection("settings").doc("shop").set(shopConfig, { merge: true });
+      }
     }
 
     function loadShopConfigFromFirestore() {
@@ -497,90 +570,100 @@
           localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
           updateShopLocationUI(); updateScheduleUI(); renderBanner(); renderProducts(); renderCart();
         }
-      }, err => console.error(err));
+      }, err => console.error("Shop config sync error:", err));
     }
 
-    function updateCartMapPreview() {
-      const target = customerCoords || { lat: Number(shopConfig.lat), lng: Number(shopConfig.lng) };
-      const frame = document.getElementById("cartMapFrame");
-      const link = document.getElementById("cartMapsLink");
-      if (frame) frame.src = mapsEmbedUrl(target.lat, target.lng);
-      if (link) link.href = mapsLinkUrl(target.lat, target.lng);
-    }
-
-    function setCustomerCoords(lat, lng, sourceLabel) {
-      customerCoords = { lat, lng };
-      const km = calculateDistanceKm(shopConfig.lat, shopConfig.lng, lat, lng);
-      const maxKm = Number(shopConfig.maxKm || 10);
-      document.getElementById("custLocationStatus").textContent = km > maxKm
-        ? `${sourceLabel}: ${km.toFixed(1)} km (outside ${maxKm} km limit)`
-        : `${sourceLabel}: ${km.toFixed(1)} km from cafeteria`;
-      updateCartMapPreview();
-      renderCart();
+    function setShopLocationFromGPS() {
+      if (!navigator.geolocation) return alert("GPS not supported.");
+      navigator.geolocation.getCurrentPosition(pos => {
+        shopConfig.lat = pos.coords.latitude;
+        shopConfig.lng = pos.coords.longitude;
+        saveShopConfig();
+        devLog(`GPS set: ${shopConfig.lat.toFixed(5)}, ${shopConfig.lng.toFixed(5)}`);
+      }, () => alert("Allow GPS permission first."), { enableHighAccuracy: true });
     }
 
     function getCustomerLocation() {
       const status = document.getElementById("custLocationStatus");
       if (!navigator.geolocation) return (status.textContent = "GPS not supported.");
-      status.textContent = "Getting GPS...";
-      navigator.geolocation.getCurrentPosition(
-        pos => setCustomerCoords(pos.coords.latitude, pos.coords.longitude, "GPS locked"),
-        () => (status.textContent = "GPS denied — paste coordinates below."),
-        { enableHighAccuracy: true }
-      );
-    }
-
-    function applyManualCoords() {
-      const raw = (document.getElementById("manualCoordsInput").value || "").trim();
-      const match = raw.match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
-      if (!match) return;
-      const lat = parseFloat(match[1]), lng = parseFloat(match[2]);
-      if (!isNaN(lat) && !isNaN(lng)) setCustomerCoords(lat, lng, "Pinned");
+      status.textContent = "Getting your GPS location...";
+      navigator.geolocation.getCurrentPosition(pos => {
+        customerCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        const km = calculateDistanceKm(shopConfig.lat, shopConfig.lng, customerCoords.lat, customerCoords.lng);
+        const maxKm = shopConfig.maxKm ?? 10;
+        status.textContent = km > maxKm
+          ? `Outside delivery zone (${km.toFixed(1)} km > ${maxKm} km).`
+          : `Location locked! Distance: ${km.toFixed(1)} km`;
+        renderCart();
+      }, () => (status.textContent = "Location denied. Enable GPS."), { enableHighAccuracy: true });
     }
 
     function calculateDistanceKm(lat1, lon1, lat2, lon2) {
-      const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
     function getDeliveryBreakdown(subtotal) {
-      const maxKm = Number(shopConfig.maxKm || 10);
-      const minOrd = Number(shopConfig.minDeliveryOrder || 299);
-      const freeMin = Number(shopConfig.freeDeliveryMin || 1499);
+      const maxKm = shopConfig.maxKm ?? 10;
+      const minOrder = shopConfig.minDeliveryOrder ?? 299;
+      const freeMin = shopConfig.freeDeliveryMin ?? 1499;
       const km = customerCoords ? calculateDistanceKm(shopConfig.lat, shopConfig.lng, customerCoords.lat, customerCoords.lng) : null;
       const outOfRange = km !== null && km > maxKm;
-      const belowMinimum = subtotal > 0 && subtotal < minOrd;
+      const belowMinimum = subtotal > 0 && subtotal < minOrder;
       if (subtotal === 0) return { distanceKm: 0, fee: 0, isFree: true, outOfRange: false, belowMinimum: false };
       if (subtotal >= freeMin) return { distanceKm: km, fee: 0, isFree: true, outOfRange, belowMinimum: false };
-      if (km === null) return { distanceKm: null, fee: Number(shopConfig.baseFee || 30), isFree: false, outOfRange: false, belowMinimum };
-      return { distanceKm: km, fee: Math.round(Number(shopConfig.baseFee || 30) + km * Number(shopConfig.perKmFee || 10)), isFree: false, outOfRange, belowMinimum };
+      if (km === null) return { distanceKm: null, fee: shopConfig.baseFee, isFree: false, outOfRange: false, belowMinimum };
+      return { distanceKm: km, fee: Math.round(shopConfig.baseFee + km * shopConfig.perKmFee), isFree: false, outOfRange, belowMinimum };
     }
 
-    // ======= AUTH & DEV CONSOLE =======
-    let currentUser = null, ordersUnsubscribe = null, customerTrackerUnsubscribe = null;
+    // ======= 3. AUTH & DEV CONSOLE =======
+    let currentUser = null;
+    let ordersUnsubscribe = null;
+    let customerTrackerUnsubscribe = null;
 
     function devLog(msg) {
       const box = document.getElementById("devConsoleLog");
       if (!box) return;
       const p = document.createElement("p");
       p.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
-      box.appendChild(p); box.scrollTop = box.scrollHeight;
+      box.appendChild(p);
+      box.scrollTop = box.scrollHeight;
     }
-    function fillDevCmd(cmd) { const inp = document.getElementById("devCmdInput"); inp.value = cmd; inp.focus(); }
+
+    function fillDevCmd(cmd) {
+      const inp = document.getElementById("devCmdInput");
+      if (inp) { inp.value = cmd; inp.focus(); }
+    }
 
     async function initAuthAndListeners() {
       if (!auth || !db) return;
       auth.onAuthStateChanged(async user => {
-        if (!user) { currentUser = null; detachOrderListeners(); updateAuthUI(); try { await auth.signInAnonymously(); } catch (e) {} return; }
+        if (!user) {
+          currentUser = null;
+          detachOrderListeners();
+          updateAuthUI();
+          try { await auth.signInAnonymously(); } catch (e) { console.error(e); }
+          return;
+        }
         if (user.isAnonymous) {
           currentUser = { uid: user.uid, email: null, role: "customer", isStaff: false };
-          updateAuthUI(); attachCustomerOrderTracker(); setLiveBadge("Customer Mode", "bg-stone-800 text-stone-300"); return;
+          updateAuthUI();
+          attachCustomerOrderTracker();
+          setLiveBadge("Customer Mode", "bg-stone-800 text-stone-300");
+          return;
         }
         let role = "customer", isStaff = false;
-        try { const d = await db.collection("staffUsers").doc(user.uid).get(); if (d.exists) { role = d.data().role || "staff"; isStaff = role === "staff" || role === "dev"; } } catch (e) {}
+        try {
+          const d = await db.collection("staffUsers").doc(user.uid).get();
+          if (d.exists) { role = d.data().role || "staff"; isStaff = role === "staff" || role === "dev"; }
+        } catch (e) { console.error(e); }
         currentUser = { uid: user.uid, email: user.email, role, isStaff };
-        updateAuthUI(); attachOrderListeners();
+        updateAuthUI();
+        attachOrderListeners();
       });
     }
 
@@ -589,79 +672,186 @@
       document.getElementById("loginBox").classList.toggle("hidden", logged);
       document.getElementById("logoutBtn").classList.toggle("hidden", !logged);
       document.getElementById("devConsole").classList.toggle("hidden", currentUser?.role !== "dev");
-      document.getElementById("authStatus").textContent = logged ? `Signed in as ${currentUser.email} (${currentUser.role.toUpperCase()})` : "Not logged in — sign in with Staff or Dev Email/Password.";
+      document.getElementById("authStatus").textContent = logged
+        ? `Signed in as ${currentUser.email} (${currentUser.role.toUpperCase()})`
+        : (currentUser?.email ? `${currentUser.email} is not in staffUsers.` : "Not logged in — sign in with Staff or Dev Email/Password.");
       if (logged) updateShopLocationUI();
     }
 
     async function loginStaff() {
-      const email = document.getElementById("loginEmail").value.trim(), password = document.getElementById("loginPassword").value;
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
       if (!email || !password) return alert("Enter email and password.");
-      try { await auth.signInWithEmailAndPassword(email, password); document.getElementById("loginPassword").value = ""; }
-      catch (err) { alert("Sign-in failed: " + (err?.code || err?.message || err)); }
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+        document.getElementById("loginPassword").value = "";
+      } catch (err) {
+        alert("Sign-in failed: " + (err?.code || err?.message || err));
+      }
     }
 
-    async function logoutStaff() { stopAlarm(); orders = []; renderOrdersList(); renderStats(); await auth.signOut(); }
+    async function logoutStaff() {
+      stopAlarm(); orders = []; renderOrdersList(); renderStats();
+      await auth.signOut();
+    }
 
     async function runDevCommand(overrideRaw) {
       if (currentUser?.role !== "dev") return;
       const inp = document.getElementById("devCmdInput");
       const raw = (overrideRaw ?? inp.value).trim();
       if (!raw) return;
-      const parts = raw.split(/\s+/), cmd = parts[0].toLowerCase();
-      if (cmd === "/help") devLog("Commands: /setshop lat lng | /setfee base perKm | /maxkm n | /minorder n | /freedel n | /shop auto|open|closed | /delivery auto|open|closed | /promo Title | Sub | /coupon CODE ₹ | /stats | /clearlog | /staffinfo");
-      else if (cmd === "/setshop") { const lat = parseFloat(parts[1]), lng = parseFloat(parts[2]); if (isNaN(lat) || isNaN(lng)) return devLog("Usage: /setshop <lat> <lng>"); shopConfig.lat = lat; shopConfig.lng = lng; await saveShopConfig(); devLog(`Shop GPS -> ${lat.toFixed(5)}, ${lng.toFixed(5)}`); }
-      else if (cmd === "/setfee") { const b = Number(parts[1]), p = Number(parts[2]); if (isNaN(b) || isNaN(p)) return devLog("Usage: /setfee <base> <perKm>"); shopConfig.baseFee = b; shopConfig.perKmFee = p; await saveShopConfig(); devLog(`Fee -> ₹${b} + ₹${p}/km`); }
-      else if (cmd === "/maxkm") { const n = Number(parts[1]); if (!n) return devLog("Usage: /maxkm <km>"); shopConfig.maxKm = n; await saveShopConfig(); updateScheduleUI(); devLog(`Max km -> ${n}`); }
-      else if (cmd === "/minorder") { const n = Number(parts[1]); if (isNaN(n)) return devLog("Usage: /minorder <₹>"); shopConfig.minDeliveryOrder = n; await saveShopConfig(); updateScheduleUI(); devLog(`Min order -> ₹${n}`); }
-      else if (cmd === "/freedel") { const n = Number(parts[1]); if (isNaN(n)) return devLog("Usage: /freedel <₹>"); shopConfig.freeDeliveryMin = n; await saveShopConfig(); updateScheduleUI(); devLog(`Free del -> ₹${n}`); }
-      else if (cmd === "/shop" && ["auto", "open", "closed"].includes(parts[1])) await setShopOverride(parts[1]);
-      else if (cmd === "/delivery" && ["auto", "open", "closed"].includes(parts[1])) await setDeliveryOverride(parts[1]);
-      else if (cmd === "/promo") { const r = raw.slice(6).split("|"); shopConfig.customBanner = { title: (r[0] || "").trim(), sub: (r[1] || "Special").trim() }; await saveShopConfig(); renderBanner(); devLog("Promo updated."); }
-      else if (cmd === "/coupon") { const code = (parts[1] || "").toUpperCase(), amt = Number(parts[2]); if (!code || isNaN(amt)) return devLog("Usage: /coupon <CODE> <₹>"); shopConfig.coupons = { ...(shopConfig.coupons || {}), [code]: amt }; await saveShopConfig(); devLog(`Coupon ${code} = ₹${amt}`); }
-      else if (cmd === "/stats") devLog(`Orders: ${orders.length} | Pending: ${orders.filter(o => o.status === "Pending").length} | Revenue: ₹${orders.reduce((s, o) => s + (o.total || 0), 0)}`);
-      else if (cmd === "/staffinfo") devLog(`UID: ${currentUser.uid} | Role: ${currentUser.role}`);
-      else if (cmd === "/clearlog") document.getElementById("devConsoleLog").innerHTML = "";
-      else devLog(`Unknown: ${cmd}`);
+      const parts = raw.split(/\s+/);
+      const cmd = parts[0].toLowerCase();
+
+      if (cmd === "/help") {
+        devLog("Commands: /sethours drinksStart bbqStart close | /setshop lat lng | /setfee base perKm | /maxkm n | /minorder n | /freedel n | /shop auto|open|closed | /delivery auto|open|closed | /promo Title | Sub | /coupon CODE ₹ | /stock name on|off | /price name ₹ | /stats | /clearlog | /staffinfo");
+      } else if (cmd === "/sethours") {
+        const dH = Number(parts[1]), bH = Number(parts[2]), cH = Number(parts[3]);
+        if ([dH, bH, cH].some(n => Number.isNaN(n) || n < 0 || n > 23)) return devLog("Usage: /sethours <drinksStart 0-23> <bbqStart 0-23> <close 0-23>");
+        shopConfig.drinksStartHour = dH; shopConfig.bbqDeliveryStartHour = bH; shopConfig.closeHour = cH;
+        await saveShopConfig(); updateScheduleUI(); renderProducts(); renderCart();
+        devLog(`Hours -> Drinks ${formatHour12(dH)}, BBQ/Del ${formatHour12(bH)}, Close ${formatHour12(cH)} IST`);
+      } else if (cmd === "/setshop") {
+        const lat = parseFloat(parts[1]), lng = parseFloat(parts[2]);
+        if (isNaN(lat) || isNaN(lng)) return devLog("Usage: /setshop <lat> <lng>");
+        shopConfig.lat = lat; shopConfig.lng = lng; await saveShopConfig();
+        devLog(`Shop GPS -> ${lat.toFixed(5)}, ${lng.toFixed(5)}`);
+      } else if (cmd === "/setfee") {
+        const b = Number(parts[1]), p = Number(parts[2]);
+        if (isNaN(b) || isNaN(p)) return devLog("Usage: /setfee <base> <perKm>");
+        shopConfig.baseFee = b; shopConfig.perKmFee = p; await saveShopConfig();
+        devLog(`Fee -> ₹${b} + ₹${p}/km`);
+      } else if (cmd === "/maxkm") {
+        const n = Number(parts[1]);
+        if (!n || n <= 0) return devLog("Usage: /maxkm <km>");
+        shopConfig.maxKm = n; await saveShopConfig(); updateScheduleUI();
+        devLog(`Max delivery radius -> ${n} km`);
+      } else if (cmd === "/minorder") {
+        const n = Number(parts[1]);
+        if (isNaN(n) || n < 0) return devLog("Usage: /minorder <₹>");
+        shopConfig.minDeliveryOrder = n; await saveShopConfig(); updateScheduleUI();
+        devLog(`Min delivery order -> ₹${n}`);
+      } else if (cmd === "/freedel") {
+        const n = Number(parts[1]);
+        if (isNaN(n) || n < 0) return devLog("Usage: /freedel <₹>");
+        shopConfig.freeDeliveryMin = n; await saveShopConfig(); updateScheduleUI();
+        devLog(`Free delivery threshold -> ₹${n}`);
+      } else if (cmd === "/shop" && ["auto", "open", "closed"].includes(parts[1])) {
+        await setShopOverride(parts[1]);
+      } else if (cmd === "/delivery" && ["auto", "open", "closed"].includes(parts[1])) {
+        await setDeliveryOverride(parts[1]);
+      } else if (cmd === "/promo") {
+        const rest = raw.slice(6).split("|");
+        const title = (rest[0] || "").trim(), sub = (rest[1] || "").trim();
+        if (!title) return devLog("Usage: /promo <Title> | <Subtitle>");
+        shopConfig.customBanner = { title, sub: sub || "Kulathinkara Cafeteria Special" };
+        await saveShopConfig(); renderBanner();
+        devLog(`Promo updated -> ${title}`);
+      } else if (cmd === "/coupon") {
+        const code = (parts[1] || "").toUpperCase(), amt = Number(parts[2]);
+        if (!code || isNaN(amt)) return devLog("Usage: /coupon <CODE> <₹off>");
+        shopConfig.coupons = { ...(shopConfig.coupons || {}), [code]: amt };
+        await saveShopConfig();
+        devLog(`Coupon ${code} = ₹${amt} off`);
+      } else if (cmd === "/stock") {
+        const state = (parts[parts.length - 1] || "").toLowerCase();
+        const name = parts.slice(1, -1).join(" ").toLowerCase();
+        const item = products.find(p => p.name.toLowerCase().includes(name));
+        if (!item || !["on", "off"].includes(state)) return devLog("Usage: /stock <name> <on|off>");
+        item.inStock = state === "on"; saveLocal(); renderAdmin();
+        devLog(`${item.name} -> ${item.inStock ? "Available" : "Sold Out"}`);
+      } else if (cmd === "/price") {
+        const price = Number(parts[parts.length - 1]);
+        const name = parts.slice(1, -1).join(" ").toLowerCase();
+        const item = products.find(p => p.name.toLowerCase().includes(name));
+        if (!item || isNaN(price)) return devLog("Usage: /price <name> <₹>");
+        item.price = price; saveLocal(); renderAdmin();
+        devLog(`${item.name} price -> ₹${price}`);
+      } else if (cmd === "/stats") {
+        const rev = orders.reduce((s, o) => s + (o.total || 0), 0);
+        devLog(`Orders: ${orders.length} | Pending: ${orders.filter(o => o.status === "Pending").length} | Revenue: ₹${rev}`);
+      } else if (cmd === "/staffinfo") {
+        devLog(`UID: ${currentUser.uid} | Role: ${currentUser.role}`);
+      } else if (cmd === "/clearlog") {
+        document.getElementById("devConsoleLog").innerHTML = "";
+      } else {
+        devLog(`Unknown command: ${cmd}. Try /help`);
+      }
       if (!overrideRaw && inp) inp.value = "";
     }
 
-    // ======= SOUND =======
+    // ======= 4. SOUND ENGINE =======
     let audioCtx = null, soundEnabled = false, alarmInterval = null, knownOrderIds = new Set(), initialLoadDone = false;
+
     async function ensureAudioReady() {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
       if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === "suspended") { try { await audioCtx.resume(); } catch (_) {} }
+      if (audioCtx.state === "suspended") {
+        try { await audioCtx.resume(); } catch (_) {}
+      }
+      try {
+        const buf = audioCtx.createBuffer(1, 1, 22050);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(audioCtx.destination);
+        src.start(0);
+      } catch (_) {}
       return audioCtx;
     }
+
     async function enableSound() {
-      const ctx = await ensureAudioReady(); soundEnabled = !!ctx;
-      document.getElementById("soundStatusText").textContent = ctx ? "Sound Alerts ACTIVE." : "Audio blocked.";
-      document.getElementById("enableSoundBtn").textContent = ctx ? "Sound ON" : "Blocked";
+      const ctx = await ensureAudioReady();
+      soundEnabled = !!ctx;
+      document.getElementById("soundStatusText").textContent = ctx
+        ? "Sound Alerts ACTIVE — keep this tab open on the counter phone."
+        : "Browser audio unavailable on this device.";
+      document.getElementById("enableSoundBtn").textContent = ctx ? "Sound ON" : "Audio Blocked";
       await playOrderChime();
     }
-    function playTone(ctx, freq, start, dur, vol = 0.65) {
+
+    function playTone(ctx, freq, startTime, duration, volume = 0.7) {
       const osc = ctx.createOscillator(), gain = ctx.createGain();
-      osc.type = "square"; osc.frequency.setValueAtTime(freq, start);
-      gain.gain.setValueAtTime(0.001, start); gain.gain.exponentialRampToValueAtTime(vol, start + 0.02); gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
-      osc.connect(gain); gain.connect(ctx.destination); osc.start(start); osc.stop(start + dur + 0.02);
+      osc.type = "square";
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(startTime); osc.stop(startTime + duration + 0.02);
     }
+
     async function playOrderChime() {
-      const ctx = await ensureAudioReady(); if (!ctx) return;
+      const ctx = await ensureAudioReady();
+      if (!ctx) return;
       const now = ctx.currentTime + 0.05;
-      [0, 0.85].forEach(off => { playTone(ctx, 880, now + off, 0.22); playTone(ctx, 1175, now + off + 0.24, 0.22); playTone(ctx, 1568, now + off + 0.48, 0.35); });
+      [0, 0.85].forEach(off => {
+        playTone(ctx, 880, now + off, 0.22, 0.6);
+        playTone(ctx, 1175, now + off + 0.24, 0.22, 0.6);
+        playTone(ctx, 1568, now + off + 0.48, 0.35, 0.7);
+      });
     }
-    function startAlarm(o) {
-      document.getElementById("alarmOrderText").textContent = `${o.orderId} — ${o.name} (₹${o.total})`;
+
+    function startAlarm(order) {
+      document.getElementById("alarmOrderText").textContent = `${order.orderId} — ${order.name} (₹${order.total})`;
       document.getElementById("alarmBanner").classList.remove("hidden");
       if (soundEnabled) playOrderChime();
       if (!alarmInterval) alarmInterval = setInterval(() => { if (soundEnabled) playOrderChime(); }, 4000);
-      if ("Notification" in window && Notification.permission === "granted") new Notification("New Order", { body: `${o.orderId} • ₹${o.total}` });
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("New Order — Kulathinkara Cafeteria", { body: `${order.orderId} • ₹${order.total}` });
+      }
     }
-    function stopAlarm() { if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; } document.getElementById("alarmBanner").classList.add("hidden"); }
-    function requestBrowserNotifications() { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); }
 
-    // ======= MENU & CART =======
+    function stopAlarm() {
+      if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
+      document.getElementById("alarmBanner").classList.add("hidden");
+    }
+
+    function requestBrowserNotifications() {
+      if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+    }
+
+    // ======= 5. MENU, FAVORITES & CART =======
     const defaultProducts = [
       { id: 1, name: "Al Faham (Full)", price: 480, category: "BBQ & Shawarma", inStock: true },
       { id: 2, name: "Al Faham (Half)", price: 260, category: "BBQ & Shawarma", inStock: true },
@@ -708,6 +898,7 @@
       { id: 43, name: "Avil Milk", price: 50, category: "Special Additions", inStock: true },
       { id: 44, name: "Avil Milk Special", price: 70, category: "Special Additions", inStock: true }
     ];
+
     const defaultBanners = [
       { id: 1, title: "Hot Al Faham & Shawarma Evening", sub: "BBQ & delivery from 4 PM–10 PM IST • Free delivery ≥ ₹1499." },
       { id: 2, title: "Juices, Shakes & Tea from 9 AM IST", sub: "Try code KULATHI10 for ₹10 off • Up to 10 km." }
@@ -723,22 +914,18 @@
       localStorage.setItem("kc_favorites", JSON.stringify([...favorites]));
       localStorage.setItem("kc_order_history", JSON.stringify(customerOrderHistory.slice(0, 10)));
     }
-    function loadSavedCustomerProfile() {
-      const p = JSON.parse(localStorage.getItem("kc_customer_profile") || "null");
-      if (!p) return;
-      if (p.name) document.getElementById("custName").value = p.name;
-      if (p.phone) document.getElementById("custPhone").value = p.phone;
-      if (p.address) document.getElementById("custAddress").value = p.address;
+
+    function toggleFav(id) {
+      if (favorites.has(id)) favorites.delete(id); else favorites.add(id);
+      saveLocal(); renderProducts();
     }
 
-    function toggleFav(id) { if (favorites.has(id)) favorites.delete(id); else favorites.add(id); saveLocal(); renderProducts(); }
     function toggleView() {
       isAdmin = !isAdmin;
       document.getElementById("customerView").classList.toggle("hidden", isAdmin);
       document.getElementById("adminView").classList.toggle("hidden", !isAdmin);
       document.getElementById("toggleAdminBtn").textContent = isAdmin ? "Back to Menu" : "Staff / Admin";
-      if (isAdmin) { document.getElementById("stickyOrderBar").classList.add("hidden"); requestBrowserNotifications(); renderAdmin(); }
-      else renderAllCustomer();
+      if (isAdmin) { requestBrowserNotifications(); renderAdmin(); } else renderAllCustomer();
     }
 
     function renderBanner() {
@@ -747,13 +934,20 @@
       const b = list[bannerIndex];
       document.getElementById("bannerTitle").textContent = b.title;
       document.getElementById("bannerSub").textContent = b.sub;
-      document.getElementById("bannerDots").innerHTML = list.map((_, i) => `<span onclick="bannerIndex=${i};renderBanner()" class="h-2 w-2 rounded-full cursor-pointer ${i === bannerIndex ? 'bg-amber-300' : 'bg-white/30'}"></span>`).join("");
+      document.getElementById("bannerDots").innerHTML = list.map((_, i) =>
+        `<span onclick="bannerIndex=${i};renderBanner()" class="h-2 w-2 rounded-full cursor-pointer ${i === bannerIndex ? 'bg-amber-300' : 'bg-white/30'}"></span>`
+      ).join("");
     }
     setInterval(() => { if (!isAdmin) { bannerIndex++; renderBanner(); } }, 4500);
 
     function renderCategories() {
       const cats = ["All", ...new Set(products.map(p => p.category))];
-      document.getElementById("categoryBar").innerHTML = cats.map(cat => `<button onclick="activeCategory='${cat.replace(/'/g, "\\'")}';renderCategories();renderProducts()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${activeCategory === cat ? 'bg-amber-500 text-stone-950' : 'bg-stone-900 border border-stone-700 text-stone-300 hover:bg-stone-800'}">${cat}</button>`).join("");
+      document.getElementById("categoryBar").innerHTML = cats.map(cat => `
+        <button onclick="activeCategory='${cat.replace(/'/g, "\\'")}';renderCategories();renderProducts()"
+          class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+            activeCategory === cat ? 'bg-amber-500 text-stone-950' : 'bg-stone-900 border border-stone-700 text-stone-300 hover:bg-stone-800'
+          }">${cat}</button>
+      `).join("");
     }
 
     function renderProducts() {
@@ -767,37 +961,33 @@
 
       const grid = document.getElementById("productGrid");
       if (!filtered.length) return (grid.innerHTML = `<p class="col-span-full text-center text-stone-400 py-8 text-sm">No items match your search.</p>`);
+
+      const bbqLabel = formatHour12(shopConfig.bbqDeliveryStartHour ?? 16);
       grid.innerHTML = filtered.map(p => {
         const canAdd = p.inStock && isCategoryAvailable(p.category, sched);
-        const badge = !p.inStock ? "Sold Out" : (p.category === "BBQ & Shawarma" && sched.shopOpen && !sched.bbqOpen ? "From 4 PM IST" : "Closed");
-        const inCart = cart.find(i => i.id === p.id);
+        const badge = !p.inStock ? "Sold Out" : (p.category === "BBQ & Shawarma" && sched.shopOpen && !sched.bbqOpen ? `From ${bbqLabel} IST` : "Closed");
+        const isFav = favorites.has(p.id);
         return `
           <div class="bg-stone-900 rounded-2xl border border-stone-800 p-4 flex items-center justify-between gap-3">
             <div>
               <div class="flex items-center gap-2">
                 <span class="text-[10px] uppercase tracking-wider text-amber-400/90 font-semibold">${p.category}</span>
-                <button onclick="toggleFav(${p.id})" class="text-xs ${favorites.has(p.id) ? 'text-rose-400' : 'text-stone-500'}">${favorites.has(p.id) ? '♥' : '♡'}</button>
+                <button onclick="toggleFav(${p.id})" class="text-xs ${isFav ? 'text-rose-400' : 'text-stone-500'}">${isFav ? '♥' : '♡'}</button>
               </div>
               <h3 class="font-semibold text-sm text-stone-100 mt-0.5">${p.name}</h3>
               <p class="font-bold text-amber-300 text-sm mt-1">₹${p.price}</p>
             </div>
-            ${!canAdd ? `<span class="text-[11px] bg-red-950 text-red-300 border border-red-800 px-2.5 py-1 rounded-lg font-medium shrink-0">${badge}</span>`
-              : inCart ? `<div class="flex items-center gap-1.5 shrink-0"><button onclick="changeQty(${p.id},-1)" class="w-7 h-7 rounded-lg bg-stone-800 font-bold">-</button><span class="text-xs font-bold w-4 text-center">${inCart.qty}</span><button onclick="changeQty(${p.id},1)" class="w-7 h-7 rounded-lg bg-amber-500 text-stone-950 font-bold">+</button></div>`
-              : `<button onclick="addToCart(${p.id})" class="bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs px-3 py-1.5 rounded-lg font-bold shrink-0">+ Add</button>`}
-          </div>`;
+            ${canAdd
+              ? `<button onclick="addToCart(${p.id})" class="bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs px-3 py-1.5 rounded-lg font-bold shrink-0">+ Add</button>`
+              : `<span class="text-[11px] bg-red-950 text-red-300 border border-red-800 px-2.5 py-1 rounded-lg font-medium shrink-0">${badge}</span>`
+            }
+          </div>
+        `;
       }).join("");
     }
 
     function updateCartBadge() {
-      const count = cart.reduce((s, i) => s + i.qty, 0);
-      const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      document.getElementById("cartCount").textContent = count;
-      const bar = document.getElementById("stickyOrderBar");
-      if (!isAdmin && count > 0) {
-        bar.classList.remove("hidden");
-        document.getElementById("stickySummary").textContent = `${count} item${count > 1 ? "s" : ""} selected`;
-        document.getElementById("stickySubtotal").textContent = `₹${sub}`;
-      } else bar.classList.add("hidden");
+      document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
     }
 
     function addToCart(id) {
@@ -805,36 +995,66 @@
       if (!prod || !prod.inStock || !isCategoryAvailable(prod.category, getScheduleState())) return;
       const ex = cart.find(i => i.id === id);
       if (ex) ex.qty++; else cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
-      saveLocal(); updateCartBadge(); renderProducts();
+      saveLocal(); updateCartBadge();
     }
+
     function changeQty(id, d) {
-      const it = cart.find(i => i.id === id); if (!it) return;
-      it.qty += d; if (it.qty <= 0) cart = cart.filter(i => i.id !== id);
-      saveLocal(); updateCartBadge(); renderProducts();
-      if (!document.getElementById("cartModal").classList.contains("hidden")) renderCart();
+      const it = cart.find(i => i.id === id);
+      if (!it) return;
+      it.qty += d;
+      if (it.qty <= 0) cart = cart.filter(i => i.id !== id);
+      saveLocal(); updateCartBadge(); renderCart();
     }
-    function openCart() { loadSavedCustomerProfile(); updateCartMapPreview(); renderCart(); document.getElementById("cartModal").classList.remove("hidden"); }
+
+    function openCart() { renderCart(); document.getElementById("cartModal").classList.remove("hidden"); }
     function closeCart() { document.getElementById("cartModal").classList.add("hidden"); }
 
     function applyPromoCode() {
       const code = (document.getElementById("promoInput").value || "").trim().toUpperCase();
       const coupons = shopConfig.coupons || {};
-      if (coupons[code]) appliedCoupon = { code, discount: Number(coupons[code]) };
-      else { appliedCoupon = null; alert("Invalid promo code."); }
+      if (coupons[code]) {
+        appliedCoupon = { code, discount: Number(coupons[code]) };
+      } else {
+        appliedCoupon = null;
+        alert("Invalid promo code.");
+      }
       renderCart();
     }
 
     function renderCart() {
-      const sched = getScheduleState(), btn = document.getElementById("placeOrderBtn"), container = document.getElementById("cartItems");
+      const sched = getScheduleState();
+      const btn = document.getElementById("placeOrderBtn");
+      const container = document.getElementById("cartItems");
+      const maxKm = shopConfig.maxKm ?? 10;
+      const minOrder = shopConfig.minDeliveryOrder ?? 299;
+      const freeMin = shopConfig.freeDeliveryMin ?? 1499;
+
       if (!cart.length) {
         container.innerHTML = `<p class="text-center text-stone-400 text-sm py-10">Your order list is empty.</p>`;
         ["cartSubtotal", "cartDeliveryFee", "cartTotal"].forEach(id => (document.getElementById(id).textContent = "₹0"));
         document.getElementById("discountRow").classList.add("hidden");
-        document.getElementById("deliveryRuleMsg").textContent = `Min delivery ₹${shopConfig.minDeliveryOrder} • Max ${shopConfig.maxKm} km`;
-        if (btn) btn.disabled = true; return;
+        document.getElementById("deliveryRuleMsg").textContent = `Min delivery ₹${minOrder} • Max ${maxKm} km`;
+        if (btn) btn.disabled = true;
+        return;
       }
+
       let subtotal = 0;
-      container.innerHTML = cart.map(item => { subtotal += item.price * item.qty; return `<div class="flex items-center justify-between bg-stone-950 p-3 rounded-xl border border-stone-800"><div><p class="font-semibold text-sm">${item.name}</p><p class="text-xs text-stone-400">₹${item.price} × ${item.qty} = ₹${item.price * item.qty}</p></div><div class="flex items-center gap-2"><button onclick="changeQty(${item.id},-1)" class="w-7 h-7 rounded-lg bg-stone-800 font-bold">-</button><span class="text-sm font-semibold w-4 text-center">${item.qty}</span><button onclick="changeQty(${item.id},1)" class="w-7 h-7 rounded-lg bg-amber-500 text-stone-950 font-bold">+</button></div></div>`; }).join("");
+      container.innerHTML = cart.map(item => {
+        subtotal += item.price * item.qty;
+        return `
+          <div class="flex items-center justify-between bg-stone-950 p-3 rounded-xl border border-stone-800">
+            <div>
+              <p class="font-semibold text-sm">${item.name}</p>
+              <p class="text-xs text-stone-400">₹${item.price} × ${item.qty} = ₹${item.price * item.qty}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="changeQty(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-stone-800 font-bold text-sm">-</button>
+              <span class="text-sm font-semibold w-4 text-center">${item.qty}</span>
+              <button onclick="changeQty(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-amber-500 text-stone-950 font-bold text-sm">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
 
       const discount = appliedCoupon ? Math.min(subtotal, appliedCoupon.discount) : 0;
       const discountedSub = Math.max(0, subtotal - discount);
@@ -842,30 +1062,51 @@
 
       document.getElementById("discountRow").classList.toggle("hidden", !discount);
       document.getElementById("discountRow").classList.toggle("flex", !!discount);
-      if (discount) { document.getElementById("discountLabel").textContent = `Promo (${appliedCoupon.code})`; document.getElementById("cartDiscount").textContent = `-₹${discount}`; }
+      if (discount) {
+        document.getElementById("discountLabel").textContent = `Promo (${appliedCoupon.code})`;
+        document.getElementById("cartDiscount").textContent = `-₹${discount}`;
+      }
 
       document.getElementById("cartSubtotal").textContent = `₹${subtotal}`;
-      document.getElementById("deliveryFeeLabel").textContent = d.isFree ? `Delivery Fee (FREE ≥ ₹${shopConfig.freeDeliveryMin})` : (d.distanceKm !== null ? `Delivery Fee (${d.distanceKm.toFixed(1)} km)` : "Delivery Fee (tap GPS)");
+      document.getElementById("deliveryFeeLabel").textContent = d.isFree ? `Delivery Fee (FREE ≥ ₹${freeMin})` :
+        (d.distanceKm !== null ? `Delivery Fee (${d.distanceKm.toFixed(1)} km)` : "Delivery Fee (tap GPS)");
       document.getElementById("cartDeliveryFee").textContent = d.isFree ? "FREE" : `₹${d.fee}`;
       document.getElementById("cartTotal").textContent = `₹${discountedSub + d.fee}`;
 
       const msg = document.getElementById("deliveryRuleMsg");
       let reason = "";
-      if (!sched.deliveryOpen) reason = "Delivery is currently OFF (4 PM–10 PM IST or paused by staff).";
-      else if (d.belowMinimum) reason = `Add ₹${shopConfig.minDeliveryOrder - discountedSub} more (min ₹${shopConfig.minDeliveryOrder}).`;
-      else if (d.outOfRange) reason = `Outside ${shopConfig.maxKm} km delivery zone (${d.distanceKm.toFixed(1)} km).`;
+      if (!sched.deliveryOpen) reason = "Delivery is currently OFF (outside schedule or paused by staff).";
+      else if (d.belowMinimum) reason = `Add ₹${minOrder - discountedSub} more (min ₹${minOrder}).`;
+      else if (d.outOfRange) reason = `Outside ${maxKm} km delivery zone (${d.distanceKm.toFixed(1)} km).`;
+
       if (reason) { msg.className = "text-[11px] text-red-400 font-semibold"; msg.textContent = reason; if (btn) btn.disabled = true; }
-      else { msg.className = "text-[11px] text-emerald-400"; msg.textContent = d.isFree ? "FREE delivery unlocked!" : `Add ₹${Math.max(0, shopConfig.freeDeliveryMin - discountedSub)} more for FREE delivery.`; if (btn) btn.disabled = false; }
+      else {
+        msg.className = "text-[11px] text-emerald-400";
+        msg.textContent = d.isFree ? "FREE delivery unlocked!" : `Add ₹${Math.max(0, freeMin - discountedSub)} more for FREE delivery.`;
+        if (btn) btn.disabled = false;
+      }
     }
 
     function renderCustomerHistory() {
       const box = document.getElementById("customerOrderHistory");
+      if (!box) return;
       if (!customerOrderHistory.length) return (box.innerHTML = `<p class="text-stone-500">No recent orders yet.</p>`);
-      box.innerHTML = customerOrderHistory.map(h => `<div class="flex items-center justify-between bg-stone-950 border border-stone-800 rounded-xl px-3 py-2"><div><span class="font-mono text-amber-300 font-bold">${h.orderId}</span> • <span>₹${h.total}</span> • <span class="text-stone-400">${h.time}</span></div><button onclick='reorderItems(${JSON.stringify(h.items)})' class="bg-amber-500 text-stone-950 font-bold px-2.5 py-1 rounded-lg">Reorder</button></div>`).join("");
+      box.innerHTML = customerOrderHistory.map(h => `
+        <div class="flex items-center justify-between bg-stone-950 border border-stone-800 rounded-xl px-3 py-2">
+          <div>
+            <span class="font-mono text-amber-300 font-bold">${h.orderId}</span> • <span>₹${h.total}</span> • <span class="text-stone-400">${h.time}</span>
+          </div>
+          <button onclick='reorderItems(${JSON.stringify(h.items)})' class="bg-amber-500 text-stone-950 font-bold px-2.5 py-1 rounded-lg">Reorder</button>
+        </div>
+      `).join("");
     }
-    function reorderItems(items) { cart = items.map(i => ({ ...i })); saveLocal(); updateCartBadge(); openCart(); }
 
-    // ======= ORDER & TRACKER =======
+    function reorderItems(items) {
+      cart = items.map(i => ({ ...i }));
+      saveLocal(); updateCartBadge(); openCart();
+    }
+
+    // ======= 6. PLACE ORDER & TRACKER =======
     async function placeOrder() {
       if (!cart.length) return;
       const sched = getScheduleState();
@@ -873,36 +1114,51 @@
       const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
       const discount = appliedCoupon ? Math.min(subtotal, appliedCoupon.discount) : 0;
       const discountedSub = Math.max(0, subtotal - discount);
-      if (discountedSub < shopConfig.minDeliveryOrder) return alert(`Minimum delivery order is ₹${shopConfig.minDeliveryOrder}.`);
+      const minOrder = shopConfig.minDeliveryOrder ?? 299;
+      const maxKm = shopConfig.maxKm ?? 10;
+      if (discountedSub < minOrder) return alert(`Minimum delivery order is ₹${minOrder}.`);
       const d = getDeliveryBreakdown(discountedSub);
-      if (d.outOfRange) return alert(`Delivery limit is ${shopConfig.maxKm} km.`);
+      if (d.outOfRange) return alert(`Delivery limit is ${maxKm} km.`);
 
-      const name = document.getElementById("custName").value.trim(), phone = document.getElementById("custPhone").value.trim(), address = document.getElementById("custAddress").value.trim();
-      const notes = document.getElementById("custNotes").value.trim(), payment = document.getElementById("custPayment").value;
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const notes = document.getElementById("custNotes").value.trim();
+      const payment = document.getElementById("custPayment").value;
       if (!name || !phone || !address) return alert("Fill name, phone, and address.");
+
       const uid = auth?.currentUser?.uid;
       if (!uid) return alert("Connecting auth, try again.");
 
-      const btn = document.getElementById("placeOrderBtn"); btn.disabled = true; btn.textContent = "Sending order...";
-      const total = discountedSub + d.fee, orderId = "KC-" + Date.now().toString().slice(-5);
+      const btn = document.getElementById("placeOrderBtn");
+      btn.disabled = true; btn.textContent = "Sending order...";
+
+      const total = discountedSub + d.fee;
+      const orderId = "KC-" + Date.now().toString().slice(-5);
       const orderData = {
-        customerUid: uid, orderId, name, phone, address, notes, payment, items: [...cart],
-        subtotal, discount, couponCode: appliedCoupon?.code || null, deliveryFee: d.fee,
-        distanceKm: d.distanceKm !== null ? Number(d.distanceKm.toFixed(1)) : null,
+        customerUid: uid, orderId, name, phone, address, notes, payment,
+        items: [...cart], subtotal, discount, couponCode: appliedCoupon?.code || null,
+        deliveryFee: d.fee, distanceKm: d.distanceKm !== null ? Number(d.distanceKm.toFixed(1)) : null,
         location: customerCoords || null, total, status: "Pending", eta: "", riderNotified: false,
         createdAt: Date.now(), time: new Date().toLocaleString()
       };
+
       try {
-        localStorage.setItem("kc_customer_profile", JSON.stringify({ name, phone, address }));
         const ref = await db.collection("orders").add(orderData);
-        activeCustomerOrderId = ref.id; localStorage.setItem("kc_last_order_doc", ref.id);
+        activeCustomerOrderId = ref.id;
+        localStorage.setItem("kc_last_order_doc", ref.id);
         customerOrderHistory.unshift({ docId: ref.id, orderId, total, time: orderData.time, items: orderData.items });
         cart = []; appliedCoupon = null;
-        saveLocal(); updateCartBadge(); renderProducts(); renderCustomerHistory();
-        renderCustomerTracker({ ...orderData, docId: ref.id }); attachCustomerOrderTracker();
-        closeCart(); alert(`Order ${orderId} placed! Total: ₹${total}`);
-      } catch (err) { alert("Order error: " + (err?.code || err?.message || err)); }
-      finally { btn.disabled = false; btn.textContent = "Place Order"; }
+        saveLocal(); updateCartBadge(); renderCustomerHistory();
+        renderCustomerTracker({ ...orderData, docId: ref.id });
+        attachCustomerOrderTracker();
+        closeCart();
+        alert(`Order ${orderId} placed! Total: ₹${total}`);
+      } catch (err) {
+        alert("Order error: " + (err?.code || err?.message || err));
+      } finally {
+        btn.disabled = false; btn.textContent = "Place Order";
+      }
     }
 
     function renderCustomerTracker(o) {
@@ -911,54 +1167,91 @@
       document.getElementById("trackerOrderId").textContent = o.orderId;
       document.getElementById("trackerStatus").textContent = o.status;
       document.getElementById("trackerEta").textContent = o.eta ? `ETA: ${o.eta}` : "";
-      document.getElementById("trackerMessage").textContent = o.status === "Out for Delivery" ? "Delivery rider has left Kulathinkara Cafeteria!" : o.status === "Preparing" ? "Your order is being freshly prepared." : o.status === "Delivered" ? "Order delivered. Enjoy your meal!" : "Waiting for the cafeteria to accept your order.";
+      document.getElementById("trackerMessage").textContent =
+        o.status === "Out for Delivery" ? "Delivery rider has left Kulathinkara Cafeteria!"
+        : o.status === "Preparing" ? "Your order is being freshly prepared."
+        : o.status === "Delivered" ? "Order delivered. Enjoy your meal!"
+        : "Waiting for the cafeteria to accept your order.";
     }
 
-    // ======= STAFF LISTENERS & MAP CARDS =======
-    function setLiveBadge(t, c) { const b = document.getElementById("liveBadge"); if (b) { b.textContent = t; b.className = `text-xs px-2.5 py-1 rounded-full font-bold ${c}`; } }
-    function detachOrderListeners() { if (ordersUnsubscribe) { ordersUnsubscribe(); ordersUnsubscribe = null; } if (customerTrackerUnsubscribe) { customerTrackerUnsubscribe(); customerTrackerUnsubscribe = null; } }
+    // ======= 7. SCOPED LISTENERS, STATS & ADMIN =======
+    function setLiveBadge(text, cls) {
+      const b = document.getElementById("liveBadge");
+      if (b) { b.textContent = text; b.className = `text-xs px-2.5 py-1 rounded-full font-bold ${cls}`; }
+    }
+
+    function detachOrderListeners() {
+      if (ordersUnsubscribe) { ordersUnsubscribe(); ordersUnsubscribe = null; }
+      if (customerTrackerUnsubscribe) { customerTrackerUnsubscribe(); customerTrackerUnsubscribe = null; }
+    }
+
     function attachCustomerOrderTracker() {
       if (customerTrackerUnsubscribe) { customerTrackerUnsubscribe(); customerTrackerUnsubscribe = null; }
       if (!db || !activeCustomerOrderId || !auth?.currentUser) return;
-      customerTrackerUnsubscribe = db.collection("orders").doc(activeCustomerOrderId).onSnapshot(doc => { if (doc.exists) renderCustomerTracker({ docId: doc.id, ...doc.data() }); }, err => console.error(err));
+      customerTrackerUnsubscribe = db.collection("orders").doc(activeCustomerOrderId).onSnapshot(doc => {
+        if (doc.exists) renderCustomerTracker({ docId: doc.id, ...doc.data() });
+      }, err => console.error(err));
     }
+
     function attachOrderListeners() {
-      detachOrderListeners(); attachCustomerOrderTracker();
+      detachOrderListeners();
+      attachCustomerOrderTracker();
       if (!currentUser?.isStaff) { orders = []; renderOrdersList(); renderStats(); return; }
+
       ordersUnsubscribe = db.collection("orders").orderBy("createdAt", "desc").limit(50).onSnapshot(snap => {
         setLiveBadge("LIVE", "bg-emerald-950 text-emerald-300 border border-emerald-700");
-        const next = []; snap.forEach(doc => next.push({ docId: doc.id, ...doc.data() }));
-        if (initialLoadDone) { const brandNew = next.find(o => !knownOrderIds.has(o.docId) && o.status === "Pending"); if (brandNew) startAlarm(brandNew); }
-        knownOrderIds = new Set(next.map(o => o.docId)); orders = next; initialLoadDone = true;
+        const next = [];
+        snap.forEach(doc => next.push({ docId: doc.id, ...doc.data() }));
+        if (initialLoadDone) {
+          const brandNew = next.find(o => !knownOrderIds.has(o.docId) && o.status === "Pending");
+          if (brandNew) startAlarm(brandNew);
+        }
+        knownOrderIds = new Set(next.map(o => o.docId));
+        orders = next; initialLoadDone = true;
         renderOrdersList(); renderStats();
-      }, err => { setLiveBadge("Offline / Error", "bg-red-950 text-red-300 border border-red-700"); console.error(err); });
+      }, err => {
+        setLiveBadge("Offline / Error", "bg-red-950 text-red-300 border border-red-700");
+        console.error(err);
+      });
     }
+
     function renderStats() {
       document.getElementById("statOrdersCount").textContent = orders.length;
       document.getElementById("statPendingCount").textContent = orders.filter(o => o.status === "Pending").length;
       document.getElementById("statDeliveredCount").textContent = orders.filter(o => o.status === "Delivered").length;
       document.getElementById("statRevenue").textContent = "₹" + orders.reduce((s, o) => s + (o.total || 0), 0);
     }
+
     async function updateOrderStatus(docId, status) {
       if (!currentUser?.isStaff) return alert("Sign in as Staff or Dev first.");
       if (status !== "Pending") stopAlarm();
       const eta = document.getElementById(`eta-${docId}`)?.value.trim() || "";
-      const update = { status }; if (eta) update.eta = eta; if (status === "Out for Delivery") update.riderNotified = true;
+      const update = { status };
+      if (eta) update.eta = eta;
+      if (status === "Out for Delivery") update.riderNotified = true;
       await db.collection("orders").doc(docId).update(update);
     }
-    function toggleOrderMap(docId) { if (openMapsCards.has(docId)) openMapsCards.delete(docId); else openMapsCards.add(docId); renderOrdersList(); }
-    function addProduct() { const name = document.getElementById("newProdName").value.trim(), price = Number(document.getElementById("newProdPrice").value), category = document.getElementById("newProdCat").value.trim() || "Special Additions"; if (!name || !price) return alert("Enter item name and price."); products.unshift({ id: Date.now(), name, price, category, inStock: true }); saveLocal(); ["newProdName", "newProdPrice", "newProdCat"].forEach(id => (document.getElementById(id).value = "")); renderAdmin(); }
+
+    function addProduct() {
+      const name = document.getElementById("newProdName").value.trim();
+      const price = Number(document.getElementById("newProdPrice").value);
+      const category = document.getElementById("newProdCat").value.trim() || "Special Additions";
+      if (!name || !price) return alert("Enter item name and price.");
+      products.unshift({ id: Date.now(), name, price, category, inStock: true });
+      saveLocal();
+      ["newProdName", "newProdPrice", "newProdCat"].forEach(id => (document.getElementById(id).value = ""));
+      renderAdmin();
+    }
+
     function toggleStock(id) { const p = products.find(i => i.id === id); if (p) p.inStock = !p.inStock; saveLocal(); renderAdmin(); }
     function deleteProduct(id) { products = products.filter(p => p.id !== id); saveLocal(); renderAdmin(); }
 
     function renderOrdersList() {
       const list = document.getElementById("adminOrderList");
+      if (!list) return;
       if (!currentUser?.isStaff) return (list.innerHTML = `<p class="text-sm text-stone-400">Sign in above to view live orders.</p>`);
       list.innerHTML = !orders.length ? `<p class="text-sm text-stone-400">No orders yet.</p>` : orders.map(o => {
-        const hasLoc = o.location && typeof o.location.lat === "number" && typeof o.location.lng === "number";
-        const mapsUrl = hasLoc ? mapsLinkUrl(o.location.lat, o.location.lng) : null;
-        const showMap = hasLoc && openMapsCards.has(o.docId);
-        const cleanPhone = (o.phone || "").replace(/\D/g, "");
+        const mapsUrl = o.location ? `https://www.google.com/maps?q=${o.location.lat},${o.location.lng}` : null;
         return `
           <div class="border ${o.status === 'Pending' ? 'border-red-500 bg-red-950/20' : 'border-stone-800 bg-stone-950'} rounded-xl p-3 text-sm space-y-2">
             <div class="flex justify-between font-bold"><span>${o.orderId} — ${o.name}</span><span class="text-amber-300">₹${o.total}</span></div>
@@ -966,28 +1259,40 @@
             ${o.notes ? `<p class="text-xs text-amber-200">Note: ${o.notes}</p>` : ''}
             <p class="text-xs text-stone-300">Items: ₹${o.subtotal ?? o.total}${o.discount ? ` • Disc: -₹${o.discount}` : ''} • Del: ${o.deliveryFee === 0 ? 'FREE' : '₹' + (o.deliveryFee ?? 0)} ${o.distanceKm != null ? `(${o.distanceKm} km)` : ''}</p>
             <p class="text-xs">${o.items.map(i => `${i.name} × ${i.qty}`).join(", ")}</p>
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              ${mapsUrl ? `<button onclick="toggleOrderMap('${o.docId}')" class="text-xs bg-sky-950 border border-sky-700 text-sky-300 px-2.5 py-1 rounded-lg font-semibold">${showMap ? 'Hide Map' : 'Show Map'}</button><a href="${mapsUrl}" target="_blank" class="text-xs text-sky-400 underline font-semibold">Open in Google Maps</a>` : `<span class="text-[11px] text-stone-500">No GPS pin attached</span>`}
-              ${cleanPhone ? `<a href="tel:${cleanPhone}" class="text-xs bg-stone-800 text-stone-200 px-2.5 py-1 rounded-lg">Call</a><a href="https://wa.me/${cleanPhone}" target="_blank" class="text-xs bg-emerald-950 border border-emerald-700 text-emerald-300 px-2.5 py-1 rounded-lg">WhatsApp</a>` : ''}
-            </div>
-            ${showMap ? `<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${mapsEmbedUrl(o.location.lat, o.location.lng)}" class="w-full h-44 rounded-xl border border-stone-800 bg-stone-900"></iframe>` : ''}
+            ${mapsUrl ? `<a href="${mapsUrl}" target="_blank" class="inline-block text-xs text-sky-400 underline font-semibold">Open Delivery Location in Google Maps</a>` : ''}
             <div class="pt-2 flex flex-wrap items-center gap-2">
               <input id="eta-${o.docId}" type="text" value="${o.eta || ''}" placeholder="ETA (e.g. 25 mins)" class="text-xs border border-stone-700 rounded px-2 py-1 bg-stone-900 w-32" />
-              <select onchange="updateOrderStatus('${o.docId}', this.value)" class="text-xs border border-stone-700 rounded px-2 py-1 bg-stone-900">${["Pending", "Preparing", "Out for Delivery", "Delivered"].map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}</select>
+              <select onchange="updateOrderStatus('${o.docId}', this.value)" class="text-xs border border-stone-700 rounded px-2 py-1 bg-stone-900">
+                ${["Pending", "Preparing", "Out for Delivery", "Delivered"].map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
               ${o.status === "Pending" ? `<button onclick="updateOrderStatus('${o.docId}', 'Preparing')" class="bg-emerald-500 text-stone-950 text-xs font-bold px-3 py-1 rounded-lg">Accept</button>` : ''}
               ${o.status !== "Out for Delivery" && o.status !== "Delivered" ? `<button onclick="updateOrderStatus('${o.docId}', 'Out for Delivery')" class="bg-amber-500 text-stone-950 text-xs font-bold px-3 py-1 rounded-lg">Rider Left</button>` : `<span class="text-xs text-emerald-400 font-semibold">${o.status}</span>`}
             </div>
-          </div>`;
+          </div>
+        `;
       }).join("");
     }
 
     function renderAdmin() {
       renderOrdersList(); renderStats(); updateShopLocationUI(); updateScheduleUI(); updateAuthUI();
-      document.getElementById("adminProductList").innerHTML = products.map(p => `<div class="flex items-center justify-between border-b border-stone-800 pb-2 text-sm"><div><p class="font-semibold">${p.name} <span class="text-stone-400 font-normal">(${p.category})</span></p><p class="text-amber-300 font-medium">₹${p.price}</p></div><div class="flex items-center gap-2"><button onclick="toggleStock(${p.id})" class="px-2.5 py-1 rounded text-xs font-semibold ${p.inStock ? 'bg-emerald-950 text-emerald-300 border border-emerald-700' : 'bg-red-950 text-red-300 border border-red-700'}">${p.inStock ? 'Available' : 'Sold Out'}</button><button onclick="deleteProduct(${p.id})" class="text-red-400 text-xs font-semibold">Remove</button></div></div>`).join("");
+      document.getElementById("adminProductList").innerHTML = products.map(p => `
+        <div class="flex items-center justify-between border-b border-stone-800 pb-2 text-sm">
+          <div><p class="font-semibold">${p.name} <span class="text-stone-400 font-normal">(${p.category})</span></p><p class="text-amber-300 font-medium">₹${p.price}</p></div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleStock(${p.id})" class="px-2.5 py-1 rounded text-xs font-semibold ${p.inStock ? 'bg-emerald-950 text-emerald-300 border border-emerald-700' : 'bg-red-950 text-red-300 border border-red-700'}">${p.inStock ? 'Available' : 'Sold Out'}</button>
+            <button onclick="deleteProduct(${p.id})" class="text-red-400 text-xs font-semibold">Remove</button>
+          </div>
+        </div>
+      `).join("");
     }
 
-    function renderAllCustomer() { renderBanner(); renderCategories(); renderProducts(); updateCartBadge(); updateScheduleUI(); renderCustomerHistory(); }
-    renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
+    function renderAllCustomer() {
+      renderBanner(); renderCategories(); renderProducts(); updateCartBadge(); updateScheduleUI(); renderCustomerHistory();
+    }
+
+    renderAllCustomer();
+    initAuthAndListeners();
+    loadShopConfigFromFirestore();
     setInterval(() => { updateScheduleUI(); if (!isAdmin) renderProducts(); }, 30000);
   </script>
 </body>

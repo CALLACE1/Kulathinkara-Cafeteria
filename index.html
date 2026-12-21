@@ -62,6 +62,46 @@
   <!-- STAFF / ADMIN VIEW -->
   <main id="adminView" class="hidden max-w-4xl mx-auto px-4 py-4 space-y-6">
 
+    <!-- STAFF & DEV AUTH BAR -->
+    <section class="bg-stone-900 p-4 rounded-2xl border border-stone-800 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-bold text-base text-amber-400">Access Control</h2>
+          <p id="authStatus" class="text-xs text-stone-400">Not logged in — enter Staff or Dev PIN.</p>
+        </div>
+        <button id="logoutBtn" onclick="logoutStaff()" class="hidden text-xs bg-stone-800 hover:bg-stone-700 px-3 py-1.5 rounded-lg text-stone-200">
+          Logout
+        </button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="loginBox" class="flex flex-wrap gap-2">
+        <input id="loginName" type="text" placeholder="Name (e.g. dev)" class="border border-stone-700 bg-stone-950 rounded-lg px-3 py-2 text-sm flex-1 min-w-[120px]" />
+        <input id="loginPin" type="password" placeholder="PIN" onkeydown="if(event.key==='Enter') loginStaff()" class="border border-stone-700 bg-stone-950 rounded-lg px-3 py-2 text-sm w-32" />
+        <button onclick="loginStaff()" class="bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-sm px-4 py-2 rounded-lg">
+          Unlock
+        </button>
+      </div>
+
+      <!-- DEV-ONLY: Add / Command Bar -->
+      <div id="devConsole" class="hidden pt-3 border-t border-stone-800 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Dev Command Console</span>
+          <span class="text-[11px] text-stone-400">Try: <code>/addstaff Rahul 4455 kitchen</code> or <code>/rmstaff Rahul</code></span>
+        </div>
+        <div class="flex gap-2">
+          <input id="devCmdInput" type="text" placeholder="/addstaff Name PIN role"
+            onkeydown="if(event.key==='Enter') runDevCommand()"
+            class="flex-1 border border-emerald-700/60 bg-stone-950 rounded-lg px-3 py-2 text-sm font-mono text-emerald-300" />
+          <button onclick="runDevCommand()" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-xs px-4 py-2 rounded-lg">
+            Run
+          </button>
+        </div>
+        <p id="devCmdOutput" class="text-xs font-mono text-stone-300"></p>
+        <div id="staffList" class="space-y-1.5"></div>
+      </div>
+    </section>
+
     <!-- Sound Alert Control -->
     <section class="bg-stone-900 p-4 rounded-2xl border border-amber-500/40 flex flex-wrap items-center justify-between gap-3">
       <div>
@@ -167,7 +207,123 @@
       console.error("Firebase init failed:", e);
     }
 
-    // ======= 2. NOTIFICATION SOUND ENGINE (Web Audio API) =======
+    // ======= 2. DEV & STAFF ACCESS =======
+    const DEV_NAME = "dev";
+    const DEV_PIN = "9999"; // Change this to your secret Dev PIN
+
+    let currentUser = null; // { name, role: "dev" | "staff" }
+    let staffAccounts = JSON.parse(localStorage.getItem("kc_staff")) || [
+      { name: "counter1", pin: "1234", role: "staff" }
+    ];
+
+    async function saveStaffAccounts() {
+      localStorage.setItem("kc_staff", JSON.stringify(staffAccounts));
+      if (db) {
+        await db.collection("settings").doc("staff").set({ list: staffAccounts });
+      }
+    }
+
+    async function loadStaffFromFirestore() {
+      if (!db) return;
+      try {
+        const doc = await db.collection("settings").doc("staff").get();
+        if (doc.exists && doc.data().list) {
+          staffAccounts = doc.data().list;
+          localStorage.setItem("kc_staff", JSON.stringify(staffAccounts));
+          renderStaffList();
+        }
+      } catch (e) {
+        console.error("Failed to load staff list:", e);
+      }
+    }
+
+    function loginStaff() {
+      const name = document.getElementById("loginName").value.trim().toLowerCase();
+      const pin = document.getElementById("loginPin").value.trim();
+
+      if (name === DEV_NAME && pin === DEV_PIN) {
+        currentUser = { name: "Dev", role: "dev" };
+      } else {
+        const match = staffAccounts.find(s => s.name.toLowerCase() === name && s.pin === pin);
+        if (!match) return alert("Invalid name or PIN.");
+        currentUser = { name: match.name, role: match.role || "staff" };
+      }
+
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+      document.getElementById("authStatus").textContent = `Logged in as ${currentUser.name} (${currentUser.role.toUpperCase()})`;
+      document.getElementById("devConsole").classList.toggle("hidden", currentUser.role !== "dev");
+      renderStaffList();
+    }
+
+    function logoutStaff() {
+      currentUser = null;
+      document.getElementById("loginBox").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.add("hidden");
+      document.getElementById("devConsole").classList.add("hidden");
+      document.getElementById("authStatus").textContent = "Not logged in — enter Staff or Dev PIN.";
+      document.getElementById("loginPin").value = "";
+    }
+
+    // Dev-only command runner: /addstaff <name> <pin> [role] | /rmstaff <name> | /liststaff
+    function runDevCommand() {
+      if (!currentUser || currentUser.role !== "dev") return;
+      const raw = document.getElementById("devCmdInput").value.trim();
+      const out = document.getElementById("devCmdOutput");
+      const parts = raw.split(/\s+/);
+      const cmd = (parts[0] || "").toLowerCase();
+
+      if (cmd === "/addstaff") {
+        const name = parts[1];
+        const pin = parts[2];
+        const role = parts[3] || "staff";
+        if (!name || !pin) {
+          out.textContent = "Usage: /addstaff <name> <pin> [role]";
+          return;
+        }
+        staffAccounts = staffAccounts.filter(s => s.name.toLowerCase() !== name.toLowerCase());
+        staffAccounts.push({ name, pin, role });
+        saveStaffAccounts();
+        out.textContent = `Added staff: ${name} (role: ${role})`;
+        renderStaffList();
+      } else if (cmd === "/rmstaff") {
+        const name = parts[1];
+        if (!name) {
+          out.textContent = "Usage: /rmstaff <name>";
+          return;
+        }
+        staffAccounts = staffAccounts.filter(s => s.name.toLowerCase() !== name.toLowerCase());
+        saveStaffAccounts();
+        out.textContent = `Removed staff: ${name}`;
+        renderStaffList();
+      } else if (cmd === "/liststaff") {
+        out.textContent = staffAccounts.map(s => `${s.name} (${s.role})`).join(", ") || "No staff added.";
+      } else {
+        out.textContent = "Unknown command. Use /addstaff, /rmstaff, or /liststaff.";
+      }
+
+      document.getElementById("devCmdInput").value = "";
+    }
+
+    function removeStaffByName(name) {
+      if (!currentUser || currentUser.role !== "dev") return;
+      staffAccounts = staffAccounts.filter(s => s.name !== name);
+      saveStaffAccounts();
+      renderStaffList();
+    }
+
+    function renderStaffList() {
+      const el = document.getElementById("staffList");
+      if (!el) return;
+      el.innerHTML = staffAccounts.map(s => `
+        <div class="flex items-center justify-between bg-stone-950 border border-stone-800 px-3 py-1.5 rounded-lg text-xs">
+          <span><strong class="text-amber-300">${s.name}</strong> • PIN: ${s.pin} • ${s.role}</span>
+          <button onclick="removeStaffByName('${s.name.replace(/'/g, "\\'")}')" class="text-red-400 hover:text-red-300 font-semibold">Remove</button>
+        </div>
+      `).join("");
+    }
+
+    // ======= 3. NOTIFICATION SOUND ENGINE (Web Audio API) =======
     let audioCtx = null;
     let soundEnabled = false;
     let alarmInterval = null;
@@ -202,7 +358,6 @@
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
       const now = audioCtx.currentTime;
-      // Loud 3-note restaurant bell sequence (double ring)
       playTone(880, now, 0.25, 0.7);
       playTone(1175, now + 0.18, 0.25, 0.7);
       playTone(1568, now + 0.36, 0.45, 0.8);
@@ -220,7 +375,6 @@
           if (soundEnabled) playOrderChime();
         }, 4000);
       }
-      // Browser popup notification if permitted
       if ("Notification" in window && Notification.permission === "granted") {
         new Notification("New Order — Kulathinkara Cafeteria", {
           body: `${order.orderId} from ${order.name} • ₹${order.total}`
@@ -236,14 +390,13 @@
       document.getElementById("alarmBanner").classList.add("hidden");
     }
 
-    // Request browser notification permission when opening Staff panel
     function requestBrowserNotifications() {
       if ("Notification" in window && Notification.permission === "default") {
         Notification.requestPermission();
       }
     }
 
-    // ======= 3. MENU & STATE =======
+    // ======= 4. MENU & STATE =======
     const defaultProducts = [
       { id: 1, name: "Al Faham (Full)", price: 480, category: "BBQ & Shawarma", inStock: true },
       { id: 2, name: "Al Faham (Half)", price: 260, category: "BBQ & Shawarma", inStock: true },
@@ -436,7 +589,7 @@
       document.getElementById("cartTotal").textContent = `₹${total}`;
     }
 
-    // ======= 4. PLACE ORDER (Saves to Firestore -> Rings Staff Instantly) =======
+    // ======= 5. PLACE ORDER (Saves to Firestore -> Rings Staff Instantly) =======
     async function placeOrder() {
       if (!cart.length) return alert("Add items to your order first.");
       const name = document.getElementById("custName").value.trim();
@@ -468,7 +621,6 @@
         if (db) {
           await db.collection("orders").add(orderData);
         } else {
-          // Local demo mode if Firebase config isn't pasted yet
           orders.unshift({ ...orderData, docId: "local-" + Date.now() });
           if (isAdmin) startAlarm(orderData);
           renderOrdersList();
@@ -487,7 +639,7 @@
       }
     }
 
-    // ======= 5. REAL-TIME LISTENER FOR STAFF =======
+    // ======= 6. REAL-TIME LISTENER FOR STAFF =======
     function listenForOrders() {
       const badge = document.getElementById("liveBadge");
       if (!db) {
@@ -508,7 +660,6 @@
             newOrders.push({ docId: doc.id, ...doc.data() });
           });
 
-          // Detect newly arrived pending orders and trigger alarm
           if (initialLoadDone) {
             const brandNew = newOrders.find(o => !knownOrderIds.has(o.docId) && o.status === "Pending");
             if (brandNew) startAlarm(brandNew);
@@ -592,6 +743,7 @@
 
     function renderAdmin() {
       renderOrdersList();
+      renderStaffList();
       document.getElementById("adminProductList").innerHTML = products.map(p => `
         <div class="flex items-center justify-between border-b border-stone-800 pb-2 text-sm">
           <div>
@@ -617,6 +769,7 @@
 
     renderAllCustomer();
     listenForOrders();
+    loadStaffFromFirestore();
   </script>
 </body>
 </html>

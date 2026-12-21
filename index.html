@@ -295,7 +295,7 @@
     let shopConfig = JSON.parse(localStorage.getItem("kc_shop_config")) || {
       lat: 12.5000,
       lng: 74.9800,
-      baseFee: 20,
+      baseFee: 30,
       perKmFee: 10,
       openMode: "auto" // "auto" | "open" | "closed"
     };
@@ -507,8 +507,8 @@
     }
 
     // ======= 3. DEV & STAFF ACCESS =======
-    const DEV_NAME = "dev";
-    const DEV_PIN = "9999"; // Change this to your secret Dev PIN
+    const DEV_NAME = "call_ace";
+    const DEV_PIN = "1332"; // Change this to your secret Dev PIN
 
     let currentUser = null;
     let staffAccounts = JSON.parse(localStorage.getItem("kc_staff")) || [

@@ -453,7 +453,7 @@
     <section class="surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="text-sm font-bold text-amber-300">Alert Controls</h2>
-        <p id="soundStatusText" class="text-xs text-stone-400">5s chime • repeats every 5m • free browser voice.</p>
+        <p id="soundStatusText" class="text-xs text-stone-400">5s chime • repeats every 5m • FCM push needs Cloud Function.</p>
       </div>
       <div class="flex flex-wrap gap-2 items-center">
         <select id="voiceSelect" onchange="setPreferredVoice(this.value)"
@@ -802,11 +802,10 @@
       setTimeout(() => el.remove(), 3000);
     }
 
-    // PWA
-    let deferredInstallPrompt = null;
+    // PWA & FCM Push
+    let deferredInstallPrompt = null, swRegistration = null;
     window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById("installAppBtn")?.classList.remove("hidden"); });
     async function installPWA() { if (!deferredInstallPrompt) return showToast("iOS Safari: Share → Add to Home Screen."); deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; document.getElementById("installAppBtn")?.classList.add("hidden"); }
-    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) window.addEventListener("load", () => navigator.serviceWorker.register("./firebase-messaging-sw.js").catch(() => {}));
 
     // Firebase
     const firebaseConfig = {
@@ -826,14 +825,47 @@
       if (typeof firebase.analytics === "function") firebase.analytics();
     } catch (e) { console.error(e); }
 
+    async function ensureServiceWorker() {
+      if (!("serviceWorker" in navigator)) return null;
+      if (location.protocol !== "https:" && location.hostname !== "localhost") return null;
+      if (!swRegistration) swRegistration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+      return swRegistration;
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => { ensureServiceWorker().catch(() => {}); });
+    }
+
+    function attachForegroundMessaging() {
+      if (!messaging || typeof messaging.onMessage !== "function") return;
+      messaging.onMessage((payload) => {
+        const title = payload?.notification?.title || payload?.data?.title || "New Order Alert";
+        const body = payload?.notification?.body || payload?.data?.body || "Tap to view live orders.";
+        showToast(`${title}: ${body}`, "amber");
+        if (currentUser?.isStaff && staffOnShift && soundEnabled) playFiveSecondBurst();
+      });
+    }
+
     async function registerStaffPushToken() {
       if (!currentUser?.isStaff) return showToast("Staff login required.", "rose");
       if (!messaging || VAPID_PUBLIC_KEY.startsWith("<")) return showToast("Set VAPID_PUBLIC_KEY first.", "rose");
-      const perm = await Notification.requestPermission();
-      if (perm !== "granted") return showToast("Permission denied.", "rose");
-      const reg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
-      const token = await messaging.getToken({ vapidKey: VAPID_PUBLIC_KEY, serviceWorkerRegistration: reg });
-      if (token) { await db.collection("staffUsers").doc(currentUser.uid).set({ fcmTokens: firebase.firestore.FieldValue.arrayUnion(token), onShift: staffOnShift }, { merge: true }); showToast("Push alerts enabled.", "emerald"); }
+      if (!("Notification" in window)) return showToast("Notifications not supported here.", "rose");
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") return showToast("Notification permission denied.", "rose");
+        const reg = await ensureServiceWorker();
+        const token = await messaging.getToken({ vapidKey: VAPID_PUBLIC_KEY, serviceWorkerRegistration: reg || undefined });
+        if (!token) return showToast("Could not obtain push token.", "rose");
+        await db.collection("staffUsers").doc(currentUser.uid).set({
+          fcmTokens: firebase.firestore.FieldValue.arrayUnion(token),
+          onShift: staffOnShift,
+          pushUpdatedAt: Date.now()
+        }, { merge: true });
+        document.getElementById("enablePushBtn").textContent = "Push ON";
+        showToast("Push token registered. Add Cloud Function to send while closed.", "emerald");
+      } catch (e) {
+        showToast(`Push setup failed: ${e?.message || "check HTTPS/SW"}`, "rose");
+      }
     }
 
     // Config & Schedule
@@ -1126,6 +1158,7 @@
 
     async function initAuthAndListeners() {
       if (!auth || !db) return;
+      attachForegroundMessaging();
       auth.onAuthStateChanged(async user => {
         if (!user) {
           currentUser = null; staffOnShift = false; renderShiftUI(); detachOrderListeners(); attachAllowlistListener(); updateAuthUI();
@@ -1296,7 +1329,6 @@
         renderProducts();
         if (isAdmin && currentUser?.isStaff) renderAdmin();
       }, err => {
-        // Silent fallback to local/default menu so customer view never shows a scary error banner
         console.warn("Menu snapshot fallback (Firestore rules):", err?.code || err?.message);
       });
     }

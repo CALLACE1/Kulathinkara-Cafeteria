@@ -499,6 +499,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-base font-bold text-amber-300">Menu, Price &amp; Stock</h2>
         <div class="flex gap-2 text-xs">
+          <button onclick="seedMenuToFirestore()" class="bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold px-3 py-1.5 rounded-xl">Sync Menu to All</button>
           <button onclick="restockAllProducts()" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold px-3 py-1.5 rounded-xl">Restock All</button>
         </div>
       </div>
@@ -1219,20 +1220,44 @@
     function stopAlarm() { if (retryFiveMinTimeout) { clearTimeout(retryFiveMinTimeout); retryFiveMinTimeout = null; } activeAlarmOrder = null; alarmCycles = 0; alarmBanner.classList.add("hidden"); }
     function requestBrowserNotifications() { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); }
 
-    // Menu & Cart
+    // Menu & Cart (full catalog from screenshots + existing items)
     const defaultProducts = [
       { id: 1, name: "Al Faham (Full)", price: 480, category: "BBQ & Shawarma", inStock: true },
       { id: 2, name: "Al Faham (Half)", price: 260, category: "BBQ & Shawarma", inStock: true },
       { id: 3, name: "Pepper Al Faham (Half)", price: 280, category: "BBQ & Shawarma", inStock: true },
-      { id: 9, name: "Shawarma Roll", price: 90, category: "BBQ & Shawarma", inStock: true },
-      { id: 10, name: "Plate Shawarma", price: 140, category: "BBQ & Shawarma", inStock: true },
+      { id: 4, name: "Al Faham Quarter (Leg Piece)", price: 130, category: "BBQ & Shawarma", inStock: true },
+      { id: 5, name: "Al Faham Quarter (Chest Piece)", price: 140, category: "BBQ & Shawarma", inStock: true },
+      { id: 6, name: "Kuboose (Packet)", price: 40, category: "BBQ & Shawarma", inStock: true },
+      { id: 7, name: "Kuboose (Single)", price: 10, category: "BBQ & Shawarma", inStock: true },
+      { id: 8, name: "Mayonnaise (Big)", price: 40, category: "BBQ & Shawarma", inStock: true },
+      { id: 11, name: "Mayonnaise (Small)", price: 20, category: "BBQ & Shawarma", inStock: true },
+      { id: 9, name: "Shawarma", price: 90, category: "BBQ & Shawarma", inStock: true },
+      { id: 10, name: "Shawarma Plate", price: 120, category: "BBQ & Shawarma", inStock: true },
+      { id: 12, name: "Special Shawarma Roll", price: 120, category: "BBQ & Shawarma", inStock: true },
+      { id: 13, name: "Special Shawarma Plate", price: 160, category: "BBQ & Shawarma", inStock: true },
+      { id: 15, name: "Pineapple", price: 70, category: "Fresh Juices", inStock: true },
+      { id: 16, name: "Orange", price: 60, category: "Fresh Juices", inStock: true },
+      { id: 17, name: "Watermelon", price: 60, category: "Fresh Juices", inStock: true },
+      { id: 18, name: "Grape", price: 60, category: "Fresh Juices", inStock: true },
       { id: 19, name: "Fresh Lime", price: 30, category: "Lime Juices", inStock: true },
       { id: 20, name: "Mint Lime", price: 35, category: "Lime Juices", inStock: true },
+      { id: 21, name: "Cashew Shake", price: 100, category: "Shakes", inStock: true },
+      { id: 22, name: "Dates Shake", price: 100, category: "Shakes", inStock: true },
+      { id: 23, name: "Avocado Shake", price: 100, category: "Shakes", inStock: true },
+      { id: 24, name: "Tender Coconut Shake", price: 90, category: "Shakes", inStock: true },
       { id: 25, name: "Cold Coffee", price: 70, category: "Shakes", inStock: true },
+      { id: 26, name: "Mango Shake", price: 80, category: "Shakes", inStock: true },
+      { id: 27, name: "Strawberry Shake", price: 80, category: "Shakes", inStock: true },
+      { id: 28, name: "Chocolate Shake", price: 80, category: "Shakes", inStock: true },
+      { id: 29, name: "Oreo Shake", price: 80, category: "Shakes", inStock: true },
+      { id: 30, name: "Horlicks Shake", price: 80, category: "Shakes", inStock: true },
+      { id: 31, name: "Boost Shake", price: 80, category: "Shakes", inStock: true },
+      { id: 32, name: "Chikku Shake", price: 70, category: "Shakes", inStock: true },
       { id: 39, name: "Tea", price: 15, category: "Hot", inStock: true },
       { id: 40, name: "Black Coffee", price: 20, category: "Hot", inStock: true },
       { id: 43, name: "Avil Milk", price: 50, category: "Special Additions", inStock: true },
-      { id: 44, name: "Sharjah Shake", price: 65, category: "Special Additions", inStock: true }
+      { id: 44, name: "Sharjah Shake", price: 70, category: "Special Additions", inStock: true },
+      { id: 45, name: "Avil Milk Special", price: 60, category: "Special Additions", inStock: true }
     ];
     const defaultBanners = [
       { id: 1, title: "Freshly Flame-Grilled Tonight", sub: "Pin your exact spot on the map for fast delivery." },
@@ -1241,18 +1266,39 @@
     let products = JSON.parse(localStorage.getItem("kc_products")) || defaultProducts;
     let orders = [], cart = JSON.parse(localStorage.getItem("kc_cart")) || [], activeCategory = "All", bannerIndex = 0, isAdmin = false;
 
-    async function saveMenuToFirestore() { if (!db || !currentUser?.isStaff) return; try { await db.collection("settings").doc("menu").set({ items: products, updatedAt: Date.now() }, { merge: true }); } catch (_) { showToast("Menu cloud sync failed", "rose"); } }
+    async function saveMenuToFirestore() {
+      if (!db || !currentUser?.isStaff) return;
+      try {
+        await db.collection("settings").doc("menu").set({ items: products, updatedAt: Date.now() }, { merge: true });
+      } catch (e) {
+        showToast(e?.message || "Menu cloud sync failed", "rose");
+      }
+    }
+    async function seedMenuToFirestore() {
+      if (!db || !currentUser?.isStaff) return showToast("Staff login required.", "rose");
+      await saveMenuToFirestore();
+      showToast(`Synced ${products.length} items to all users.`, "emerald");
+    }
+    let menuErrorShown = false;
     function loadMenuFromFirestore() {
-      if (!db) return; if (menuUnsubscribe) menuUnsubscribe();
+      if (!db) return;
+      if (menuUnsubscribe) menuUnsubscribe();
       menuUnsubscribe = db.collection("settings").doc("menu").onSnapshot(d => {
-        const cloudItems = d.exists && Array.isArray(d.data().items) ? d.data().items : [];
-        if (!cloudItems.length) return;
-        const byId = new Map(defaultProducts.map(p => [p.id, p]));
-        cloudItems.forEach(p => byId.set(p.id, { ...byId.get(p.id), ...p }));
-        products = Array.from(byId.values());
+        if (!d.exists) return;
+        const cloudItems = Array.isArray(d.data().items) ? d.data().items : null;
+        if (!cloudItems) return;
+        products = cloudItems;
         localStorage.setItem("kc_products", JSON.stringify(products));
-        renderCategories(); renderProducts(); if (isAdmin && currentUser?.isStaff) renderAdmin();
-      }, () => {});
+        renderCategories();
+        renderProducts();
+        if (isAdmin && currentUser?.isStaff) renderAdmin();
+      }, err => {
+        if (!menuErrorShown) {
+          menuErrorShown = true;
+          showToast("Menu sync blocked by Firestore rules — check settings/menu read access.", "rose");
+        }
+        console.warn("Menu snapshot error:", err);
+      });
     }
 
     function toggleInStockOnly() {

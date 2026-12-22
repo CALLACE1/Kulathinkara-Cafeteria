@@ -453,7 +453,7 @@
     <section class="surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="text-sm font-bold text-amber-300">Alert Controls</h2>
-        <p id="soundStatusText" class="text-xs text-stone-400">5s chime • repeats every 5m • FCM push needs Cloud Function.</p>
+        <p id="soundStatusText" class="text-xs text-stone-400">5s chime • repeats every 5m • Spark free mode (keep tab open).</p>
       </div>
       <div class="flex flex-wrap gap-2 items-center">
         <select id="voiceSelect" onchange="setPreferredVoice(this.value)"
@@ -463,7 +463,6 @@
         <button onclick="testVoiceReader()" class="bg-stone-800 border border-white/10 text-xs font-semibold px-3 py-2 rounded-xl">Test Voice</button>
         <button id="enableSoundBtn" onclick="enableSound()" class="bg-emerald-400 text-stone-950 text-xs font-bold px-3.5 py-2 rounded-xl">Enable Sound</button>
         <button onclick="turnOffSoundCompletely()" class="bg-red-950 border border-red-700 text-red-200 text-xs font-bold px-3.5 py-2 rounded-xl">Sound Off</button>
-        <button id="enablePushBtn" onclick="registerStaffPushToken()" class="bg-amber-400 text-stone-950 text-xs font-bold px-3.5 py-2 rounded-xl">Push Alerts</button>
         <button onclick="playFiveSecondBurst()" class="bg-stone-800 border border-white/10 text-xs font-semibold px-3 py-2 rounded-xl">Test 5s</button>
       </div>
     </section>
@@ -651,15 +650,13 @@
     </div>
   </div>
 
-  <!-- Firebase v10 Compat -->
+  <!-- Firebase v10 Compat (Spark-friendly: Auth + Firestore + Analytics) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
 
   <script>
-    const VAPID_PUBLIC_KEY = "BPnxdwjYWxeEMJdCnvEt4vO9a8-2ZM7MiEqa9vqmUL-clbES2Rp5zd3sNflGO7bZGpliF2gTPLX-Yq9dtdGkgeM";
     const ORDERS_PER_PAGE = 5;
     const MAX_VOICE_DATA_URL_CHARS = 700000;
 
@@ -802,8 +799,8 @@
       setTimeout(() => el.remove(), 3000);
     }
 
-    // PWA & FCM Push
-    let deferredInstallPrompt = null, swRegistration = null;
+    // PWA
+    let deferredInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById("installAppBtn")?.classList.remove("hidden"); });
     async function installPWA() { if (!deferredInstallPrompt) return showToast("iOS Safari: Share → Add to Home Screen."); deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; document.getElementById("installAppBtn")?.classList.add("hidden"); }
 
@@ -817,56 +814,12 @@
       appId: "1:537978489674:web:c319e3bca827817ecc8fb3",
       measurementId: "G-JW4G94PKSC"
     };
-    let db = null, auth = null, messaging = null;
+    let db = null, auth = null;
     try {
       firebase.initializeApp(firebaseConfig);
       auth = firebase.auth(); db = firebase.firestore();
-      if (typeof firebase.messaging === "function") messaging = firebase.messaging();
       if (typeof firebase.analytics === "function") firebase.analytics();
     } catch (e) { console.error(e); }
-
-    async function ensureServiceWorker() {
-      if (!("serviceWorker" in navigator)) return null;
-      if (location.protocol !== "https:" && location.hostname !== "localhost") return null;
-      if (!swRegistration) swRegistration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
-      return swRegistration;
-    }
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => { ensureServiceWorker().catch(() => {}); });
-    }
-
-    function attachForegroundMessaging() {
-      if (!messaging || typeof messaging.onMessage !== "function") return;
-      messaging.onMessage((payload) => {
-        const title = payload?.notification?.title || payload?.data?.title || "New Order Alert";
-        const body = payload?.notification?.body || payload?.data?.body || "Tap to view live orders.";
-        showToast(`${title}: ${body}`, "amber");
-        if (currentUser?.isStaff && staffOnShift && soundEnabled) playFiveSecondBurst();
-      });
-    }
-
-    async function registerStaffPushToken() {
-      if (!currentUser?.isStaff) return showToast("Staff login required.", "rose");
-      if (!messaging || VAPID_PUBLIC_KEY.startsWith("<")) return showToast("Set VAPID_PUBLIC_KEY first.", "rose");
-      if (!("Notification" in window)) return showToast("Notifications not supported here.", "rose");
-      try {
-        const perm = await Notification.requestPermission();
-        if (perm !== "granted") return showToast("Notification permission denied.", "rose");
-        const reg = await ensureServiceWorker();
-        const token = await messaging.getToken({ vapidKey: VAPID_PUBLIC_KEY, serviceWorkerRegistration: reg || undefined });
-        if (!token) return showToast("Could not obtain push token.", "rose");
-        await db.collection("staffUsers").doc(currentUser.uid).set({
-          fcmTokens: firebase.firestore.FieldValue.arrayUnion(token),
-          onShift: staffOnShift,
-          pushUpdatedAt: Date.now()
-        }, { merge: true });
-        document.getElementById("enablePushBtn").textContent = "Push ON";
-        showToast("Push token registered. Add Cloud Function to send while closed.", "emerald");
-      } catch (e) {
-        showToast(`Push setup failed: ${e?.message || "check HTTPS/SW"}`, "rose");
-      }
-    }
 
     // Config & Schedule
     const defaultShopConfig = {
@@ -1158,7 +1111,6 @@
 
     async function initAuthAndListeners() {
       if (!auth || !db) return;
-      attachForegroundMessaging();
       auth.onAuthStateChanged(async user => {
         if (!user) {
           currentUser = null; staffOnShift = false; renderShiftUI(); detachOrderListeners(); attachAllowlistListener(); updateAuthUI();

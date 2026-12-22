@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800;9..144,900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -31,15 +31,36 @@
     };
   </script>
   <style>
+    :root {
+      --bg-base: #090807;
+    }
     body {
-      background:
-        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(217, 119, 6, 0.16), transparent 65%),
-        #0c0a09;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 90% 50% at 50% -12%, rgba(245, 158, 11, 0.22), transparent 62%),
+        radial-gradient(circle at 12% 28%, rgba(234, 88, 12, 0.14), transparent 45%),
+        radial-gradient(circle at 88% 72%, rgba(16, 185, 129, 0.08), transparent 48%),
+        radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+      background-attachment: fixed;
+    }
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+      animation: orbFloat 14s ease-in-out infinite alternate;
+    }
+    @keyframes orbFloat {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(24px, -28px, 0) scale(1.08); }
     }
     .surface {
-      background: rgba(28, 25, 23, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(12px);
+      background: linear-gradient(165deg, rgba(34, 30, 27, 0.92), rgba(18, 16, 15, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.85);
     }
     #mapPicker {
       height: 290px;
@@ -47,12 +68,88 @@
       border-radius: 16px;
       z-index: 1;
     }
+    /* Intro Splash */
+    #introSplash {
+      transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #introSplash.splash-hide {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(0.96); opacity: 0.45; }
+      50% { transform: scale(1.12); opacity: 0.9; }
+    }
+    .splash-ring {
+      animation: pulseRing 2.6s ease-in-out infinite;
+    }
+    @keyframes barFill {
+      0% { width: 8%; }
+      55% { width: 72%; }
+      100% { width: 100%; }
+    }
+    .splash-bar {
+      animation: barFill 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
-<body class="text-stone-100 pb-28 antialiased">
+<body class="text-stone-100 pb-28 antialiased relative">
+
+  <!-- Ambient Layered Background Orbs -->
+  <div class="ambient-orb w-80 h-80 -top-20 -left-24 bg-amber-500/20"></div>
+  <div class="ambient-orb w-96 h-96 top-1/3 -right-32 bg-orange-600/15" style="animation-delay: -5s;"></div>
+  <div class="ambient-orb w-72 h-72 bottom-10 left-1/4 bg-emerald-500/10" style="animation-delay: -9s;"></div>
+
+  <!-- Big Intro Splash Screen -->
+  <div id="introSplash" class="fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 text-center bg-[#090807] overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(245,158,11,0.28),transparent_58%)]"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(rgba(251,191,36,0.12)_1px,transparent_1px)] [background-size:28px_28px] opacity-50"></div>
+
+    <button onclick="dismissSplash(true)" class="relative z-10 self-end mb-auto mt-2 text-xs font-mono uppercase tracking-wider text-stone-400 hover:text-amber-300 bg-stone-900/80 border border-white/10 px-3.5 py-1.5 rounded-full">
+      Skip →
+    </button>
+
+    <div class="relative z-10 max-w-md w-full flex flex-col items-center space-y-5 my-auto">
+      <div class="relative flex items-center justify-center">
+        <div class="splash-ring absolute w-32 h-32 rounded-full border border-amber-400/40 bg-amber-500/10"></div>
+        <div class="relative w-24 h-24 rounded-3xl bg-gradient-to-br from-amber-400 via-orange-500 to-amber-700 text-stone-950 flex items-center justify-center shadow-2xl shadow-amber-500/30 border border-amber-200/40">
+          <span class="font-display text-4xl font-black tracking-tight">K</span>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <p class="font-mono text-[11px] uppercase tracking-[0.28em] text-amber-300/90 font-bold">Flame-Grilled • Fresh Counter</p>
+        <h1 class="font-display text-4xl sm:text-5xl font-black tracking-tight text-white">Kulathinkara</h1>
+        <p class="text-sm sm:text-base text-stone-300 max-w-sm mx-auto">
+          Al Faham, shawarma, shakes &amp; hot brews—pinned straight to your doorstep.
+        </p>
+      </div>
+
+      <div class="w-full max-w-xs space-y-2 pt-1">
+        <div class="h-1.5 w-full rounded-full bg-stone-800 overflow-hidden border border-white/10">
+          <div class="splash-bar h-full rounded-full bg-gradient-to-r from-amber-400 via-orange-400 to-emerald-400"></div>
+        </div>
+        <p id="splashStatusText" class="font-mono text-[11px] text-stone-400">Warming up the grill...</p>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-2 text-[11px] font-mono text-amber-200/80">
+        <span class="px-3 py-1 rounded-full bg-stone-900/90 border border-white/10">Live Map Pin</span>
+        <span class="px-3 py-1 rounded-full bg-stone-900/90 border border-white/10">Voice Rider Notes</span>
+        <span class="px-3 py-1 rounded-full bg-stone-900/90 border border-white/10">IST Live Tracker</span>
+      </div>
+    </div>
+
+    <div class="mb-auto"></div>
+  </div>
 
   <!-- Invisible reCAPTCHA mount for Firebase Phone Auth -->
   <div id="recaptchaContainer"></div>
+
+  <!-- Offline Banner -->
+  <div id="offlineBanner" class="hidden fixed inset-x-0 bottom-0 z-[90] bg-amber-950/95 border-t border-amber-400/40 text-amber-200 px-4 py-2 text-center text-xs font-semibold">
+    You are currently offline. Cart &amp; menu browsing remain available; live orders will sync on reconnect.
+  </div>
 
   <!-- Toast Host -->
   <div id="toastHost" class="fixed bottom-24 sm:bottom-5 right-4 z-[80] flex flex-col gap-2 pointer-events-none"></div>
@@ -78,7 +175,7 @@
     <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
       <div class="min-w-0">
         <div class="flex items-center gap-1.5 flex-wrap">
-          <h1 class="font-display text-lg sm:text-xl font-extrabold tracking-tight text-amber-300">Kulathinkara</h1>
+          <button onclick="dismissSplash(false)" class="font-display text-lg sm:text-xl font-extrabold tracking-tight text-amber-300 hover:text-amber-200" title="Replay intro">Kulathinkara</button>
           <span id="shopStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-800 text-stone-300">...</span>
           <span id="deliveryStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-800 text-stone-300">...</span>
         </div>
@@ -100,7 +197,7 @@
   </header>
 
   <!-- CUSTOMER VIEW -->
-  <main id="customerView" class="max-w-5xl mx-auto px-4 py-5 space-y-5">
+  <main id="customerView" class="relative z-10 max-w-5xl mx-auto px-4 py-5 space-y-5">
     <section class="surface rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex flex-wrap items-center gap-2">
         <span id="statusNoticeText" class="text-amber-100 font-medium"></span>
@@ -116,7 +213,10 @@
     <section id="customerTracker" class="hidden rounded-2xl border border-emerald-500/40 bg-emerald-950/30 p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
         <span id="trackerLabel" class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Live Order Timeline</span>
-        <span id="trackerOrderId" class="font-mono text-xs text-amber-300 bg-stone-950 px-2.5 py-0.5 rounded-lg"></span>
+        <div class="flex items-center gap-2">
+          <button onclick="copyTrackerId()" class="font-mono text-[11px] text-emerald-200 bg-stone-950/80 border border-white/10 px-2 py-0.5 rounded-lg">Copy ID</button>
+          <span id="trackerOrderId" class="font-mono text-xs text-amber-300 bg-stone-950 px-2.5 py-0.5 rounded-lg"></span>
+        </div>
       </div>
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <p id="trackerStatus" class="text-lg font-extrabold text-white"></p>
@@ -126,21 +226,25 @@
       <div id="trackerSteps" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]"></div>
     </section>
 
-    <section class="relative overflow-hidden rounded-3xl border border-amber-400/25 bg-gradient-to-br from-amber-500/25 via-orange-700/25 to-stone-900 p-6 sm:p-7">
+    <section class="relative overflow-hidden rounded-3xl border border-amber-400/30 bg-gradient-to-br from-amber-500/25 via-orange-700/25 to-stone-950 p-6 sm:p-8 shadow-2xl">
+      <div class="absolute -right-12 -top-12 w-52 h-52 rounded-full bg-amber-400/15 blur-2xl pointer-events-none"></div>
       <p id="bannerMeta" class="font-mono text-[11px] uppercase tracking-wider text-amber-300 font-bold"></p>
-      <h2 id="bannerTitle" class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1.5"></h2>
-      <p id="bannerSub" class="text-sm text-stone-200 mt-1.5 max-w-2xl"></p>
-      <div id="bannerDots" class="flex gap-1.5 mt-4"></div>
+      <h2 id="bannerTitle" class="font-display text-2xl sm:text-4xl font-extrabold text-white mt-1.5"></h2>
+      <p id="bannerSub" class="text-sm text-stone-200 mt-2 max-w-2xl"></p>
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-5">
+        <div id="bannerDots" class="flex gap-1.5"></div>
+        <button onclick="openCart()" class="text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-stone-950 px-4 py-2 rounded-xl">Order Now →</button>
+      </div>
     </section>
 
     <section class="space-y-3">
       <div class="flex flex-col sm:flex-row gap-2.5">
         <div class="relative flex-1">
           <input id="searchInput" type="text" oninput="renderProducts()" placeholder="Search menu..."
-            class="w-full rounded-xl bg-stone-900 border border-white/10 px-4 py-2.5 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            class="w-full rounded-xl bg-stone-900/90 border border-white/10 px-4 py-2.5 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
           <button onclick="clearSearch()" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-white text-xs font-bold">✕</button>
         </div>
-        <select id="sortSelect" onchange="renderProducts()" class="rounded-xl bg-stone-900 border border-white/10 px-3.5 py-2.5 text-sm text-stone-200">
+        <select id="sortSelect" onchange="renderProducts()" class="rounded-xl bg-stone-900/90 border border-white/10 px-3.5 py-2.5 text-sm text-stone-200">
           <option value="default">Featured</option>
           <option value="price-asc">Price: Low → High</option>
           <option value="price-desc">Price: High → Low</option>
@@ -155,7 +259,10 @@
     <section class="surface rounded-2xl p-4 space-y-2.5">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold text-amber-300">Recent Orders</h3>
-        <button onclick="openCart()" class="text-xs font-semibold text-emerald-300 hover:underline">Open Cart</button>
+        <div class="flex items-center gap-3">
+          <button onclick="clearOrderHistory()" class="text-[11px] text-stone-400 hover:text-rose-300">Clear</button>
+          <button onclick="openCart()" class="text-xs font-semibold text-emerald-300 hover:underline">Open Cart</button>
+        </div>
       </div>
       <div id="customerOrderHistory" class="space-y-2 text-xs"></div>
     </section>
@@ -170,7 +277,7 @@
   </div>
 
   <!-- STAFF / DEV VIEW -->
-  <main id="adminView" class="hidden max-w-5xl mx-auto px-4 py-5 space-y-5">
+  <main id="adminView" class="hidden relative z-10 max-w-5xl mx-auto px-4 py-5 space-y-5">
     <section class="surface rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -243,6 +350,7 @@
           <p id="shopLocationDisplay" class="text-[11px] font-mono text-stone-400"></p>
         </div>
         <div class="flex gap-2">
+          <button onclick="dismissSplash(false)" class="bg-amber-400/20 text-amber-200 border border-amber-400/40 text-xs font-bold px-3 py-1.5 rounded-xl">Replay Intro</button>
           <button onclick="setShopLocationFromGPS()" class="bg-sky-400 text-stone-950 text-xs font-bold px-3 py-1.5 rounded-xl">Use My GPS</button>
           <button onclick="executeCommand('/help')" class="bg-stone-800 text-emerald-300 text-xs font-mono px-3 py-1.5 rounded-xl border border-white/10">/help</button>
         </div>
@@ -347,13 +455,16 @@
           <h2 class="text-base font-bold text-amber-300">Live Orders</h2>
           <span id="liveBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-stone-800 text-stone-300">Connecting...</span>
         </div>
-        <div class="flex gap-1.5 text-xs">
+        <div class="flex flex-wrap gap-1.5 text-xs">
           <button onclick="setOrderFilter('all')" data-filter="all" class="order-filter-btn px-2.5 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold">All</button>
           <button onclick="setOrderFilter('Pending')" data-filter="Pending" class="order-filter-btn px-2.5 py-1 rounded-lg bg-stone-800 text-stone-300">Pending</button>
           <button onclick="setOrderFilter('active')" data-filter="active" class="order-filter-btn px-2.5 py-1 rounded-lg bg-stone-800 text-stone-300">Active</button>
           <button onclick="setOrderFilter('Cancelled')" data-filter="Cancelled" class="order-filter-btn px-2.5 py-1 rounded-lg bg-stone-800 text-stone-300">Cancelled</button>
+          <button onclick="exportOrdersCSV()" class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold">CSV</button>
         </div>
       </div>
+      <input id="orderSearchInput" type="text" oninput="orderPage=1;renderOrdersList()" placeholder="Search orders by ID, name, phone, or item..."
+        class="w-full rounded-xl bg-stone-950 border border-white/10 px-3.5 py-2 text-xs" />
       <div id="adminOrderList" class="space-y-3"></div>
       <div id="orderPaginationBar" class="hidden flex items-center justify-between pt-2 text-xs">
         <button id="prevOrderPageBtn" onclick="prevOrderPage()" class="bg-stone-800 hover:bg-stone-700 disabled:opacity-40 px-3 py-1.5 rounded-xl border border-white/10 font-bold">Prev</button>
@@ -363,7 +474,12 @@
     </section>
 
     <section class="surface rounded-2xl p-4 space-y-4">
-      <h2 class="text-base font-bold text-amber-300">Menu, Price &amp; Stock</h2>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-base font-bold text-amber-300">Menu, Price &amp; Stock</h2>
+        <div class="flex gap-2 text-xs">
+          <button onclick="restockAllProducts()" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold px-3 py-1.5 rounded-xl">Restock All</button>
+        </div>
+      </div>
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
         <input id="newProdName" type="text" placeholder="Item name" class="rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-sm" />
         <input id="newProdPrice" type="number" placeholder="Price ₹" class="rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-sm font-mono" />
@@ -468,8 +584,13 @@
         <input id="custPhone" type="tel" placeholder="Phone Number" class="w-full rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-sm" />
         <input id="custAddress" type="text" placeholder="House / Gate / Landmark (optional if pin set)" class="w-full rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-sm" />
 
-        <!-- Text Note + Voice Note for Rider -->
+        <!-- Quick Rider Note Chips + Text Note + Voice Note -->
         <div class="bg-stone-950 border border-white/10 rounded-xl p-2.5 space-y-2">
+          <div class="flex flex-wrap gap-1">
+            <button type="button" onclick="appendNoteChip('Call on arrival')" class="text-[10px] bg-stone-900 hover:bg-stone-800 border border-white/10 text-amber-200 px-2 py-0.5 rounded-md">Call on arrival</button>
+            <button type="button" onclick="appendNoteChip('Leave at gate')" class="text-[10px] bg-stone-900 hover:bg-stone-800 border border-white/10 text-amber-200 px-2 py-0.5 rounded-md">Leave at gate</button>
+            <button type="button" onclick="appendNoteChip('Extra chutney/sauce')" class="text-[10px] bg-stone-900 hover:bg-stone-800 border border-white/10 text-amber-200 px-2 py-0.5 rounded-md">Extra sauce</button>
+          </div>
           <input id="custNotes" type="text" placeholder="Text note for rider (e.g. blue gate, call on arrival)" class="w-full rounded-lg bg-stone-900 border border-white/10 px-3 py-1.5 text-xs" />
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
@@ -507,6 +628,26 @@
   <script>
     const VAPID_PUBLIC_KEY = "BPnxdwjYWxeEMJdCnvEt4vO9a8-2ZM7MiEqa9vqmUL-clbES2Rp5zd3sNflGO7bZGpliF2gTPLX-Yq9dtdGkgeM";
     const ORDERS_PER_PAGE = 5;
+
+    // ======= INTRO SPLASH & NETWORK =======
+    let splashTimer = null;
+    function dismissSplash(instant = false) {
+      const el = document.getElementById("introSplash");
+      if (!el) return;
+      if (splashTimer) { clearTimeout(splashTimer); splashTimer = null; }
+      el.classList.remove("splash-hide", "hidden");
+      if (instant) {
+        el.classList.add("hidden");
+        return;
+      }
+      requestAnimationFrame(() => el.classList.add("splash-hide"));
+      setTimeout(() => el.classList.add("hidden"), 650);
+    }
+    function syncNetworkBanner() {
+      document.getElementById("offlineBanner")?.classList.toggle("hidden", navigator.onLine);
+    }
+    window.addEventListener("online", () => { syncNetworkBanner(); showToast("Back online.", "emerald"); });
+    window.addEventListener("offline", syncNetworkBanner);
 
     // ======= ENGLISH VOICE ASSISTANT =======
     let voiceAssistantEnabled = localStorage.getItem("kc_voice_enabled") !== "false";
@@ -827,8 +968,12 @@
       return { distanceKm: km, fee: Math.round(shopConfig.baseFee + km * shopConfig.perKmFee), isFree: false, outOfRange, belowMinimum };
     }
 
-    // ======= VOICE NOTE RECORDER =======
+    // ======= VOICE NOTE RECORDER & CHIPS =======
     let mediaRecorder = null, recordedChunks = [], voiceNoteDataUrl = null;
+    function appendNoteChip(text) {
+      const cur = custNotes.value.trim();
+      custNotes.value = cur ? `${cur} • ${text}` : text;
+    }
     async function toggleVoiceRecording() {
       if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); return; }
       if (!navigator.mediaDevices?.getUserMedia) return showToast("Mic not supported on this browser.", "rose");
@@ -951,7 +1096,6 @@
           }
         } catch (_) {}
 
-        // Auto-promote to staff if signed-in phone number is on settings/staffAllowlist
         if (!isStaff && userPhoneNorm && await isPhoneAllowlisted(userPhoneNorm)) {
           role = "staff";
           isStaff = true;
@@ -1106,7 +1250,9 @@
       placeOrderBtn.disabled = !!err;
     }
     function renderCustomerHistory() { customerOrderHistory.innerHTML = customerOrderHistory.map(h => `<div class="flex items-center justify-between bg-stone-950 border border-white/10 rounded-xl px-3 py-2"><div><span class="font-mono text-amber-300 font-bold">${h.orderId}</span> • <span class="font-mono">₹${h.total}</span></div><button onclick='reorderItems(${JSON.stringify(h.items)})' class="bg-amber-400 text-stone-950 font-bold px-2.5 py-1 rounded-lg">Reorder</button></div>`).join("") || `<p class="text-stone-500">No recent orders.</p>`; }
+    function clearOrderHistory() { customerOrderHistory = []; saveLocal(); renderCustomerHistory(); showToast("History cleared.", "amber"); }
     function reorderItems(items) { cart = items.map(i => ({ ...i })); saveLocal(); updateCartBadge(); openCart(); }
+    function copyTrackerId() { const id = trackerOrderId.textContent?.trim(); if (id) { navigator.clipboard?.writeText(id); showToast(`Copied ${id}`, "emerald"); } }
 
     // Place Order & Tracker
     async function placeOrder() {
@@ -1163,6 +1309,17 @@
       });
     }
     function renderStats() { statOrdersCount.textContent = orders.length; statPendingCount.textContent = orders.filter(o => o.status === "Pending").length; statDeliveredCount.textContent = orders.filter(o => o.status === "Delivered").length; statCancelledCount.textContent = orders.filter(o => o.status === "Cancelled").length; statRevenue.textContent = "₹" + orders.filter(o => o.status !== "Cancelled").reduce((s, o) => s + (o.total || 0), 0); }
+    function exportOrdersCSV() {
+      if (!currentUser?.isStaff || !orders.length) return showToast("No orders to export.", "amber");
+      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const rows = [["OrderID", "Name", "Phone", "Status", "Payment", "Total", "Time", "Items"].map(esc).join(",")];
+      orders.forEach(o => rows.push([o.orderId, o.name, o.phone, o.status, o.payment, o.total, o.time, (o.items || []).map(i => `${i.name} x${i.qty}`).join("; ")].map(esc).join(",")));
+      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `kulathinkara-orders-${Date.now()}.csv`; a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV exported.", "emerald");
+    }
     function toggleStockInfoPanel() { stockInfoPanel.classList.toggle("hidden"); if (!stockInfoPanel.classList.contains("hidden")) renderStockInfoPanel(); }
     function renderStockInfoPanel() {
       const avail = products.filter(p => p.inStock), sold = products.filter(p => !p.inStock);
@@ -1193,16 +1350,14 @@
     }
     function addProduct() { if (!currentUser?.isStaff) return; const name = newProdName.value.trim(), price = +newProdPrice.value, category = newProdCat.value.trim() || "Special Additions"; if (!name || !price) return; products.unshift({ id: Date.now(), name, price, category, inStock: true }); saveLocal(); [newProdName, newProdPrice, newProdCat].forEach(i => (i.value = "")); renderAdmin(); }
     function toggleStock(id) { if (!currentUser?.isStaff) return; const p = products.find(x => x.id === id); if (p) p.inStock = !p.inStock; saveLocal(); renderAdmin(); }
+    function restockAllProducts() { if (!currentUser?.isStaff) return; products = products.map(p => ({ ...p, inStock: true })); saveLocal(); renderAdmin(); renderProducts(); showToast("All items restocked.", "emerald"); }
     function deleteProduct(id) { if (!currentUser?.isStaff) return; products = products.filter(x => x.id !== id); saveLocal(); renderAdmin(); }
-		
+
     async function deleteOrder(docId, orderIdLabel) {
       if (!currentUser?.isStaff) return;
       if (!confirm(`Permanently delete order ${orderIdLabel || docId}?`)) return;
       try {
-        if (activeAlarmOrder?.docId === docId) {
-          stopAlarm();
-      stopOrderVoice();
-        }
+        if (activeAlarmOrder?.docId === docId) { stopAlarm(); stopOrderVoice(); }
         await db.collection("orders").doc(docId).delete();
         showToast(`Deleted ${orderIdLabel || "order"}`, "amber");
       } catch (e) {
@@ -1217,7 +1372,14 @@
         adminOrderList.innerHTML = `<p class="text-sm text-stone-400">Sign in to view live orders.</p>`;
         return;
       }
-      const filtered = orders.filter(o => orderFilter === "all" ? true : orderFilter === "active" ? (o.status === "Preparing" || o.status === "Out for Delivery") : o.status === orderFilter);
+      const q = (document.getElementById("orderSearchInput")?.value || "").trim().toLowerCase();
+      const filtered = orders.filter(o => {
+        const matchFilter = orderFilter === "all" ? true : orderFilter === "active" ? (o.status === "Preparing" || o.status === "Out for Delivery") : o.status === orderFilter;
+        if (!matchFilter) return false;
+        if (!q) return true;
+        const hay = `${o.orderId || ""} ${o.name || ""} ${o.phone || ""} ${(o.items || []).map(i => i.name).join(" ")}`.toLowerCase();
+        return hay.includes(q);
+      });
       const totalPages = Math.max(1, Math.ceil(filtered.length / ORDERS_PER_PAGE));
       if (orderPage > totalPages) orderPage = totalPages;
       const start = (orderPage - 1) * ORDERS_PER_PAGE;
@@ -1243,7 +1405,7 @@
             </div>
           </div>
           <p class="text-xs text-stone-400">${o.phone} • ${o.address} • ${o.payment}</p>
-          <p class="text-xs">${o.items.map(i => `${i.name} × ${i.qty}`).join(", ")}</p>
+          <p class="text-xs">${(o.items || []).map(i => `${i.name} × ${i.qty}`).join(", ")}</p>
           ${o.notes ? `<p class="text-xs text-amber-200">Note: ${o.notes}</p>` : ""}
           ${o.voiceNote ? `<audio controls src="${o.voiceNote}" class="w-full h-8"></audio>` : ""}
           <div class="flex flex-wrap gap-2 pt-1 items-center">
@@ -1253,6 +1415,7 @@
             <input id="eta-${o.docId}" value="${o.eta || ""}" placeholder="ETA" class="text-xs font-mono bg-stone-900 border border-white/10 rounded-lg px-2 py-1 w-20" />
             <select onchange="updateOrderStatus('${o.docId}', this.value)" class="text-xs bg-stone-900 border border-white/10 rounded-lg px-2 py-1">${["Pending","Preparing","Out for Delivery","Delivered","Cancelled"].map(s => `<option value="${s}" ${o.status===s?"selected":""}>${s}</option>`).join("")}</select>
             ${o.status !== "Cancelled" ? `<button onclick="openCancelModal('${o.docId}')" class="text-xs bg-rose-950 border border-rose-700 text-rose-200 px-2.5 py-1 rounded-lg">Cancel</button>` : ""}
+            <button onclick="deleteOrder('${o.docId}', '${o.orderId}')" class="text-xs bg-stone-900 hover:bg-rose-950 border border-rose-700/60 text-rose-300 px-2.5 py-1 rounded-lg">Delete</button>
           </div>
         </div>`;
       }).join("") || `<p class="text-sm text-stone-400">No orders.</p>`;
@@ -1267,7 +1430,10 @@
     function renderAllCustomer() { renderBanner(); renderCategories(); renderProducts(); updateCartBadge(); syncAllDynamicCopy(); renderCustomerHistory(); }
     if (new URLSearchParams(location.search).get("view") === "admin") setViewAdmin(true);
     voiceToggleBtn.classList.toggle("opacity-50", !voiceAssistantEnabled);
+    syncNetworkBanner();
     renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
+    setTimeout(() => { const t = document.getElementById("splashStatusText"); if (t) t.textContent = "Syncing live menu & hours..."; }, 700);
+    splashTimer = setTimeout(() => dismissSplash(false), 1850);
     setInterval(() => { syncAllDynamicCopy(); if (!isAdmin) renderProducts(); }, 30000);
   </script>
 </body>

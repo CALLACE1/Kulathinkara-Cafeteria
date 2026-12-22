@@ -51,6 +51,9 @@
 </head>
 <body class="text-stone-100 pb-28 antialiased">
 
+  <!-- Invisible reCAPTCHA mount for Firebase Phone Auth -->
+  <div id="recaptchaContainer"></div>
+
   <!-- Toast Host -->
   <div id="toastHost" class="fixed bottom-24 sm:bottom-5 right-4 z-[80] flex flex-col gap-2 pointer-events-none"></div>
 
@@ -101,7 +104,7 @@
     <section class="surface rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex flex-wrap items-center gap-2">
         <span id="statusNoticeText" class="text-amber-100 font-medium"></span>
-        <span id="offerStripBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold"></span>
+        <span id="offerStripBadge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold"></span>
       </div>
       <div class="flex items-center gap-2">
         <a id="callStaffBtn" href="#" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-bold px-2.5 py-1 rounded-lg">📞 Call</a>
@@ -171,18 +174,29 @@
     <section class="surface rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300">Account</h2>
-          <p id="authStatus" class="text-xs text-stone-400">Sign in with Staff or Dev credentials.</p>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300">Phone Login</h2>
+          <p id="authStatus" class="text-xs text-stone-400">Sign in with your mobile number via SMS OTP.</p>
         </div>
         <div class="flex gap-2">
           <button id="copyUidBtn" onclick="copyCurrentUid()" class="hidden text-xs font-mono bg-stone-800 px-3 py-1.5 rounded-xl border border-white/10 text-amber-200">Copy UID</button>
           <button id="logoutBtn" onclick="logoutStaff()" class="hidden text-xs font-semibold bg-stone-800 px-3 py-1.5 rounded-xl">Logout</button>
         </div>
       </div>
-      <div id="loginBox" class="flex flex-wrap gap-2">
-        <input id="loginEmail" type="email" placeholder="Email" class="flex-1 min-w-[180px] rounded-xl bg-stone-950 border border-white/10 px-3.5 py-2 text-sm" />
-        <input id="loginPassword" type="password" placeholder="Password" onkeydown="if(event.key==='Enter') loginStaff()" class="w-44 rounded-xl bg-stone-950 border border-white/10 px-3.5 py-2 text-sm" />
-        <button onclick="loginStaff()" class="bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-sm px-5 py-2 rounded-xl">Sign In</button>
+
+      <div id="loginBox" class="space-y-2">
+        <div id="phoneStepRow" class="flex flex-wrap gap-2">
+          <input id="loginPhone" type="tel" placeholder="Mobile number (e.g. 9876543210 or +919876543210)"
+            onkeydown="if(event.key==='Enter') sendPhoneOtp()"
+            class="flex-1 min-w-[220px] rounded-xl bg-stone-950 border border-white/10 px-3.5 py-2 text-sm font-mono" />
+          <button id="sendOtpBtn" onclick="sendPhoneOtp()" class="bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-sm px-5 py-2 rounded-xl">Send OTP</button>
+        </div>
+        <div id="otpStepRow" class="hidden flex flex-wrap gap-2">
+          <input id="loginOtp" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit OTP"
+            onkeydown="if(event.key==='Enter') verifyPhoneOtp()"
+            class="w-44 rounded-xl bg-stone-950 border border-white/10 px-3.5 py-2 text-sm font-mono tracking-widest" />
+          <button onclick="verifyPhoneOtp()" class="bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-extrabold text-sm px-5 py-2 rounded-xl">Verify &amp; Sign In</button>
+          <button onclick="resetPhoneLogin()" class="bg-stone-800 text-stone-300 text-xs font-semibold px-3.5 py-2 rounded-xl border border-white/10">Change Number</button>
+        </div>
       </div>
     </section>
 
@@ -269,22 +283,38 @@
         </div>
 
         <div class="bg-stone-950 rounded-xl p-3 border border-white/10 space-y-2">
-          <p class="font-semibold text-amber-200">Banner Offer &amp; Coupon</p>
+          <p class="font-semibold text-amber-200">Staff Phone Allowlist (Auto-Staff on Login)</p>
           <div class="flex gap-2">
-            <input id="cfgPromoTitle" type="text" placeholder="Offer Title" class="flex-1 bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5" />
-            <button onclick="savePromoButtons()" class="bg-emerald-400 text-stone-950 font-bold px-3 py-1.5 rounded-lg">Banner</button>
+            <input id="cfgAllowStaffPhone" type="tel" placeholder="e.g. 9876543210 or +919876543210"
+              onkeydown="if(event.key==='Enter') addStaffPhoneButton()"
+              class="flex-1 bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
+            <button onclick="addStaffPhoneButton()" class="bg-emerald-400 text-stone-950 font-bold px-3 py-1.5 rounded-lg">Add Staff</button>
           </div>
-          <input id="cfgPromoSub" type="text" placeholder="Offer Subtitle" class="w-full bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5" />
+          <div id="staffAllowlistChips" class="flex flex-wrap gap-1.5 pt-1"></div>
+        </div>
+
+        <div class="bg-stone-950 rounded-xl p-3 border border-white/10 space-y-2 md:col-span-2">
+          <p class="font-semibold text-amber-200">Banner Offer &amp; Coupon</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="flex gap-2">
+              <input id="cfgPromoTitle" type="text" placeholder="Offer Title" class="flex-1 bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5" />
+              <button onclick="savePromoButtons()" class="bg-emerald-400 text-stone-950 font-bold px-3 py-1.5 rounded-lg">Banner</button>
+            </div>
+            <input id="cfgPromoSub" type="text" placeholder="Offer Subtitle" class="w-full bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5" />
+          </div>
           <div class="flex gap-2">
             <input id="cfgCouponCode" type="text" placeholder="CODE" class="flex-1 bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono uppercase" />
-            <input id="cfgCouponOff" type="number" placeholder="₹ Off" class="w-20 bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
+            <input id="cfgCouponOff" type="number" placeholder="₹ Off" class="w-24 bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
             <button onclick="saveCouponButtons()" class="bg-emerald-400 text-stone-950 font-bold px-3 py-1.5 rounded-lg">Save</button>
+            <button onclick="clearCouponsButton()" class="bg-rose-950 border border-rose-700 text-rose-200 font-bold px-3 py-1.5 rounded-lg">Clear</button>
           </div>
         </div>
       </div>
 
       <div class="flex gap-2">
-        <input id="devCmdInput" type="text" placeholder="Optional /command..." onkeydown="if(event.key==='Enter') executeCommand()" class="flex-1 rounded-xl bg-stone-950 border border-white/10 px-3.5 py-2 text-xs font-mono text-emerald-300" />
+        <input id="devCmdInput" type="text" placeholder="Command e.g. /addstaff 9876543210, /removestaff 9876543210, /liststaff..."
+          onkeydown="if(event.key==='Enter') executeCommand()"
+          class="flex-1 rounded-xl bg-stone-950 border border-white/10 px-3.5 py-2 text-xs font-mono text-emerald-300" />
         <button onclick="executeCommand()" class="bg-stone-800 hover:bg-stone-700 text-emerald-300 font-bold text-xs px-4 py-2 rounded-xl border border-white/10">Run</button>
       </div>
       <pre id="devConsoleLog" class="bg-black/80 border border-white/10 rounded-xl p-3 h-28 overflow-y-auto font-mono text-[11px] text-emerald-300"></pre>
@@ -325,6 +355,11 @@
         </div>
       </div>
       <div id="adminOrderList" class="space-y-3"></div>
+      <div id="orderPaginationBar" class="hidden flex items-center justify-between pt-2 text-xs">
+        <button id="prevOrderPageBtn" onclick="prevOrderPage()" class="bg-stone-800 hover:bg-stone-700 disabled:opacity-40 px-3 py-1.5 rounded-xl border border-white/10 font-bold">Prev</button>
+        <span id="orderPageInfo" class="font-mono text-stone-400">Page 1 of 1</span>
+        <button id="nextOrderPageBtn" onclick="nextOrderPage()" class="bg-stone-800 hover:bg-stone-700 disabled:opacity-40 px-3 py-1.5 rounded-xl border border-white/10 font-bold">Next</button>
+      </div>
     </section>
 
     <section class="surface rounded-2xl p-4 space-y-4">
@@ -471,6 +506,7 @@
 
   <script>
     const VAPID_PUBLIC_KEY = "BPnxdwjYWxeEMJdCnvEt4vO9a8-2ZM7MiEqa9vqmUL-clbES2Rp5zd3sNflGO7bZGpliF2gTPLX-Yq9dtdGkgeM";
+    const ORDERS_PER_PAGE = 5;
 
     // ======= ENGLISH VOICE ASSISTANT =======
     let voiceAssistantEnabled = localStorage.getItem("kc_voice_enabled") !== "false";
@@ -550,10 +586,13 @@
       coupons: {}, customBanner: null
     };
     let shopConfig = { ...defaultShopConfig, ...(JSON.parse(localStorage.getItem("kc_shop_config")) || {}) };
+    shopConfig.coupons = {};
+    let allowedStaffPhones = [];
+    let allowlistUnsubscribe = null;
     let customerCoords = null, activeCustomerOrderId = localStorage.getItem("kc_last_order_doc") || null;
     let customerOrderHistory = JSON.parse(localStorage.getItem("kc_order_history")) || [];
     let favorites = new Set(JSON.parse(localStorage.getItem("kc_favorites")) || []);
-    let appliedCoupon = null, pendingCancelDocId = null, pendingPriceProductId = null, orderFilter = "all", staffOnShift = false;
+    let appliedCoupon = null, pendingCancelDocId = null, pendingPriceProductId = null, orderFilter = "all", orderPage = 1, staffOnShift = false;
 
     function normalizePhone(raw) {
       const digits = String(raw || "").replace(/\D/g, "");
@@ -624,7 +663,9 @@
       delPill.textContent = sched.deliveryOpen ? "DELIVERY ON" : "DELIVERY OFF";
       delPill.className = sched.deliveryOpen ? "text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-700" : "text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-800 text-stone-400";
       document.getElementById("statusNoticeText").textContent = !sched.shopOpen ? `Closed • Opens ${dLabel} IST` : (!sched.deliveryOpen ? `Counter open • Delivery ${bLabel}–${cLabel} IST` : `Delivery active • Min ₹${minOrder} • Free ≥ ₹${freeMin}`);
-      document.getElementById("offerStripBadge").textContent = coupons || `Free ≥ ₹${freeMin}`;
+      const offerBadge = document.getElementById("offerStripBadge");
+      if (coupons) { offerBadge.textContent = coupons; offerBadge.classList.remove("hidden"); }
+      else { offerBadge.textContent = ""; offerBadge.classList.add("hidden"); }
       document.getElementById("bannerMeta").textContent = `Min ₹${minOrder} • Free ≥ ₹${freeMin} • Max ${maxKm} km • ${bLabel}–${cLabel} IST`;
       document.getElementById("cartLocTitle").textContent = `Map Pin (Max ${maxKm} km)`;
       document.getElementById("overrideStatusText").textContent = `Shop: ${sched.shopModeLabel}`;
@@ -644,10 +685,80 @@
     async function saveContactButtons() { if (!currentUser?.isStaff) return; shopConfig.staffPhone = cfgStaffPhone.value.trim(); shopConfig.staffWhatsapp = cfgStaffWa.value.trim() || shopConfig.staffPhone; await saveShopConfig(); showToast("Contact numbers saved.", "emerald"); }
     async function savePromoButtons() { if (!currentUser?.isStaff) return; shopConfig.customBanner = { title: cfgPromoTitle.value.trim() || "Special Offer", sub: cfgPromoSub.value.trim() || "" }; await saveShopConfig(); showToast("Banner updated.", "emerald"); }
     async function saveCouponButtons() { if (!currentUser?.isStaff) return; const code = cfgCouponCode.value.trim().toUpperCase(), off = +cfgCouponOff.value; if (!code || !off) return; shopConfig.coupons = { ...(shopConfig.coupons || {}), [code]: off }; await saveShopConfig(); showToast(`Saved ${code}`, "emerald"); }
-    function loadShopConfigFromFirestore() { if (!db) return; db.collection("settings").doc("shop").onSnapshot(d => { if (d.exists) { shopConfig = { ...defaultShopConfig, ...d.data() }; localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig)); syncAllDynamicCopy(); renderBanner(); renderProducts(); renderCart(); } }); }
+    async function clearCouponsButton() {
+      if (!currentUser?.isStaff) return;
+      shopConfig.coupons = {};
+      appliedCoupon = null;
+      localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
+      if (db) await db.collection("settings").doc("shop").set({ coupons: firebase.firestore.FieldValue.delete() }, { merge: true }).catch(() => {});
+      syncAllDynamicCopy(); renderCart();
+      showToast("Coupons cleared.", "emerald");
+    }
+    function loadShopConfigFromFirestore() { if (!db) return; db.collection("settings").doc("shop").onSnapshot(d => { if (d.exists) { shopConfig = { ...defaultShopConfig, ...d.data(), coupons: d.data().coupons || {} }; localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig)); syncAllDynamicCopy(); renderBanner(); renderProducts(); renderCart(); } }); }
     async function setShopOverride(mode) { if (!currentUser?.isStaff) return; shopConfig.openMode = mode; await saveShopConfig(); }
     async function setDeliveryOverride(mode) { if (!currentUser?.isStaff) return; shopConfig.deliveryMode = mode; await saveShopConfig(); }
     function setShopLocationFromGPS() { if (!currentUser?.isStaff || !navigator.geolocation) return; navigator.geolocation.getCurrentPosition(pos => { shopConfig.lat = pos.coords.latitude; shopConfig.lng = pos.coords.longitude; saveShopConfig(); }); }
+
+    // ======= STAFF PHONE ALLOWLIST =======
+    function renderAllowlistChips() {
+      const box = document.getElementById("staffAllowlistChips");
+      if (!box) return;
+      if (!allowedStaffPhones.length) {
+        box.innerHTML = `<span class="text-[11px] text-stone-500">No allowlisted staff phones yet.</span>`;
+        return;
+      }
+      box.innerHTML = allowedStaffPhones.map(p => `
+        <span class="inline-flex items-center gap-1.5 bg-stone-900 border border-emerald-500/30 text-emerald-200 font-mono text-[11px] px-2.5 py-1 rounded-lg">
+          +${p}
+          <button onclick="removeStaffPhone('${p}')" class="text-rose-400 hover:text-rose-200 font-bold" title="Remove">✕</button>
+        </span>
+      `).join("");
+    }
+    function attachAllowlistListener() {
+      if (allowlistUnsubscribe) { allowlistUnsubscribe(); allowlistUnsubscribe = null; }
+      if (!db || !currentUser?.isStaff) { allowedStaffPhones = []; renderAllowlistChips(); return; }
+      allowlistUnsubscribe = db.collection("settings").doc("staffAllowlist").onSnapshot(d => {
+        allowedStaffPhones = (d.exists && Array.isArray(d.data().phones)) ? d.data().phones.map(normalizePhone).filter(Boolean) : [];
+        renderAllowlistChips();
+      }, () => {});
+    }
+    async function addStaffPhone(rawPhone) {
+      if (currentUser?.role !== "dev") return showToast("Dev role required.", "rose");
+      const norm = normalizePhone(rawPhone);
+      if (norm.length < 10) return showToast("Enter a valid mobile number.", "rose");
+      const next = [...new Set([...allowedStaffPhones, norm])];
+      await db.collection("settings").doc("staffAllowlist").set({ phones: next, updatedAt: Date.now() }, { merge: true });
+      allowedStaffPhones = next;
+      renderAllowlistChips();
+      devLog(`Allowlisted staff phone: +${norm}`);
+      showToast(`Added +${norm} as staff`, "emerald");
+    }
+    async function removeStaffPhone(rawPhone) {
+      if (currentUser?.role !== "dev") return showToast("Dev role required.", "rose");
+      const norm = normalizePhone(rawPhone);
+      const next = allowedStaffPhones.filter(p => p !== norm);
+      await db.collection("settings").doc("staffAllowlist").set({ phones: next, updatedAt: Date.now() }, { merge: true });
+      allowedStaffPhones = next;
+      renderAllowlistChips();
+      devLog(`Removed staff phone: +${norm}`);
+      showToast(`Removed +${norm}`, "amber");
+    }
+    async function addStaffPhoneButton() {
+      const inp = document.getElementById("cfgAllowStaffPhone");
+      await addStaffPhone(inp?.value || "");
+      if (inp) inp.value = "";
+    }
+    async function isPhoneAllowlisted(rawPhone) {
+      const norm = normalizePhone(rawPhone);
+      if (!norm || !db) return false;
+      try {
+        const d = await db.collection("settings").doc("staffAllowlist").get();
+        const phones = (d.exists && Array.isArray(d.data().phones)) ? d.data().phones.map(normalizePhone) : [];
+        return phones.includes(norm);
+      } catch (_) {
+        return false;
+      }
+    }
 
     // ======= LEAFLET MAP PICKER =======
     let leafletMap = null, leafletMarker = null, tempPickedCoords = null;
@@ -753,8 +864,8 @@
       voiceNoteStatus.textContent = "No voice note";
     }
 
-    // Auth & Shift
-    let currentUser = null, ordersUnsubscribe = null, customerTrackerUnsubscribe = null;
+    // ======= PHONE OTP AUTH & SHIFT =======
+    let currentUser = null, ordersUnsubscribe = null, customerTrackerUnsubscribe = null, recaptchaVerifier = null, confirmationResult = null;
     function devLog(msg) { const b = document.getElementById("devConsoleLog"); if (b) { b.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`; b.scrollTop = b.scrollHeight; } }
     function copyCurrentUid() { if (currentUser?.uid) { navigator.clipboard?.writeText(currentUser.uid); showToast("UID copied.", "emerald"); } }
     function renderShiftUI() {
@@ -770,15 +881,91 @@
       if (db) await db.collection("staffUsers").doc(currentUser.uid).set({ onShift: staffOnShift, shiftUpdatedAt: Date.now() }, { merge: true });
       showToast(active ? "Shift started." : "Shift ended.", active ? "emerald" : "amber");
     }
+    function ensureRecaptcha() {
+      if (!auth) return null;
+      if (!recaptchaVerifier) {
+        recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptchaContainer", { size: "invisible" });
+      }
+      return recaptchaVerifier;
+    }
+    async function sendPhoneOtp() {
+      const raw = (loginPhone.value || "").trim();
+      const norm = normalizePhone(raw);
+      if (norm.length < 10) return showToast("Enter a valid mobile number.", "rose");
+      const e164 = `+${norm}`;
+      try {
+        sendOtpBtn.disabled = true;
+        const verifier = ensureRecaptcha();
+        confirmationResult = await auth.signInWithPhoneNumber(e164, verifier);
+        phoneStepRow.classList.add("hidden");
+        otpStepRow.classList.remove("hidden");
+        showToast(`OTP sent to ${e164}`, "emerald");
+      } catch (e) {
+        if (recaptchaVerifier) { recaptchaVerifier.clear(); recaptchaVerifier = null; }
+        showToast(e.message || "OTP send failed", "rose");
+      } finally {
+        sendOtpBtn.disabled = false;
+      }
+    }
+    async function verifyPhoneOtp() {
+      const code = (loginOtp.value || "").trim();
+      if (!confirmationResult || code.length < 6) return showToast("Enter the 6-digit OTP.", "rose");
+      try {
+        await confirmationResult.confirm(code);
+        loginOtp.value = "";
+        resetPhoneLogin();
+        showToast("Signed in.", "emerald");
+      } catch (e) {
+        showToast(e.message || "Invalid OTP", "rose");
+      }
+    }
+    function resetPhoneLogin() {
+      confirmationResult = null;
+      otpStepRow.classList.add("hidden");
+      phoneStepRow.classList.remove("hidden");
+    }
+
     async function initAuthAndListeners() {
       if (!auth || !db) return;
       auth.onAuthStateChanged(async user => {
-        if (!user) { currentUser = null; staffOnShift = false; renderShiftUI(); detachOrderListeners(); updateAuthUI(); try { await auth.signInAnonymously(); } catch (_) {} return; }
-        if (user.isAnonymous) { currentUser = { uid: user.uid, role: "customer", isStaff: false }; staffOnShift = false; renderShiftUI(); updateAuthUI(); attachCustomerOrderTracker(); return; }
+        if (!user) {
+          currentUser = null; staffOnShift = false; renderShiftUI();
+          detachOrderListeners(); attachAllowlistListener(); updateAuthUI();
+          try { await auth.signInAnonymously(); } catch (_) {}
+          return;
+        }
+        if (user.isAnonymous) {
+          currentUser = { uid: user.uid, role: "customer", isStaff: false };
+          staffOnShift = false; renderShiftUI(); attachAllowlistListener(); updateAuthUI();
+          attachCustomerOrderTracker();
+          return;
+        }
         let role = "customer", isStaff = false;
-        try { const d = await db.collection("staffUsers").doc(user.uid).get(); if (d.exists) { role = d.data().role || "staff"; isStaff = role === "staff" || role === "dev"; staffOnShift = Boolean(d.data().onShift); } } catch (_) {}
-        currentUser = { uid: user.uid, email: user.email, role, isStaff };
-        renderShiftUI(); updateAuthUI(); attachOrderListeners();
+        const userPhoneNorm = normalizePhone(user.phoneNumber || "");
+        try {
+          const d = await db.collection("staffUsers").doc(user.uid).get();
+          if (d.exists) {
+            role = d.data().role || "staff";
+            isStaff = role === "staff" || role === "dev";
+            staffOnShift = Boolean(d.data().onShift);
+          }
+        } catch (_) {}
+
+        // Auto-promote to staff if signed-in phone number is on settings/staffAllowlist
+        if (!isStaff && userPhoneNorm && await isPhoneAllowlisted(userPhoneNorm)) {
+          role = "staff";
+          isStaff = true;
+          try {
+            await db.collection("staffUsers").doc(user.uid).set({
+              role: "staff",
+              phone: `+${userPhoneNorm}`,
+              promotedAt: Date.now()
+            }, { merge: true });
+          } catch (_) {}
+        }
+
+        currentUser = { uid: user.uid, phone: user.phoneNumber || (userPhoneNorm ? `+${userPhoneNorm}` : ""), role, isStaff };
+        renderShiftUI(); updateAuthUI(); attachAllowlistListener(); attachOrderListeners();
       });
     }
     function updateAuthUI() {
@@ -787,17 +974,26 @@
       logoutBtn.classList.toggle("hidden", !logged);
       copyUidBtn.classList.toggle("hidden", !currentUser?.uid);
       devConsole.classList.toggle("hidden", currentUser?.role !== "dev");
-      authStatus.textContent = logged ? `${currentUser.email} (${currentUser.role.toUpperCase()})` : "Sign in with Staff or Dev credentials.";
+      authStatus.textContent = logged
+        ? `${currentUser.phone || currentUser.uid} (${currentUser.role.toUpperCase()})`
+        : "Sign in with your mobile number via SMS OTP.";
       renderAdmin();
     }
-    async function loginStaff() { const email = loginEmail.value.trim(), pass = loginPassword.value; if (!email || !pass) return; try { await auth.signInWithEmailAndPassword(email, pass); loginPassword.value = ""; } catch (e) { showToast(e.message || "Failed", "rose"); } }
-    async function logoutStaff() { turnOffSoundCompletely(); stopOrderVoice(); staffOnShift = false; renderShiftUI(); orders = []; renderOrdersList(); renderStats(); await auth.signOut(); }
+    async function logoutStaff() { turnOffSoundCompletely(); stopOrderVoice(); staffOnShift = false; renderShiftUI(); orders = []; renderOrdersList(); renderStats(); resetPhoneLogin(); await auth.signOut(); }
+
     async function executeCommand(overrideRaw) {
       if (currentUser?.role !== "dev") return;
       const raw = (overrideRaw ?? devCmdInput.value ?? "").trim(); if (!raw) return;
-      if (raw === "/help") { devLog("/sethours d b c | /setfee base km | /maxkm km | /minorder ₹ | /freedel ₹ | /shop auto|open|closed | /delivery auto|open|closed | /stats"); if (!overrideRaw) devCmdInput.value = ""; return; }
+      if (raw === "/help") {
+        devLog("/addstaff <phone> | /removestaff <phone> | /liststaff | /sethours d b c | /setfee base km | /maxkm km | /minorder ₹ | /freedel ₹ | /shop auto|open|closed | /delivery auto|open|closed | /stats");
+        if (!overrideRaw) devCmdInput.value = "";
+        return;
+      }
       const p = raw.split(/\s+/), cmd = p[0].toLowerCase();
-      if (cmd === "/sethours") { shopConfig.drinksStartHour = +p[1]; shopConfig.bbqDeliveryStartHour = +p[2]; shopConfig.closeHour = +p[3]; await saveShopConfig(); }
+      if (cmd === "/addstaff") await addStaffPhone(p[1] || "");
+      else if (cmd === "/removestaff") await removeStaffPhone(p[1] || "");
+      else if (cmd === "/liststaff") devLog(`Allowed staff: ${allowedStaffPhones.map(x => `+${x}`).join(", ") || "none"}`);
+      else if (cmd === "/sethours") { shopConfig.drinksStartHour = +p[1]; shopConfig.bbqDeliveryStartHour = +p[2]; shopConfig.closeHour = +p[3]; await saveShopConfig(); }
       else if (cmd === "/setfee") { shopConfig.baseFee = +p[1]; shopConfig.perKmFee = +p[2]; await saveShopConfig(); }
       else if (cmd === "/maxkm") { shopConfig.maxKm = +p[1]; await saveShopConfig(); }
       else if (cmd === "/minorder") { shopConfig.minDeliveryOrder = +p[1]; await saveShopConfig(); }
@@ -948,7 +1144,9 @@
     }
 
     // Admin
-    function setOrderFilter(f) { orderFilter = f; document.querySelectorAll(".order-filter-btn").forEach(b => b.className = `order-filter-btn px-2.5 py-1 rounded-lg text-xs ${b.dataset.filter === f ? "bg-amber-400 text-stone-950 font-bold" : "bg-stone-800 text-stone-300"}`); renderOrdersList(); }
+    function setOrderFilter(f) { orderFilter = f; orderPage = 1; document.querySelectorAll(".order-filter-btn").forEach(b => b.className = `order-filter-btn px-2.5 py-1 rounded-lg text-xs ${b.dataset.filter === f ? "bg-amber-400 text-stone-950 font-bold" : "bg-stone-800 text-stone-300"}`); renderOrdersList(); }
+    function prevOrderPage() { if (orderPage > 1) { orderPage--; renderOrdersList(); } }
+    function nextOrderPage() { orderPage++; renderOrdersList(); }
     function setLiveBadge(t, c) { liveBadge.textContent = t; liveBadge.className = `text-xs px-2.5 py-0.5 rounded-full font-bold ${c}`; }
     function detachOrderListeners() { if (ordersUnsubscribe) { ordersUnsubscribe(); ordersUnsubscribe = null; } if (customerTrackerUnsubscribe) { customerTrackerUnsubscribe(); customerTrackerUnsubscribe = null; } }
     function attachCustomerOrderTracker() { if (customerTrackerUnsubscribe) customerTrackerUnsubscribe(); if (!db || !activeCustomerOrderId || !auth?.currentUser) return; customerTrackerUnsubscribe = db.collection("orders").doc(activeCustomerOrderId).onSnapshot(d => d.exists && renderCustomerTracker({ docId: d.id, ...d.data() })); }
@@ -998,9 +1196,26 @@
     function deleteProduct(id) { if (!currentUser?.isStaff) return; products = products.filter(x => x.id !== id); saveLocal(); renderAdmin(); }
 
     function renderOrdersList() {
-      if (!currentUser?.isStaff) return (adminOrderList.innerHTML = `<p class="text-sm text-stone-400">Sign in to view live orders.</p>`);
-      const list = orders.filter(o => orderFilter === "all" ? true : orderFilter === "active" ? (o.status === "Preparing" || o.status === "Out for Delivery") : o.status === orderFilter);
-      adminOrderList.innerHTML = list.map(o => {
+      const bar = document.getElementById("orderPaginationBar");
+      if (!currentUser?.isStaff) {
+        bar?.classList.add("hidden");
+        adminOrderList.innerHTML = `<p class="text-sm text-stone-400">Sign in to view live orders.</p>`;
+        return;
+      }
+      const filtered = orders.filter(o => orderFilter === "all" ? true : orderFilter === "active" ? (o.status === "Preparing" || o.status === "Out for Delivery") : o.status === orderFilter);
+      const totalPages = Math.max(1, Math.ceil(filtered.length / ORDERS_PER_PAGE));
+      if (orderPage > totalPages) orderPage = totalPages;
+      const start = (orderPage - 1) * ORDERS_PER_PAGE;
+      const pageItems = filtered.slice(start, start + ORDERS_PER_PAGE);
+
+      if (bar) {
+        bar.classList.toggle("hidden", filtered.length <= ORDERS_PER_PAGE);
+        document.getElementById("orderPageInfo").textContent = `Page ${orderPage} of ${totalPages} (${filtered.length})`;
+        document.getElementById("prevOrderPageBtn").disabled = orderPage <= 1;
+        document.getElementById("nextOrderPageBtn").disabled = orderPage >= totalPages;
+      }
+
+      adminOrderList.innerHTML = pageItems.map(o => {
         const hasGPS = o.location && typeof o.location.lat === "number";
         const mapsUrl = hasGPS ? `https://www.google.com/maps/search/?api=1&query=${o.location.lat},${o.location.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address || "")}`;
         const { telHref, waHref } = buildContactLinks(o.phone, o.phone, `Hi ${o.name}, regarding your Kulathinkara order ${o.orderId}`);
@@ -1030,7 +1245,7 @@
     function renderAdmin() {
       const ok = !!currentUser?.isStaff;
       staffControlsSection.classList.toggle("opacity-60", !ok);
-      renderOrdersList(); renderStats(); syncAllDynamicCopy(); renderShiftUI();
+      renderOrdersList(); renderStats(); syncAllDynamicCopy(); renderShiftUI(); renderAllowlistChips();
       if (!stockInfoPanel.classList.contains("hidden")) renderStockInfoPanel();
       adminProductList.innerHTML = products.map(p => `<div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 text-sm"><div><span class="font-semibold">${p.name}</span> <span class="text-xs text-stone-400">(${p.category})</span> <span class="font-mono text-amber-300 ml-1">₹${p.price}</span></div><div class="flex gap-2"><button ${ok?"":"disabled"} onclick="openPriceModal(${p.id})" class="text-xs bg-amber-950 text-amber-300 border border-amber-700 px-2.5 py-1 rounded-lg disabled:opacity-50">Edit Price</button><button ${ok?"":"disabled"} onclick="toggleStock(${p.id})" class="text-xs px-2.5 py-1 rounded-lg border disabled:opacity-50 ${p.inStock?'bg-emerald-950 text-emerald-300 border-emerald-700':'bg-red-950 text-red-300 border-red-700'}">${p.inStock?'In Stock':'Sold Out'}</button><button ${ok?"":"disabled"} onclick="deleteProduct(${p.id})" class="text-xs text-red-400 px-2 py-1 disabled:opacity-50">Delete</button></div></div>`).join("");
     }

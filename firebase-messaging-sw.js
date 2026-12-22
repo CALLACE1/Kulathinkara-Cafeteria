@@ -12,12 +12,26 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
-messaging.onBackgroundMessage((payload) => {
-  const title = payload?.notification?.title || "New Order — Kulathinkara Cafeteria";
-  const body = payload?.notification?.body || "Tap to view Live Orders.";
-  const data = payload?.data || {};
+function isSafeUrl(url) {
+  if (typeof url !== "string" || !url.trim()) return false;
+  if (url.startsWith("./") || url.startsWith("/")) return true;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:";
+  } catch (_) {
+    return false;
+  }
+}
 
-  self.registration.showNotification(title, {
+messaging.onBackgroundMessage((payload) => {
+  const data = payload?.data || {};
+  // If payload has a top-level notification, FCM may already display it in some environments.
+  if (payload?.notification && data.forceShow !== "1") return;
+
+  const title = data.title || payload?.notification?.title || "New Order — Kulathinkara Cafeteria";
+  const body = data.body || payload?.notification?.body || "Tap to view Live Orders.";
+
+  return self.registration.showNotification(title, {
     body,
     tag: data.docId || "kc-new-order",
     renotify: true,
@@ -28,18 +42,30 @@ messaging.onBackgroundMessage((payload) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const data = event.notification.data || {};
-  const targetUrl =
-    event.action === "open_map" && data.mapsUrl ? data.mapsUrl : data.url || "./?view=admin";
+  const candidate =
+    event.action === "open_map" && isSafeUrl(data.mapsUrl)
+      ? data.mapsUrl
+      : isSafeUrl(data.url)
+        ? data.url
+        : "./?view=admin";
 
   event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (clients) => {
       for (const client of clients) {
         if ("focus" in client) {
-          client.navigate(targetUrl);
-          return client.focus();
+          try {
+            if ("navigate" in client && client.url !== candidate) {
+              await client.navigate(candidate);
+            }
+            return await client.focus();
+          } catch (_) {
+            // Fall through to openWindow
+          }
         }
       }
-      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(candidate);
+      }
     })
   );
 });

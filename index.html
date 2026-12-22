@@ -175,7 +175,7 @@
   <!-- Toast Host -->
   <div id="toastHost" class="fixed bottom-24 sm:bottom-5 right-4 z-[80] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Staff Alert Banner -->
+  <!-- Staff Alert Banner (Silence only — never auto-accepts) -->
   <div id="alarmBanner" class="hidden fixed inset-x-0 top-0 z-50 bg-red-600 text-white px-4 py-3 shadow-2xl">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="text-sm font-bold flex items-center gap-2">
@@ -185,7 +185,7 @@
         <span id="alarmEscalationNote" class="text-[11px] bg-black/25 px-2 py-0.5 rounded-full font-mono"></span>
       </div>
       <div class="flex gap-2">
-        <button onclick="stopAlarm(); stopOrderVoice();" class="bg-white text-red-700 font-bold text-xs px-3.5 py-1.5 rounded-xl">Accept / Stop</button>
+        <button onclick="stopAlarm(); stopOrderVoice();" class="bg-white text-red-700 font-bold text-xs px-3.5 py-1.5 rounded-xl">Silence Alert</button>
         <button onclick="turnOffSoundCompletely()" class="bg-stone-950/80 text-amber-200 font-bold text-xs px-3 py-1.5 rounded-xl border border-white/20">Sound Off</button>
       </div>
     </div>
@@ -447,7 +447,7 @@
       <div class="surface rounded-2xl p-3"><p class="text-[11px] text-stone-400">Pending</p><p id="statPendingCount" class="font-mono text-lg font-bold text-red-400">0</p></div>
       <div class="surface rounded-2xl p-3"><p class="text-[11px] text-stone-400">Delivered</p><p id="statDeliveredCount" class="font-mono text-lg font-bold text-emerald-400">0</p></div>
       <div class="surface rounded-2xl p-3"><p class="text-[11px] text-stone-400">Cancelled</p><p id="statCancelledCount" class="font-mono text-lg font-bold text-rose-400">0</p></div>
-      <div class="surface rounded-2xl p-3 col-span-2 sm:col-span-1"><p class="text-[11px] text-stone-400">Revenue</p><p id="statRevenue" class="font-mono text-lg font-bold text-sky-400">₹0</p></div>
+      <div class="surface rounded-2xl p-3 col-span-2 sm:col-span-1"><p class="text-[11px] text-stone-400">Revenue (Non-Cancel)</p><p id="statRevenue" class="font-mono text-lg font-bold text-sky-400">₹0</p></div>
     </section>
 
     <section class="surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
@@ -679,16 +679,12 @@
     let startupModalShownThisSession = false;
 
     function applySavedProfileToInputs() {
-      if (!savedProfile) {
-        savedProfileBadge.textContent = "Not saved";
-        return;
-      }
+      if (!savedProfile) { savedProfileBadge.textContent = "Not saved"; return; }
       savedProfileBadge.textContent = "Saved";
       startupName.value = savedProfile.name || "";
       startupPhone.value = savedProfile.phone || "";
       startupAddress.value = savedProfile.address || "";
       startupPayment.value = savedProfile.payment || "Cash on Delivery";
-
       if (!custName.value && savedProfile.name) custName.value = savedProfile.name;
       if (!custPhone.value && savedProfile.phone) custPhone.value = savedProfile.phone;
       if (!custAddress.value && savedProfile.address) custAddress.value = savedProfile.address;
@@ -699,16 +695,10 @@
     function closeStartupLoginModal() { startupLoginModal.classList.add("hidden"); }
     function continueAsGuest() { localStorage.setItem(ONBOARDED_KEY, "1"); closeStartupLoginModal(); }
     function saveStartupProfileAndEnter() {
-      savedProfile = {
-        name: startupName.value.trim(),
-        phone: startupPhone.value.trim(),
-        address: startupAddress.value.trim(),
-        payment: startupPayment.value || "Cash on Delivery"
-      };
+      savedProfile = { name: startupName.value.trim(), phone: startupPhone.value.trim(), address: startupAddress.value.trim(), payment: startupPayment.value || "Cash on Delivery" };
       localStorage.setItem(PROFILE_KEY, JSON.stringify(savedProfile));
       localStorage.setItem(ONBOARDED_KEY, "1");
-      applySavedProfileToInputs();
-      closeStartupLoginModal();
+      applySavedProfileToInputs(); closeStartupLoginModal();
       showToast("Saved your info for future orders.", "emerald");
     }
 
@@ -855,7 +845,7 @@
     };
     let shopConfig = { ...defaultShopConfig, ...(JSON.parse(localStorage.getItem("kc_shop_config")) || {}) };
     shopConfig.coupons = shopConfig.coupons && typeof shopConfig.coupons === "object" ? shopConfig.coupons : {};
-    let allowedStaffEmails = [], allowlistUnsubscribe = null, menuUnsubscribe = null;
+    let allowedStaffEmails = [], allowlistUnsubscribe = null, menuUnsubscribe = null, shopConfigUnsubscribe = null;
     let customerCoords = JSON.parse(localStorage.getItem("kc_customer_pin") || "null");
     let activeCustomerOrderId = localStorage.getItem("kc_last_order_doc") || null;
     let lastTrackedStatus = null;
@@ -934,7 +924,10 @@
     async function saveShopConfig() {
       localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
       syncAllDynamicCopy(); renderBanner(); renderProducts(); renderCart();
-      if (db && currentUser?.isStaff) await db.collection("settings").doc("shop").set(shopConfig, { merge: true });
+      if (db && currentUser?.isStaff) {
+        try { await db.collection("settings").doc("shop").set(shopConfig, { merge: true }); }
+        catch (e) { showToast(`Shop settings save failed: ${e?.message || "permission denied"}`, "rose"); }
+      }
     }
     async function saveHoursButtons() { if (!currentUser?.isStaff) return; shopConfig.drinksStartHour = +cfgDrinksHour.value; shopConfig.bbqDeliveryStartHour = +cfgBbqHour.value; shopConfig.closeHour = +cfgCloseHour.value; await saveShopConfig(); showToast("Hours updated.", "emerald"); }
     async function savePricingButtons() { if (!currentUser?.isStaff) return; shopConfig.baseFee = +cfgBaseFee.value; shopConfig.perKmFee = +cfgPerKm.value; shopConfig.minDeliveryOrder = +cfgMinOrder.value; shopConfig.freeDeliveryMin = +cfgFreeMin.value; shopConfig.maxKm = +cfgMaxKm.value; await saveShopConfig(); showToast("Rules updated.", "emerald"); }
@@ -948,7 +941,17 @@
       if (db) await db.collection("settings").doc("shop").set({ coupons: firebase.firestore.FieldValue.delete() }, { merge: true }).catch(() => {});
       syncAllDynamicCopy(); renderCart(); showToast("Coupons cleared.", "emerald");
     }
-    function loadShopConfigFromFirestore() { if (!db) return; db.collection("settings").doc("shop").onSnapshot(d => { if (d.exists) { shopConfig = { ...defaultShopConfig, ...d.data(), coupons: d.data().coupons || {} }; localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig)); syncAllDynamicCopy(); renderBanner(); renderProducts(); renderCart(); } }, err => console.warn("Shop config snapshot error:", err)); }
+    function loadShopConfigFromFirestore() {
+      if (!db) return;
+      if (shopConfigUnsubscribe) { shopConfigUnsubscribe(); shopConfigUnsubscribe = null; }
+      shopConfigUnsubscribe = db.collection("settings").doc("shop").onSnapshot(d => {
+        if (d.exists) {
+          shopConfig = { ...defaultShopConfig, ...d.data(), coupons: d.data().coupons || {} };
+          localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
+          syncAllDynamicCopy(); renderBanner(); renderProducts(); renderCart();
+        }
+      }, err => { console.warn("Shop config snapshot error:", err); });
+    }
     async function setShopOverride(mode) { if (!currentUser?.isStaff) return; shopConfig.openMode = mode; await saveShopConfig(); }
     async function setDeliveryOverride(mode) { if (!currentUser?.isStaff) return; shopConfig.deliveryMode = mode; await saveShopConfig(); }
     function setShopLocationFromGPS() { if (!currentUser?.isStaff || !navigator.geolocation) return; navigator.geolocation.getCurrentPosition(pos => { shopConfig.lat = pos.coords.latitude; shopConfig.lng = pos.coords.longitude; saveShopConfig(); }); }
@@ -965,7 +968,7 @@
       allowlistUnsubscribe = db.collection("settings").doc("staffAllowlist").onSnapshot(d => {
         allowedStaffEmails = (d.exists && Array.isArray(d.data().emails)) ? d.data().emails.map(normalizeEmail).filter(Boolean) : [];
         renderAllowlistChips();
-      }, () => {});
+      }, err => { console.warn("Allowlist listener error:", err); });
     }
     async function addStaffEmail(rawEmail) {
       if (currentUser?.role !== "dev") return showToast("Dev role required.", "rose");
@@ -1086,7 +1089,7 @@
       if (!currentUser?.isStaff) return showToast("Staff login required.", "rose");
       staffOnShift = !!active; renderShiftUI();
       if (active && !soundEnabled) await enableSound();
-      if (db) await db.collection("staffUsers").doc(currentUser.uid).set({ onShift: staffOnShift, shiftUpdatedAt: Date.now() }, { merge: true });
+      if (db) await db.collection("staffUsers").doc(currentUser.uid).set({ onShift: staffOnShift, shiftUpdatedAt: Date.now() }, { merge: true }).catch(() => {});
       showToast(active ? "Shift started." : "Shift ended.", active ? "emerald" : "amber");
     }
 
@@ -1131,7 +1134,8 @@
         }
         if (user.isAnonymous) {
           currentUser = { uid: user.uid, role: "customer", isStaff: false };
-          staffOnShift = false; renderShiftUI(); attachAllowlistListener(); updateAuthUI(); attachCustomerOrderTracker();
+          staffOnShift = false; renderShiftUI(); attachAllowlistListener(); updateAuthUI();
+          loadMenuFromFirestore(); attachCustomerOrderTracker();
           return;
         }
         let role = "customer", isStaff = false;
@@ -1145,7 +1149,7 @@
           try { await db.collection("staffUsers").doc(user.uid).set({ role: "staff", email: userEmailNorm, promotedAt: Date.now() }, { merge: true }); } catch (_) {}
         }
         currentUser = { uid: user.uid, email: user.email || userEmailNorm, role, isStaff };
-        renderShiftUI(); updateAuthUI(); attachAllowlistListener(); attachOrderListeners();
+        renderShiftUI(); updateAuthUI(); attachAllowlistListener(); loadMenuFromFirestore(); attachOrderListeners();
         if (isStaff && window.__wantAdminOnAuth) { window.__wantAdminOnAuth = false; setViewAdmin(true); }
       });
     }
@@ -1186,7 +1190,7 @@
       devLog(`Ran: ${raw}`); if (!overrideRaw) devCmdInput.value = "";
     }
 
-    // Sound
+    // Sound (alert only — never modifies order status)
     let audioCtx = null, soundEnabled = false, retryFiveMinTimeout = null, activeAlarmOrder = null, alarmCycles = 0, knownOrderIds = new Set(), initialLoadDone = false;
     async function ensureAudioReady() { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null; if (!audioCtx) audioCtx = new Ctx(); if (audioCtx.state === "suspended") { try { await audioCtx.resume(); } catch (_) {} } return audioCtx; }
     async function enableSound() { const ctx = await ensureAudioReady(); soundEnabled = !!ctx; enableSoundBtn.textContent = ctx ? "Sound ON" : "Blocked"; if (ctx) await playFiveSecondBurst(); }
@@ -1265,19 +1269,20 @@
     let orders = [], cart = JSON.parse(localStorage.getItem("kc_cart")) || [], activeCategory = "All", bannerIndex = 0, isAdmin = false;
 
     async function saveMenuToFirestore() {
-      if (!db || !currentUser?.isStaff) return;
+      if (!db || !currentUser?.isStaff) return false;
       try {
         await db.collection("settings").doc("menu").set({ items: products, updatedAt: Date.now() }, { merge: true });
+        return true;
       } catch (e) {
-        showToast(e?.message || "Menu cloud sync failed", "rose");
+        showToast(`Menu sync failed: ${e?.message || "Missing or insufficient permissions."}`, "rose");
+        return false;
       }
     }
     async function seedMenuToFirestore() {
       if (!db || !currentUser?.isStaff) return showToast("Staff login required.", "rose");
-      await saveMenuToFirestore();
-      showToast(`Synced ${products.length} items to all users.`, "emerald");
+      const ok = await saveMenuToFirestore();
+      if (ok) showToast(`Synced ${products.length} items to all users.`, "emerald");
     }
-    let menuErrorShown = false;
     function loadMenuFromFirestore() {
       if (!db) return;
       if (menuUnsubscribe) { menuUnsubscribe(); menuUnsubscribe = null; }
@@ -1291,11 +1296,8 @@
         renderProducts();
         if (isAdmin && currentUser?.isStaff) renderAdmin();
       }, err => {
-        if (!menuErrorShown) {
-          menuErrorShown = true;
-          showToast("Menu sync blocked by Firestore rules — check settings/menu read access.", "rose");
-        }
-        console.warn("Menu snapshot error:", err);
+        // Silent fallback to local/default menu so customer view never shows a scary error banner
+        console.warn("Menu snapshot fallback (Firestore rules):", err?.code || err?.message);
       });
     }
 
@@ -1484,10 +1486,16 @@
         knownOrderIds = new Set(next.map(o => o.docId)); orders = next; initialLoadDone = true; renderOrdersList(); renderStats();
       }, err => {
         setLiveBadge("Rules Error", "bg-rose-950 text-rose-300 border border-rose-700");
-        showToast(err?.message || "Orders listener blocked", "rose");
+        showToast(`Orders sync: ${err?.message || "Missing or insufficient permissions."}`, "rose");
       });
     }
-    function renderStats() { statOrdersCount.textContent = orders.length; statPendingCount.textContent = orders.filter(o => o.status === "Pending").length; statDeliveredCount.textContent = orders.filter(o => o.status === "Delivered").length; statCancelledCount.textContent = orders.filter(o => o.status === "Cancelled").length; statRevenue.textContent = "₹" + orders.filter(o => o.status !== "Cancelled").reduce((s, o) => s + (o.total || 0), 0); }
+    function renderStats() {
+      statOrdersCount.textContent = orders.length;
+      statPendingCount.textContent = orders.filter(o => o.status === "Pending").length;
+      statDeliveredCount.textContent = orders.filter(o => o.status === "Delivered").length;
+      statCancelledCount.textContent = orders.filter(o => o.status === "Cancelled").length;
+      statRevenue.textContent = "₹" + orders.filter(o => o.status !== "Cancelled").reduce((s, o) => s + (o.total || 0), 0);
+    }
     function exportOrdersCSV() {
       if (!currentUser?.isStaff || !orders.length) return showToast("No orders to export.", "amber");
       const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
@@ -1524,10 +1532,15 @@
     async function updateOrderStatus(docId, status) {
       if (!currentUser?.isStaff) return;
       if (status === "Cancelled") return openCancelModal(docId);
-      if (status !== "Pending") { stopAlarm(); stopOrderVoice(); }
+      if (activeAlarmOrder?.docId === docId && status !== "Pending") { stopAlarm(); stopOrderVoice(); }
       const eta = document.getElementById(`eta-${docId}`)?.value.trim() || "";
       const up = { status, updatedAt: Date.now() }; if (eta) up.eta = eta;
-      await db.collection("orders").doc(docId).update(up); showToast(`Order → ${status}`, "emerald");
+      try {
+        await db.collection("orders").doc(docId).update(up);
+        showToast(status === "Preparing" ? "Order accepted → Preparing" : `Order → ${status}`, "emerald");
+      } catch (e) {
+        showToast(`Status update failed: ${e?.message || "permission denied"}`, "rose");
+      }
     }
     function addProduct() { if (!currentUser?.isStaff) return; const name = newProdName.value.trim(), price = +newProdPrice.value, category = newProdCat.value.trim() || "Special Additions"; if (!name || !price) return; products.unshift({ id: Date.now(), name, price, category, inStock: true }); saveLocal(); saveMenuToFirestore(); [newProdName, newProdPrice, newProdCat].forEach(i => (i.value = "")); renderAdmin(); renderCategories(); renderProducts(); }
     function toggleStock(id) { if (!currentUser?.isStaff) return; const p = products.find(x => x.id === id); if (p) p.inStock = !p.inStock; saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); }
@@ -1585,6 +1598,7 @@
             ${telHref ? `<a href="${telHref}" class="text-xs bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 px-2 py-1 rounded-lg font-bold">📞 Call</a>` : ""}
             ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener" class="text-xs bg-green-500/20 border border-green-400/40 text-green-200 px-2 py-1 rounded-lg font-bold">💬 WA</a>` : ""}
             <input id="eta-${escapeHtml(o.docId)}" value="${escapeHtml(o.eta || "")}" placeholder="ETA" class="text-xs font-mono bg-stone-900 border border-white/10 rounded-lg px-2 py-1 w-20" />
+            ${o.status === "Pending" ? `<button onclick="updateOrderStatus('${escapeHtml(o.docId)}', 'Preparing')" class="text-xs bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-extrabold px-3 py-1 rounded-lg">Accept</button>` : ""}
             <select onchange="updateOrderStatus('${escapeHtml(o.docId)}', this.value)" class="text-xs bg-stone-900 border border-white/10 rounded-lg px-2 py-1">${["Pending","Preparing","Out for Delivery","Delivered","Cancelled"].map(s => `<option value="${s}" ${o.status===s?"selected":""}>${s}</option>`).join("")}</select>
             ${o.status !== "Cancelled" ? `<button onclick="openCancelModal('${escapeHtml(o.docId)}')" class="text-xs bg-rose-950 border border-rose-700 text-rose-200 px-2.5 py-1 rounded-lg">Cancel</button>` : ""}
             <button onclick="deleteOrder('${escapeHtml(o.docId)}', '${escapeHtml(o.orderId)}')" class="text-xs bg-stone-900 hover:bg-rose-950 border border-rose-700/60 text-rose-300 px-2.5 py-1 rounded-lg">Delete</button>
@@ -1607,7 +1621,7 @@
     if (new URLSearchParams(location.search).get("view") === "admin") window.__wantAdminOnAuth = true;
     voiceToggleBtn.classList.toggle("opacity-50", !voiceAssistantEnabled);
     if ("speechSynthesis" in window) { refreshVoiceList(); speechSynthesis.onvoiceschanged = refreshVoiceList; }
-    syncNetworkBanner(); renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore(); loadMenuFromFirestore();
+    syncNetworkBanner(); renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
     setTimeout(() => { const t = document.getElementById("splashStatusText"); if (t) t.textContent = "Syncing live menu & hours..."; }, 700);
     splashTimer = setTimeout(() => dismissSplash(false), 1850);
     setInterval(() => { syncAllDynamicCopy(); if (!isAdmin) renderProducts(); }, 30000);

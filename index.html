@@ -32,35 +32,42 @@
   </script>
   <style>
     :root {
-      --bg-base: #090807;
+      --bg-base: #0b0908;
     }
     body {
       background-color: var(--bg-base);
       background-image:
-        radial-gradient(ellipse 90% 50% at 50% -12%, rgba(245, 158, 11, 0.22), transparent 62%),
-        radial-gradient(circle at 12% 28%, rgba(234, 88, 12, 0.14), transparent 45%),
-        radial-gradient(circle at 88% 72%, rgba(16, 185, 129, 0.08), transparent 48%),
-        radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+        radial-gradient(ellipse 85% 45% at 50% -10%, rgba(245, 158, 11, 0.16), transparent 65%),
+        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.06), transparent 45%),
+        radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px;
       background-attachment: fixed;
     }
     .ambient-orb {
       position: fixed;
       border-radius: 9999px;
-      filter: blur(90px);
+      filter: blur(110px);
       pointer-events: none;
       z-index: 0;
-      animation: orbFloat 14s ease-in-out infinite alternate;
+      opacity: 0.55;
+      animation: orbFloat 18s ease-in-out infinite alternate;
     }
     @keyframes orbFloat {
       0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(24px, -28px, 0) scale(1.08); }
+      100% { transform: translate3d(18px, -22px, 0) scale(1.06); }
     }
     .surface {
-      background: linear-gradient(165deg, rgba(34, 30, 27, 0.92), rgba(18, 16, 15, 0.92));
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: linear-gradient(165deg, rgba(32, 28, 25, 0.88), rgba(16, 14, 13, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.08);
       backdrop-filter: blur(14px);
-      box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 16px 36px -26px rgba(0, 0, 0, 0.9);
+    }
+    .menu-card {
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .menu-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(251, 191, 36, 0.35);
     }
     #mapPicker {
       height: 290px;
@@ -95,15 +102,14 @@
 </head>
 <body class="text-stone-100 pb-28 antialiased relative">
 
-  <!-- Ambient Layered Background Orbs -->
-  <div class="ambient-orb w-80 h-80 -top-20 -left-24 bg-amber-500/20"></div>
-  <div class="ambient-orb w-96 h-96 top-1/3 -right-32 bg-orange-600/15" style="animation-delay: -5s;"></div>
-  <div class="ambient-orb w-72 h-72 bottom-10 left-1/4 bg-emerald-500/10" style="animation-delay: -9s;"></div>
+  <!-- Subtle Ambient Orbs -->
+  <div class="ambient-orb w-80 h-80 -top-24 -left-24 bg-amber-500/15"></div>
+  <div class="ambient-orb w-80 h-80 bottom-10 -right-24 bg-emerald-500/10" style="animation-delay: -9s;"></div>
 
   <!-- Big Intro Splash Screen -->
   <div id="introSplash" class="fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 text-center bg-[#090807] overflow-hidden">
-    <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(245,158,11,0.28),transparent_58%)]"></div>
-    <div class="absolute inset-0 bg-[radial-gradient(rgba(251,191,36,0.12)_1px,transparent_1px)] [background-size:28px_28px] opacity-50"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(245,158,11,0.24),transparent_58%)]"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(rgba(251,191,36,0.1)_1px,transparent_1px)] [background-size:28px_28px] opacity-50"></div>
 
     <button onclick="dismissSplash(true)" class="relative z-10 self-end mb-auto mt-2 text-xs font-mono uppercase tracking-wider text-stone-400 hover:text-amber-300 bg-stone-900/80 border border-white/10 px-3.5 py-1.5 rounded-full">
       Skip →
@@ -176,7 +182,7 @@
         <div class="flex items-center gap-1.5 flex-nowrap">
           <button onclick="dismissSplash(false)" class="font-display text-base sm:text-xl font-extrabold tracking-tight text-amber-300 hover:text-amber-200 shrink-0" title="Replay intro">Kulathinkara</button>
           <span id="shopStatusPill" class="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-stone-800 text-stone-300 whitespace-nowrap shrink-0">...</span>
-          <span id="deliveryStatusPill" class="hidden xs:inline-flex sm:inline-flex text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-stone-800 text-stone-300 whitespace-nowrap shrink-0">...</span>
+          <span id="deliveryStatusPill" class="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-800 text-stone-300 whitespace-nowrap shrink-0">...</span>
         </div>
         <p id="hoursSubtext" class="hidden sm:block text-[11px] text-stone-400 truncate"></p>
       </div>
@@ -225,7 +231,7 @@
       <div id="trackerSteps" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]"></div>
     </section>
 
-    <section class="relative overflow-hidden rounded-3xl border border-amber-400/30 bg-gradient-to-br from-amber-500/25 via-orange-700/25 to-stone-950 p-6 sm:p-8 shadow-2xl">
+    <section class="relative overflow-hidden rounded-3xl border border-amber-400/25 bg-gradient-to-br from-amber-500/20 via-stone-900/90 to-stone-950 p-6 sm:p-8 shadow-2xl">
       <div class="absolute -right-12 -top-12 w-52 h-52 rounded-full bg-amber-400/15 blur-2xl pointer-events-none"></div>
       <p id="bannerMeta" class="font-mono text-[11px] uppercase tracking-wider text-amber-300 font-bold"></p>
       <h2 id="bannerTitle" class="font-display text-2xl sm:text-4xl font-extrabold text-white mt-1.5"></h2>
@@ -249,6 +255,9 @@
           <option value="price-desc">Price: High → Low</option>
           <option value="fav">Favorites</option>
         </select>
+        <button id="inStockToggleBtn" onclick="toggleInStockOnly()" class="rounded-xl bg-stone-900/90 border border-white/10 px-3.5 py-2.5 text-xs font-bold text-stone-300 hover:text-emerald-300 whitespace-nowrap">
+          In Stock Only
+        </button>
       </div>
       <div id="categoryBar" class="flex gap-2 overflow-x-auto pb-1"></div>
     </section>
@@ -438,9 +447,14 @@
     <section class="surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="text-sm font-bold text-amber-300">Alert Controls</h2>
-        <p id="soundStatusText" class="text-xs text-stone-400">5s burst • repeats every 5m • stays active until off.</p>
+        <p id="soundStatusText" class="text-xs text-stone-400">5s chime • repeats every 5m • free browser voice.</p>
       </div>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap gap-2 items-center">
+        <select id="voiceSelect" onchange="setPreferredVoice(this.value)"
+          class="bg-stone-950 border border-white/10 text-xs text-emerald-200 rounded-xl px-2.5 py-2 max-w-[210px]">
+          <option value="">Auto Best Voice</option>
+        </select>
+        <button onclick="testVoiceReader()" class="bg-stone-800 border border-white/10 text-xs font-semibold px-3 py-2 rounded-xl">Test Voice</button>
         <button id="enableSoundBtn" onclick="enableSound()" class="bg-emerald-400 text-stone-950 text-xs font-bold px-3.5 py-2 rounded-xl">Enable Sound</button>
         <button onclick="turnOffSoundCompletely()" class="bg-red-950 border border-red-700 text-red-200 text-xs font-bold px-3.5 py-2 rounded-xl">Sound Off</button>
         <button id="enablePushBtn" onclick="registerStaffPushToken()" class="bg-amber-400 text-stone-950 text-xs font-bold px-3.5 py-2 rounded-xl">Push Alerts</button>
@@ -558,6 +572,17 @@
       </div>
       <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
       <div class="p-4 border-t border-white/10 bg-stone-900/90 space-y-2.5 overflow-y-auto max-h-[68vh]">
+        <!-- Free Delivery Progress -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px] text-stone-300">
+            <span id="freeDeliveryProgressText">Free delivery progress</span>
+            <span id="freeDeliveryPct" class="font-mono text-emerald-300">0%</span>
+          </div>
+          <div class="h-1.5 w-full rounded-full bg-stone-800 overflow-hidden">
+            <div id="freeDeliveryBar" class="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+
         <div class="bg-stone-950 border border-white/10 rounded-xl p-2.5 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span id="cartLocTitle" class="text-xs font-semibold text-amber-300"></span>
@@ -632,6 +657,12 @@
     const ORDERS_PER_PAGE = 5;
     const MAX_VOICE_DATA_URL_CHARS = 700000;
 
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
     // ======= INTRO SPLASH & NETWORK =======
     let splashTimer = null;
     function dismissSplash(instant = false) {
@@ -648,10 +679,55 @@
     }
     window.addEventListener("online", () => { syncNetworkBanner(); showToast("Back online.", "emerald"); });
     window.addEventListener("offline", syncNetworkBanner);
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      closeCart(); closeMapModal(); closePriceModal(); closeCancelModal();
+    });
 
-    // ======= ENGLISH VOICE ASSISTANT =======
+    // ======= FREE HUMANLIKE VOICE ASSISTANT =======
     let voiceAssistantEnabled = localStorage.getItem("kc_voice_enabled") !== "false";
+    let preferredVoiceURI = localStorage.getItem("kc_voice_uri") || "";
 
+    function scoreVoice(v) {
+      let score = 0;
+      const lang = (v.lang || "").toLowerCase();
+      const name = (v.name || "").toLowerCase();
+      if (lang === "en-in") score += 60;
+      else if (lang.startsWith("en")) score += 35;
+      if (name.includes("natural") || name.includes("neural")) score += 35;
+      if (name.includes("google")) score += 25;
+      if (name.includes("microsoft")) score += 20;
+      if (v.localService) score += 10;
+      return score;
+    }
+    function getSortedVoices() {
+      if (!("speechSynthesis" in window)) return [];
+      return [...(speechSynthesis.getVoices() || [])].sort((a, b) => scoreVoice(b) - scoreVoice(a));
+    }
+    function refreshVoiceList() {
+      const sel = document.getElementById("voiceSelect");
+      if (!sel || !("speechSynthesis" in window)) return;
+      const voices = getSortedVoices();
+      const current = preferredVoiceURI || sel.value;
+      sel.innerHTML = `<option value="">Auto Best Voice</option>` + voices.map(v =>
+        `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`
+      ).join("");
+      if (current && voices.some(v => v.voiceURI === current)) sel.value = current;
+    }
+    function setPreferredVoice(uri) {
+      preferredVoiceURI = uri || "";
+      localStorage.setItem("kc_voice_uri", preferredVoiceURI);
+      showToast(preferredVoiceURI ? "Voice saved." : "Using Auto Best Voice.", "emerald");
+    }
+    function pickBestVoice() {
+      const voices = getSortedVoices();
+      if (!voices.length) return null;
+      if (preferredVoiceURI) {
+        const match = voices.find(v => v.voiceURI === preferredVoiceURI);
+        if (match) return match;
+      }
+      return voices[0];
+    }
     function toggleVoiceAssistant() {
       voiceAssistantEnabled = !voiceAssistantEnabled;
       localStorage.setItem("kc_voice_enabled", String(voiceAssistantEnabled));
@@ -665,12 +741,26 @@
     function speakOrder(order) {
       if (!voiceAssistantEnabled || !("speechSynthesis" in window) || !order) return;
       stopOrderVoice();
-      const itemsText = (order.items || []).map(i => `${i.name} ${i.qty}`).join(", ");
-      const text = `New order ${order.orderId}. ${order.name}. Items: ${itemsText}. Total ${order.total} rupees.`;
+      const itemsText = (order.items || []).map(i => `${i.qty} ${i.name}`).join(", ");
+      const text = `New order ${order.orderId} for ${order.name}. ${itemsText}. Total ${order.total} rupees.`;
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "en-IN";
-      utter.rate = 0.94;
+      const voice = pickBestVoice();
+      if (voice) { utter.voice = voice; utter.lang = voice.lang; }
+      else { utter.lang = "en-IN"; }
+      utter.rate = 0.98;
+      utter.pitch = 1.04;
       speechSynthesis.speak(utter);
+    }
+    function testVoiceReader() {
+      const wasEnabled = voiceAssistantEnabled;
+      voiceAssistantEnabled = true;
+      speakOrder({
+        orderId: "KC-1042",
+        name: "Amina",
+        items: [{ name: "Al Faham Half", qty: 1 }, { name: "Fresh Lime", qty: 2 }],
+        total: 320
+      });
+      voiceAssistantEnabled = wasEnabled;
     }
     function speakOrderById(docId) {
       const order = orders.find(o => o.docId === docId);
@@ -732,13 +822,11 @@
     };
     let shopConfig = { ...defaultShopConfig, ...(JSON.parse(localStorage.getItem("kc_shop_config")) || {}) };
     shopConfig.coupons = {};
-    let allowedStaffPhones = [];
-    let allowlistUnsubscribe = null;
-    let menuUnsubscribe = null;
+    let allowedStaffPhones = [], allowlistUnsubscribe = null, menuUnsubscribe = null;
     let customerCoords = null, activeCustomerOrderId = localStorage.getItem("kc_last_order_doc") || null;
     let customerOrderHistory = JSON.parse(localStorage.getItem("kc_order_history")) || [];
     let favorites = new Set(JSON.parse(localStorage.getItem("kc_favorites")) || []);
-    let appliedCoupon = null, pendingCancelDocId = null, pendingPriceProductId = null, orderFilter = "all", orderPage = 1, staffOnShift = false;
+    let appliedCoupon = null, pendingCancelDocId = null, pendingPriceProductId = null, orderFilter = "all", orderPage = 1, staffOnShift = false, inStockOnly = false;
 
     function normalizePhone(raw) {
       const digits = String(raw || "").replace(/\D/g, "");
@@ -749,10 +837,7 @@
       const phone = normalizePhone(phoneRaw);
       const wa = normalizePhone(waRaw || phoneRaw);
       const msg = encodeURIComponent(text);
-      return {
-        telHref: phone ? `tel:+${phone}` : "",
-        waHref: wa ? `https://wa.me/${wa}${text ? `?text=${msg}` : ""}` : ""
-      };
+      return { telHref: phone ? `tel:+${phone}` : "", waHref: wa ? `https://wa.me/${wa}${text ? `?text=${msg}` : ""}` : "" };
     }
     function syncStaffContactButtons() {
       const { telHref, waHref } = buildContactLinks(shopConfig.staffPhone, shopConfig.staffWhatsapp, "Hi Kulathinkara Cafeteria, I need help with my order.");
@@ -833,12 +918,10 @@
     async function saveCouponButtons() { if (!currentUser?.isStaff) return; const code = cfgCouponCode.value.trim().toUpperCase(), off = +cfgCouponOff.value; if (!code || !off) return; shopConfig.coupons = { ...(shopConfig.coupons || {}), [code]: off }; await saveShopConfig(); showToast(`Saved ${code}`, "emerald"); }
     async function clearCouponsButton() {
       if (!currentUser?.isStaff) return;
-      shopConfig.coupons = {};
-      appliedCoupon = null;
+      shopConfig.coupons = {}; appliedCoupon = null;
       localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
       if (db) await db.collection("settings").doc("shop").set({ coupons: firebase.firestore.FieldValue.delete() }, { merge: true }).catch(() => {});
-      syncAllDynamicCopy(); renderCart();
-      showToast("Coupons cleared.", "emerald");
+      syncAllDynamicCopy(); renderCart(); showToast("Coupons cleared.", "emerald");
     }
     function loadShopConfigFromFirestore() { if (!db) return; db.collection("settings").doc("shop").onSnapshot(d => { if (d.exists) { shopConfig = { ...defaultShopConfig, ...d.data(), coupons: d.data().coupons || {} }; localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig)); syncAllDynamicCopy(); renderBanner(); renderProducts(); renderCart(); } }); }
     async function setShopOverride(mode) { if (!currentUser?.isStaff) return; shopConfig.openMode = mode; await saveShopConfig(); }
@@ -849,14 +932,11 @@
     function renderAllowlistChips() {
       const box = document.getElementById("staffAllowlistChips");
       if (!box) return;
-      if (!allowedStaffPhones.length) {
-        box.innerHTML = `<span class="text-[11px] text-stone-500">No allowlisted staff phones yet.</span>`;
-        return;
-      }
+      if (!allowedStaffPhones.length) { box.innerHTML = `<span class="text-[11px] text-stone-500">No allowlisted staff phones yet.</span>`; return; }
       box.innerHTML = allowedStaffPhones.map(p => `
         <span class="inline-flex items-center gap-1.5 bg-stone-900 border border-emerald-500/30 text-emerald-200 font-mono text-[11px] px-2.5 py-1 rounded-lg">
-          +${p}
-          <button onclick="removeStaffPhone('${p}')" class="text-rose-400 hover:text-rose-200 font-bold" title="Remove">✕</button>
+          +${escapeHtml(p)}
+          <button onclick="removeStaffPhone('${escapeHtml(p)}')" class="text-rose-400 hover:text-rose-200 font-bold" title="Remove">✕</button>
         </span>
       `).join("");
     }
@@ -874,36 +954,20 @@
       if (norm.length < 10) return showToast("Enter a valid mobile number.", "rose");
       const next = [...new Set([...allowedStaffPhones, norm])];
       await db.collection("settings").doc("staffAllowlist").set({ phones: next, updatedAt: Date.now() }, { merge: true });
-      allowedStaffPhones = next;
-      renderAllowlistChips();
-      devLog(`Allowlisted staff phone: +${norm}`);
-      showToast(`Added +${norm} as staff`, "emerald");
+      allowedStaffPhones = next; renderAllowlistChips(); devLog(`Allowlisted staff phone: +${norm}`); showToast(`Added +${norm} as staff`, "emerald");
     }
     async function removeStaffPhone(rawPhone) {
       if (currentUser?.role !== "dev") return showToast("Dev role required.", "rose");
       const norm = normalizePhone(rawPhone);
       const next = allowedStaffPhones.filter(p => p !== norm);
       await db.collection("settings").doc("staffAllowlist").set({ phones: next, updatedAt: Date.now() }, { merge: true });
-      allowedStaffPhones = next;
-      renderAllowlistChips();
-      devLog(`Removed staff phone: +${norm}`);
-      showToast(`Removed +${norm}`, "amber");
+      allowedStaffPhones = next; renderAllowlistChips(); devLog(`Removed staff phone: +${norm}`); showToast(`Removed +${norm}`, "amber");
     }
-    async function addStaffPhoneButton() {
-      const inp = document.getElementById("cfgAllowStaffPhone");
-      await addStaffPhone(inp?.value || "");
-      if (inp) inp.value = "";
-    }
+    async function addStaffPhoneButton() { const inp = document.getElementById("cfgAllowStaffPhone"); await addStaffPhone(inp?.value || ""); if (inp) inp.value = ""; }
     async function isPhoneAllowlisted(rawPhone) {
-      const norm = normalizePhone(rawPhone);
-      if (!norm || !db) return false;
-      try {
-        const d = await db.collection("settings").doc("staffAllowlist").get();
-        const phones = (d.exists && Array.isArray(d.data().phones)) ? d.data().phones.map(normalizePhone) : [];
-        return phones.includes(norm);
-      } catch (_) {
-        return false;
-      }
+      const norm = normalizePhone(rawPhone); if (!norm || !db) return false;
+      try { const d = await db.collection("settings").doc("staffAllowlist").get(); const phones = (d.exists && Array.isArray(d.data().phones)) ? d.data().phones.map(normalizePhone) : []; return phones.includes(norm); }
+      catch (_) { return false; }
     }
 
     // ======= LEAFLET MAP PICKER =======
@@ -929,23 +993,14 @@
       const km = calculateDistanceKm(shopConfig.lat, shopConfig.lng, lat, lng);
       document.getElementById("mapPickedCoords").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)} (${km.toFixed(1)} km)`;
     }
-    function openMapPicker() {
-      const start = customerCoords || { lat: shopConfig.lat, lng: shopConfig.lng };
-      document.getElementById("mapModal").classList.remove("hidden");
-      ensureMapInitialized(start.lat, start.lng);
-    }
+    function openMapPicker() { const start = customerCoords || { lat: shopConfig.lat, lng: shopConfig.lng }; document.getElementById("mapModal").classList.remove("hidden"); ensureMapInitialized(start.lat, start.lng); }
     function closeMapModal() { document.getElementById("mapModal").classList.add("hidden"); }
-    function centerMapOnGPS() {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(pos => ensureMapInitialized(pos.coords.latitude, pos.coords.longitude), () => showToast("GPS denied.", "rose"));
-    }
+    function centerMapOnGPS() { if (!navigator.geolocation) return; navigator.geolocation.getCurrentPosition(pos => ensureMapInitialized(pos.coords.latitude, pos.coords.longitude), () => showToast("GPS denied.", "rose")); }
     function confirmMapLocation() {
       if (!tempPickedCoords) return;
       customerCoords = { ...tempPickedCoords };
       const km = calculateDistanceKm(shopConfig.lat, shopConfig.lng, customerCoords.lat, customerCoords.lng);
-      document.getElementById("custLocationStatus").textContent = km > (shopConfig.maxKm ?? 10)
-        ? `Outside zone (${km.toFixed(1)} km)`
-        : `Map pin locked (${customerCoords.lat.toFixed(5)}, ${customerCoords.lng.toFixed(5)} • ${km.toFixed(1)} km)`;
+      document.getElementById("custLocationStatus").textContent = km > (shopConfig.maxKm ?? 10) ? `Outside zone (${km.toFixed(1)} km)` : `Map pin locked (${customerCoords.lat.toFixed(5)}, ${customerCoords.lng.toFixed(5)} • ${km.toFixed(1)} km)`;
       closeMapModal(); renderCart();
     }
     function getCustomerLocation() {
@@ -975,49 +1030,29 @@
 
     // ======= VOICE NOTE RECORDER & CHIPS =======
     let mediaRecorder = null, recordedChunks = [], voiceNoteDataUrl = null;
-    function appendNoteChip(text) {
-      const cur = custNotes.value.trim();
-      custNotes.value = cur ? `${cur} • ${text}` : text;
-    }
+    function appendNoteChip(text) { const cur = custNotes.value.trim(); custNotes.value = cur ? `${cur} • ${text}` : text; }
     async function toggleVoiceRecording() {
       if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); return; }
       if (!navigator.mediaDevices?.getUserMedia) return showToast("Mic not supported on this browser.", "rose");
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        recordedChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
+        recordedChunks = []; mediaRecorder = new MediaRecorder(stream);
         mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
         mediaRecorder.onstop = () => {
           stream.getTracks().forEach(tr => tr.stop());
           const blob = new Blob(recordedChunks, { type: "audio/webm" });
           const reader = new FileReader();
           reader.onloadend = () => {
-            if (typeof reader.result === "string" && reader.result.length > MAX_VOICE_DATA_URL_CHARS) {
-              clearVoiceNote();
-              showToast("Voice note too long; keep it under ~30s.", "rose");
-              return;
-            }
-            voiceNoteDataUrl = reader.result;
-            voiceNotePreview.src = voiceNoteDataUrl; voiceNotePreview.classList.remove("hidden");
-            clearVoiceBtn.classList.remove("hidden");
-            voiceNoteStatus.textContent = "Voice ready";
+            if (typeof reader.result === "string" && reader.result.length > MAX_VOICE_DATA_URL_CHARS) { clearVoiceNote(); showToast("Voice note too long; keep it under ~30s.", "rose"); return; }
+            voiceNoteDataUrl = reader.result; voiceNotePreview.src = voiceNoteDataUrl; voiceNotePreview.classList.remove("hidden");
+            clearVoiceBtn.classList.remove("hidden"); voiceNoteStatus.textContent = "Voice ready";
           };
-          reader.readAsDataURL(blob);
-          recordVoiceLabel.textContent = "Record Voice Note";
+          reader.readAsDataURL(blob); recordVoiceLabel.textContent = "Record Voice Note";
         };
-        mediaRecorder.start();
-        recordVoiceLabel.textContent = "Stop Recording";
-        voiceNoteStatus.textContent = "Recording...";
-      } catch (_) {
-        showToast("Allow microphone access to record.", "rose");
-      }
+        mediaRecorder.start(); recordVoiceLabel.textContent = "Stop Recording"; voiceNoteStatus.textContent = "Recording...";
+      } catch (_) { showToast("Allow microphone access to record.", "rose"); }
     }
-    function clearVoiceNote() {
-      voiceNoteDataUrl = null;
-      voiceNotePreview.src = ""; voiceNotePreview.classList.add("hidden");
-      clearVoiceBtn.classList.add("hidden");
-      voiceNoteStatus.textContent = "No voice note";
-    }
+    function clearVoiceNote() { voiceNoteDataUrl = null; voiceNotePreview.src = ""; voiceNotePreview.classList.add("hidden"); clearVoiceBtn.classList.add("hidden"); voiceNoteStatus.textContent = "No voice note"; }
 
     // ======= PHONE OTP AUTH & SHIFT =======
     let currentUser = null, ordersUnsubscribe = null, customerTrackerUnsubscribe = null, recaptchaVerifier = null, confirmationResult = null;
@@ -1036,101 +1071,44 @@
       if (db) await db.collection("staffUsers").doc(currentUser.uid).set({ onShift: staffOnShift, shiftUpdatedAt: Date.now() }, { merge: true });
       showToast(active ? "Shift started." : "Shift ended.", active ? "emerald" : "amber");
     }
-    function ensureRecaptcha() {
-      if (!auth) return null;
-      if (!recaptchaVerifier) {
-        recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptchaContainer", { size: "invisible" });
-      }
-      return recaptchaVerifier;
-    }
+    function ensureRecaptcha() { if (!auth) return null; if (!recaptchaVerifier) recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptchaContainer", { size: "invisible" }); return recaptchaVerifier; }
     async function sendPhoneOtp() {
-      const raw = (loginPhone.value || "").trim();
-      const norm = normalizePhone(raw);
+      const norm = normalizePhone((loginPhone.value || "").trim());
       if (norm.length < 10) return showToast("Enter a valid mobile number.", "rose");
       const e164 = `+${norm}`;
-      try {
-        sendOtpBtn.disabled = true;
-        const verifier = ensureRecaptcha();
-        confirmationResult = await auth.signInWithPhoneNumber(e164, verifier);
-        phoneStepRow.classList.add("hidden");
-        otpStepRow.classList.remove("hidden");
-        showToast(`OTP sent to ${e164}`, "emerald");
-      } catch (e) {
-        if (recaptchaVerifier) { recaptchaVerifier.clear(); recaptchaVerifier = null; }
-        showToast(e.message || "OTP send failed", "rose");
-      } finally {
-        sendOtpBtn.disabled = false;
-      }
+      try { sendOtpBtn.disabled = true; confirmationResult = await auth.signInWithPhoneNumber(e164, ensureRecaptcha()); phoneStepRow.classList.add("hidden"); otpStepRow.classList.remove("hidden"); showToast(`OTP sent to ${e164}`, "emerald"); }
+      catch (e) { if (recaptchaVerifier) { recaptchaVerifier.clear(); recaptchaVerifier = null; } showToast(e.message || "OTP send failed", "rose"); }
+      finally { sendOtpBtn.disabled = false; }
     }
     async function verifyPhoneOtp() {
       const code = (loginOtp.value || "").trim();
       if (!confirmationResult || code.length < 6) return showToast("Enter the 6-digit OTP.", "rose");
-      try {
-        await confirmationResult.confirm(code);
-        loginOtp.value = "";
-        resetPhoneLogin();
-        showToast("Signed in.", "emerald");
-      } catch (e) {
-        showToast(e.message || "Invalid OTP", "rose");
-      }
+      try { await confirmationResult.confirm(code); loginOtp.value = ""; resetPhoneLogin(); showToast("Signed in.", "emerald"); }
+      catch (e) { showToast(e.message || "Invalid OTP", "rose"); }
     }
-    function resetPhoneLogin() {
-      confirmationResult = null;
-      otpStepRow.classList.add("hidden");
-      phoneStepRow.classList.remove("hidden");
-    }
+    function resetPhoneLogin() { confirmationResult = null; otpStepRow.classList.add("hidden"); phoneStepRow.classList.remove("hidden"); }
 
     async function initAuthAndListeners() {
       if (!auth || !db) return;
       auth.onAuthStateChanged(async user => {
-        if (!user) {
-          currentUser = null; staffOnShift = false; renderShiftUI();
-          detachOrderListeners(); attachAllowlistListener(); updateAuthUI();
-          try { await auth.signInAnonymously(); } catch (_) {}
-          return;
-        }
-        if (user.isAnonymous) {
-          currentUser = { uid: user.uid, role: "customer", isStaff: false };
-          staffOnShift = false; renderShiftUI(); attachAllowlistListener(); updateAuthUI();
-          attachCustomerOrderTracker();
-          return;
-        }
+        if (!user) { currentUser = null; staffOnShift = false; renderShiftUI(); detachOrderListeners(); attachAllowlistListener(); updateAuthUI(); try { await auth.signInAnonymously(); } catch (_) {} return; }
+        if (user.isAnonymous) { currentUser = { uid: user.uid, role: "customer", isStaff: false }; staffOnShift = false; renderShiftUI(); attachAllowlistListener(); updateAuthUI(); attachCustomerOrderTracker(); return; }
         let role = "customer", isStaff = false;
         const userPhoneNorm = normalizePhone(user.phoneNumber || "");
-        try {
-          const d = await db.collection("staffUsers").doc(user.uid).get();
-          if (d.exists) {
-            role = d.data().role || "staff";
-            isStaff = role === "staff" || role === "dev";
-            staffOnShift = Boolean(d.data().onShift);
-          }
-        } catch (_) {}
-
+        try { const d = await db.collection("staffUsers").doc(user.uid).get(); if (d.exists) { role = d.data().role || "staff"; isStaff = role === "staff" || role === "dev"; staffOnShift = Boolean(d.data().onShift); } } catch (_) {}
         if (!isStaff && userPhoneNorm && await isPhoneAllowlisted(userPhoneNorm)) {
-          role = "staff";
-          isStaff = true;
-          try {
-            await db.collection("staffUsers").doc(user.uid).set({
-              role: "staff",
-              phone: `+${userPhoneNorm}`,
-              promotedAt: Date.now()
-            }, { merge: true });
-          } catch (_) {}
+          role = "staff"; isStaff = true;
+          try { await db.collection("staffUsers").doc(user.uid).set({ role: "staff", phone: `+${userPhoneNorm}`, promotedAt: Date.now() }, { merge: true }); } catch (_) {}
         }
-
         currentUser = { uid: user.uid, phone: user.phoneNumber || (userPhoneNorm ? `+${userPhoneNorm}` : ""), role, isStaff };
         renderShiftUI(); updateAuthUI(); attachAllowlistListener(); attachOrderListeners();
       });
     }
     function updateAuthUI() {
       const logged = !!currentUser?.isStaff;
-      loginBox.classList.toggle("hidden", logged);
-      logoutBtn.classList.toggle("hidden", !logged);
-      copyUidBtn.classList.toggle("hidden", !currentUser?.uid);
-      devConsole.classList.toggle("hidden", currentUser?.role !== "dev");
-      authStatus.textContent = logged
-        ? `${currentUser.phone || currentUser.uid} (${currentUser.role.toUpperCase()})`
-        : "Sign in with your mobile number via SMS OTP.";
+      loginBox.classList.toggle("hidden", logged); logoutBtn.classList.toggle("hidden", !logged);
+      copyUidBtn.classList.toggle("hidden", !currentUser?.uid); devConsole.classList.toggle("hidden", currentUser?.role !== "dev");
+      authStatus.textContent = logged ? `${currentUser.phone || currentUser.uid} (${currentUser.role.toUpperCase()})` : "Sign in with your mobile number via SMS OTP.";
       renderAdmin();
     }
     async function logoutStaff() { turnOffSoundCompletely(); stopOrderVoice(); staffOnShift = false; renderShiftUI(); orders = []; renderOrdersList(); renderStats(); resetPhoneLogin(); await auth.signOut(); }
@@ -1138,11 +1116,7 @@
     async function executeCommand(overrideRaw) {
       if (currentUser?.role !== "dev") return;
       const raw = (overrideRaw ?? devCmdInput.value ?? "").trim(); if (!raw) return;
-      if (raw === "/help") {
-        devLog("/addstaff <phone> | /removestaff <phone> | /liststaff | /sethours d b c | /setfee base km | /maxkm km | /minorder ₹ | /freedel ₹ | /shop auto|open|closed | /delivery auto|open|closed | /stats");
-        if (!overrideRaw) devCmdInput.value = "";
-        return;
-      }
+      if (raw === "/help") { devLog("/addstaff <phone> | /removestaff <phone> | /liststaff | /sethours d b c | /setfee base km | /maxkm km | /minorder ₹ | /freedel ₹ | /shop auto|open|closed | /delivery auto|open|closed | /stats"); if (!overrideRaw) devCmdInput.value = ""; return; }
       const p = raw.split(/\s+/), cmd = p[0].toLowerCase();
       if (cmd === "/addstaff") await addStaffPhone(p[1] || "");
       else if (cmd === "/removestaff") await removeStaffPhone(p[1] || "");
@@ -1158,33 +1132,33 @@
       devLog(`Ran: ${raw}`); if (!overrideRaw) devCmdInput.value = "";
     }
 
-    // Sound (5s burst + 5m escalation)
+    // Sound (5s softer chime burst + 5m escalation)
     let audioCtx = null, soundEnabled = false, retryFiveMinTimeout = null, activeAlarmOrder = null, alarmCycles = 0, knownOrderIds = new Set(), initialLoadDone = false;
     async function ensureAudioReady() { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null; if (!audioCtx) audioCtx = new Ctx(); if (audioCtx.state === "suspended") { try { await audioCtx.resume(); } catch (_) {} } return audioCtx; }
     async function enableSound() { const ctx = await ensureAudioReady(); soundEnabled = !!ctx; enableSoundBtn.textContent = ctx ? "Sound ON" : "Blocked"; if (ctx) await playFiveSecondBurst(); }
     function turnOffSoundCompletely() { soundEnabled = false; stopAlarm(); stopOrderVoice(); enableSoundBtn.textContent = "Enable Sound"; }
-    function playTone(ctx, f, t, d, v = 0.65) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "square"; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d + 0.02); }
-    async function playFiveSecondBurst() { const ctx = await ensureAudioReady(); if (!ctx) return; const s = ctx.currentTime + 0.04; for (let t = 0; t < 4.6; t += 0.92) { playTone(ctx, 880, s + t, 0.2, 0.65); playTone(ctx, 1175, s + t + 0.24, 0.2, 0.65); playTone(ctx, 1568, s + t + 0.48, 0.28, 0.72); } }
+    function playTone(ctx, f, t, d, v = 0.35) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle"; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d + 0.03);
+    }
+    async function playFiveSecondBurst() { const ctx = await ensureAudioReady(); if (!ctx) return; const s = ctx.currentTime + 0.04; for (let t = 0; t < 4.6; t += 0.92) { playTone(ctx, 880, s + t, 0.22, 0.38); playTone(ctx, 1175, s + t + 0.24, 0.22, 0.38); playTone(ctx, 1568, s + t + 0.48, 0.3, 0.42); } }
     function scheduleFiveMinuteReminder() {
       if (retryFiveMinTimeout) clearTimeout(retryFiveMinTimeout);
       retryFiveMinTimeout = setTimeout(() => {
         if (!activeAlarmOrder || !staffOnShift) return;
         if (!orders.some(o => o.docId === activeAlarmOrder.docId && o.status === "Pending")) return stopAlarm();
         alarmCycles += 1; alarmEscalationNote.textContent = `Reminder #${alarmCycles} (5m)`;
-        if (soundEnabled) playFiveSecondBurst();
-        speakOrder(activeAlarmOrder);
-        scheduleFiveMinuteReminder();
+        if (soundEnabled) playFiveSecondBurst(); speakOrder(activeAlarmOrder); scheduleFiveMinuteReminder();
       }, 5 * 60 * 1000);
     }
     function startAlarm(order) {
       if (!staffOnShift) return;
       activeAlarmOrder = order; alarmCycles = 1;
       alarmOrderText.textContent = `${order.orderId} • ${order.name} (₹${order.total})`;
-      alarmEscalationNote.textContent = "5s • 5m retry";
-      alarmBanner.classList.remove("hidden");
-      if (soundEnabled) playFiveSecondBurst();
-      speakOrder(order);
-      scheduleFiveMinuteReminder();
+      alarmEscalationNote.textContent = "5s • 5m retry"; alarmBanner.classList.remove("hidden");
+      if (soundEnabled) playFiveSecondBurst(); speakOrder(order); scheduleFiveMinuteReminder();
       if ("Notification" in window && Notification.permission === "granted") new Notification("New Order", { body: `${order.orderId} • ₹${order.total}` });
     }
     function stopAlarm() { if (retryFiveMinTimeout) { clearTimeout(retryFiveMinTimeout); retryFiveMinTimeout = null; } activeAlarmOrder = null; alarmCycles = 0; alarmBanner.classList.add("hidden"); }
@@ -1212,32 +1186,29 @@
     let products = JSON.parse(localStorage.getItem("kc_products")) || defaultProducts;
     let orders = [], cart = JSON.parse(localStorage.getItem("kc_cart")) || [], activeCategory = "All", bannerIndex = 0, isAdmin = false;
 
-    async function saveMenuToFirestore() {
-      if (!db || !currentUser?.isStaff) return;
-      try {
-        await db.collection("settings").doc("menu").set({ items: products, updatedAt: Date.now() }, { merge: true });
-      } catch (e) {
-        showToast("Menu cloud sync failed", "rose");
-      }
-    }
+    async function saveMenuToFirestore() { if (!db || !currentUser?.isStaff) return; try { await db.collection("settings").doc("menu").set({ items: products, updatedAt: Date.now() }, { merge: true }); } catch (_) { showToast("Menu cloud sync failed", "rose"); } }
     function loadMenuFromFirestore() {
-      if (!db) return;
-      if (menuUnsubscribe) menuUnsubscribe();
+      if (!db) return; if (menuUnsubscribe) menuUnsubscribe();
       menuUnsubscribe = db.collection("settings").doc("menu").onSnapshot(d => {
         if (d.exists && Array.isArray(d.data().items) && d.data().items.length) {
-          products = d.data().items;
-          localStorage.setItem("kc_products", JSON.stringify(products));
-          renderCategories();
-          renderProducts();
-          if (isAdmin) renderAdmin();
+          products = d.data().items; localStorage.setItem("kc_products", JSON.stringify(products));
+          renderCategories(); renderProducts(); if (isAdmin) renderAdmin();
         }
       }, () => {});
     }
 
+    function toggleInStockOnly() {
+      inStockOnly = !inStockOnly;
+      const btn = document.getElementById("inStockToggleBtn");
+      btn.className = inStockOnly
+        ? "rounded-xl bg-emerald-500/20 border border-emerald-400/50 px-3.5 py-2.5 text-xs font-bold text-emerald-200 whitespace-nowrap"
+        : "rounded-xl bg-stone-900/90 border border-white/10 px-3.5 py-2.5 text-xs font-bold text-stone-300 hover:text-emerald-300 whitespace-nowrap";
+      renderProducts();
+    }
     function clearSearch() { searchInput.value = ""; renderProducts(); }
     function saveLocal() { localStorage.setItem("kc_products", JSON.stringify(products)); localStorage.setItem("kc_cart", JSON.stringify(cart)); localStorage.setItem("kc_favorites", JSON.stringify([...favorites])); localStorage.setItem("kc_order_history", JSON.stringify(customerOrderHistory.slice(0, 10))); }
     function toggleFav(id) { if (favorites.has(id)) favorites.delete(id); else favorites.add(id); saveLocal(); renderProducts(); }
-    function setViewAdmin(show) { isAdmin = show; customerView.classList.toggle("hidden", isAdmin); adminView.classList.toggle("hidden", !isAdmin); toggleAdminBtn.textContent = isAdmin ? "Menu" : "Staff / Dev"; updateFloatingCartBar(); if (isAdmin) { requestBrowserNotifications(); renderAdmin(); } else renderAllCustomer(); }
+    function setViewAdmin(show) { isAdmin = show; customerView.classList.toggle("hidden", isAdmin); adminView.classList.toggle("hidden", !isAdmin); toggleAdminBtn.textContent = isAdmin ? "Menu" : "Staff / Dev"; updateFloatingCartBar(); if (isAdmin) { requestBrowserNotifications(); refreshVoiceList(); renderAdmin(); } else renderAllCustomer(); }
     function toggleView() { setViewAdmin(!isAdmin); }
     function renderBanner() {
       const list = shopConfig.customBanner ? [shopConfig.customBanner, ...defaultBanners] : defaultBanners;
@@ -1249,11 +1220,18 @@
     function renderCategories() {
       const cats = ["All", ...new Set(products.map(p => p.category))];
       if (!cats.includes(activeCategory)) activeCategory = "All";
-      categoryBar.innerHTML = cats.map(c => `<button onclick="activeCategory='${c.replace(/'/g, "\\'")}';renderCategories();renderProducts()" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${activeCategory === c ? 'bg-amber-400 text-stone-950' : 'surface text-stone-300'}">${c}</button>`).join("");
+      categoryBar.innerHTML = cats.map(c => {
+        const count = c === "All" ? products.length : products.filter(p => p.category === c).length;
+        return `<button onclick="activeCategory='${escapeHtml(c).replace(/'/g, "\\'")}';renderCategories();renderProducts()" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${activeCategory === c ? 'bg-amber-400 text-stone-950' : 'surface text-stone-300'}">${escapeHtml(c)} <span class="opacity-70 font-mono">${count}</span></button>`;
+      }).join("");
     }
     function renderProducts() {
       const sched = getScheduleState(), q = (searchInput?.value || "").toLowerCase(), sort = sortSelect?.value || "default";
-      let list = products.filter(p => (activeCategory === "All" || p.category === activeCategory) && p.name.toLowerCase().includes(q));
+      let list = products.filter(p =>
+        (activeCategory === "All" || p.category === activeCategory) &&
+        p.name.toLowerCase().includes(q) &&
+        (!inStockOnly || p.inStock)
+      );
       if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
       if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
       if (sort === "fav") list.sort((a, b) => (favorites.has(b.id) ? 1 : 0) - (favorites.has(a.id) ? 1 : 0));
@@ -1261,7 +1239,7 @@
       productGrid.innerHTML = list.map(p => {
         const canAdd = p.inStock && isCategoryAvailable(p.category, sched);
         const badge = !p.inStock ? "Sold Out" : (p.category === "BBQ & Shawarma" && sched.shopOpen && !sched.bbqOpen ? `From ${bbqLabel}` : "Closed");
-        return `<div class="surface rounded-2xl p-4 flex items-center justify-between gap-3"><div><div class="flex items-center gap-2"><span class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">${p.category}</span><button onclick="toggleFav(${p.id})" class="text-xs ${favorites.has(p.id) ? 'text-rose-400' : 'text-stone-500'}">${favorites.has(p.id) ? '♥' : '♡'}</button></div><h3 class="font-bold text-sm mt-0.5">${p.name}</h3><p class="font-mono text-sm text-amber-300 mt-1">₹${p.price}</p></div>${canAdd ? `<button onclick="addToCart(${p.id})" class="bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shrink-0">+ Add</button>` : `<span class="text-[11px] bg-red-950 text-red-300 border border-red-800 px-2.5 py-1 rounded-xl shrink-0">${badge}</span>`}</div>`;
+        return `<div class="surface menu-card rounded-2xl p-4 flex items-center justify-between gap-3"><div><div class="flex items-center gap-2"><span class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">${escapeHtml(p.category)}</span><button onclick="toggleFav(${p.id})" class="text-xs ${favorites.has(p.id) ? 'text-rose-400' : 'text-stone-500'}">${favorites.has(p.id) ? '♥' : '♡'}</button></div><h3 class="font-bold text-sm mt-0.5">${escapeHtml(p.name)}</h3><p class="font-mono text-sm text-amber-300 mt-1">₹${p.price}</p></div>${canAdd ? `<button onclick="addToCart(${p.id})" class="bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shrink-0">+ Add</button>` : `<span class="text-[11px] bg-red-950 text-red-300 border border-red-800 px-2.5 py-1 rounded-xl shrink-0">${badge}</span>`}</div>`;
       }).join("") || `<p class="col-span-full text-center text-stone-400 py-8 text-sm">No matching items.</p>`;
     }
     function updateFloatingCartBar() { const count = cart.reduce((s, i) => s + i.qty, 0), sub = cart.reduce((s, i) => s + i.price * i.qty, 0); floatCartCount.textContent = count; floatCartSubtotal.textContent = `₹${sub}`; floatingCartBar?.classList.toggle("hidden", isAdmin || count === 0); }
@@ -1274,10 +1252,18 @@
     function applyPromoCode() { const code = promoInput.value.trim().toUpperCase(), c = shopConfig.coupons || {}; appliedCoupon = c[code] ? { code, discount: Number(c[code]) } : null; showToast(appliedCoupon ? `Applied ${code}` : "Invalid code", appliedCoupon ? "emerald" : "rose"); renderCart(); }
     function renderCart() {
       const sched = getScheduleState(), maxKm = shopConfig.maxKm ?? 10, minOrder = shopConfig.minDeliveryOrder ?? 299, freeMin = shopConfig.freeDeliveryMin ?? 1499;
-      if (!cart.length) { cartItems.innerHTML = `<p class="text-center text-stone-400 text-sm py-10">Cart is empty.</p>`; ["cartSubtotal", "cartDeliveryFee", "cartTotal"].forEach(id => (document.getElementById(id).textContent = "₹0")); discountRow.classList.add("hidden"); placeOrderBtn.disabled = true; return; }
+      if (!cart.length) {
+        cartItems.innerHTML = `<p class="text-center text-stone-400 text-sm py-10">Cart is empty.</p>`;
+        ["cartSubtotal", "cartDeliveryFee", "cartTotal"].forEach(id => (document.getElementById(id).textContent = "₹0"));
+        discountRow.classList.add("hidden"); freeDeliveryBar.style.width = "0%"; freeDeliveryPct.textContent = "0%"; freeDeliveryProgressText.textContent = `Add ₹${freeMin} for free delivery`;
+        placeOrderBtn.disabled = true; return;
+      }
       let sub = 0;
-      cartItems.innerHTML = cart.map(i => { sub += i.price * i.qty; return `<div class="flex items-center justify-between surface rounded-xl p-3"><div><p class="text-sm font-semibold">${i.name}</p><p class="text-xs font-mono text-stone-400">₹${i.price} × ${i.qty}</p></div><div class="flex items-center gap-2"><button onclick="changeQty(${i.id},-1)" class="w-7 h-7 rounded-lg bg-stone-800 font-bold">-</button><span class="font-mono text-sm">${i.qty}</span><button onclick="changeQty(${i.id},1)" class="w-7 h-7 rounded-lg bg-amber-400 text-stone-950 font-bold">+</button></div></div>`; }).join("");
+      cartItems.innerHTML = cart.map(i => { sub += i.price * i.qty; return `<div class="flex items-center justify-between surface rounded-xl p-3"><div><p class="text-sm font-semibold">${escapeHtml(i.name)}</p><p class="text-xs font-mono text-stone-400">₹${i.price} × ${i.qty}</p></div><div class="flex items-center gap-2"><button onclick="changeQty(${i.id},-1)" class="w-7 h-7 rounded-lg bg-stone-800 font-bold">-</button><span class="font-mono text-sm">${i.qty}</span><button onclick="changeQty(${i.id},1)" class="w-7 h-7 rounded-lg bg-amber-400 text-stone-950 font-bold">+</button></div></div>`; }).join("");
       const disc = appliedCoupon ? Math.min(sub, appliedCoupon.discount) : 0, dSub = Math.max(0, sub - disc), d = getDeliveryBreakdown(dSub);
+      const pct = Math.min(100, Math.round((dSub / Math.max(1, freeMin)) * 100));
+      freeDeliveryBar.style.width = `${pct}%`; freeDeliveryPct.textContent = `${pct}%`;
+      freeDeliveryProgressText.textContent = dSub >= freeMin ? "Free delivery unlocked!" : `Add ₹${freeMin - dSub} more for free delivery`;
       discountRow.classList.toggle("hidden", !disc); discountRow.classList.toggle("flex", !!disc);
       if (disc) { discountLabel.textContent = `Promo (${appliedCoupon.code})`; cartDiscount.textContent = `-₹${disc}`; }
       cartSubtotal.textContent = `₹${sub}`;
@@ -1289,9 +1275,27 @@
       deliveryRuleMsg.textContent = err || (d.isFree ? "Free delivery unlocked" : `Free delivery at ₹${freeMin}`);
       placeOrderBtn.disabled = !!err;
     }
-    function renderCustomerHistory() { customerOrderHistory.innerHTML = customerOrderHistory.map(h => `<div class="flex items-center justify-between bg-stone-950 border border-white/10 rounded-xl px-3 py-2"><div><span class="font-mono text-amber-300 font-bold">${h.orderId}</span> • <span class="font-mono">₹${h.total}</span></div><button onclick='reorderItems(${JSON.stringify(h.items)})' class="bg-amber-400 text-stone-950 font-bold px-2.5 py-1 rounded-lg">Reorder</button></div>`).join("") || `<p class="text-stone-500">No recent orders.</p>`; }
+    function renderCustomerHistory() {
+      customerOrderHistory.innerHTML = customerOrderHistory.map((h, idx) => `
+        <div class="flex items-center justify-between bg-stone-950 border border-white/10 rounded-xl px-3 py-2 gap-2">
+          <div><span class="font-mono text-amber-300 font-bold">${escapeHtml(h.orderId)}</span> • <span class="font-mono">₹${h.total}</span></div>
+          <div class="flex gap-1.5">
+            <button onclick="copyHistorySummary(${idx})" class="bg-stone-800 text-stone-200 font-semibold px-2.5 py-1 rounded-lg">Receipt</button>
+            <button onclick="reorderHistoryIndex(${idx})" class="bg-amber-400 text-stone-950 font-bold px-2.5 py-1 rounded-lg">Reorder</button>
+          </div>
+        </div>
+      `).join("") || `<p class="text-stone-500">No recent orders.</p>`;
+    }
+    function copyHistorySummary(idx) {
+      const h = customerOrderHistory[idx]; if (!h) return;
+      const lines = [`Kulathinkara • ${h.orderId}`, ...(h.items || []).map(i => `- ${i.name} x${i.qty}`), `Total: ₹${h.total}`].join("\n");
+      navigator.clipboard?.writeText(lines); showToast("Receipt copied.", "emerald");
+    }
+    function reorderHistoryIndex(idx) {
+      const h = customerOrderHistory[idx]; if (!h?.items) return;
+      cart = h.items.map(i => ({ ...i })); saveLocal(); updateCartBadge(); openCart();
+    }
     function clearOrderHistory() { customerOrderHistory = []; saveLocal(); renderCustomerHistory(); showToast("History cleared.", "amber"); }
-    function reorderItems(items) { cart = items.map(i => ({ ...i })); saveLocal(); updateCartBadge(); openCart(); }
     function copyTrackerId() { const id = trackerOrderId.textContent?.trim(); if (id) { navigator.clipboard?.writeText(id); showToast(`Copied ${id}`, "emerald"); } }
 
     // Place Order & Tracker
@@ -1316,21 +1320,15 @@
         activeCustomerOrderId = ref.id; localStorage.setItem("kc_last_order_doc", ref.id);
         customerOrderHistory.unshift({ docId: ref.id, orderId, total: data.total, time: data.time, items: data.items });
         cart = []; appliedCoupon = null; clearVoiceNote(); custNotes.value = ""; saveLocal(); updateCartBadge(); renderCustomerHistory();
-        renderCustomerTracker({ ...data, docId: ref.id }); attachCustomerOrderTracker(); closeCart();
-        showToast(`Placed ${orderId}`, "emerald");
-      } catch (e) {
-        showToast(e.message || "Order failed", "rose");
-      } finally {
-        placeOrderBtn.disabled = false;
-      }
+        renderCustomerTracker({ ...data, docId: ref.id }); attachCustomerOrderTracker(); closeCart(); showToast(`Placed ${orderId}`, "emerald");
+      } catch (e) { showToast(e.message || "Order failed", "rose"); }
+      finally { placeOrderBtn.disabled = false; }
     }
     function renderCustomerTracker(o) {
       if (!o) return;
       const steps = ["Pending", "Preparing", "Out for Delivery", "Delivered"], idx = steps.indexOf(o.status);
       const copy = { "Pending": "Waiting for staff confirmation.", "Preparing": "Kitchen is preparing your order.", "Out for Delivery": "Rider is on the way!", "Delivered": "Delivered — enjoy!" };
-      customerTracker.classList.remove("hidden");
-      trackerOrderId.textContent = o.orderId;
-      trackerStatus.textContent = o.status;
+      customerTracker.classList.remove("hidden"); trackerOrderId.textContent = o.orderId; trackerStatus.textContent = o.status;
       trackerEta.textContent = o.eta ? `ETA: ${o.eta}` : "";
       trackerMessage.textContent = o.status === "Cancelled" ? `Sorry, cancelled (${o.cancelReason || "out of stock"}).` : (copy[o.status] || "");
       trackerSteps.innerHTML = o.status === "Cancelled" ? `<div class="col-span-full bg-rose-950/70 border border-rose-700 rounded-xl px-3 py-2 text-rose-200">Cancelled</div>` : steps.map((s, i) => `<div class="rounded-xl px-2.5 py-2 border font-semibold ${i <= idx ? "bg-emerald-500/20 border-emerald-400 text-emerald-200" : "bg-stone-950/60 border-white/10 text-stone-500"}">${i + 1}. ${s}</div>`).join("");
@@ -1351,8 +1349,7 @@
         const next = []; snap.forEach(d => next.push({ docId: d.id, ...d.data() }));
         if (initialLoadDone && staffOnShift) { const fresh = next.find(o => !knownOrderIds.has(o.docId) && o.status === "Pending"); if (fresh) startAlarm(fresh); }
         if (activeAlarmOrder && !next.some(o => o.docId === activeAlarmOrder.docId && o.status === "Pending")) stopAlarm();
-        knownOrderIds = new Set(next.map(o => o.docId)); orders = next; initialLoadDone = true;
-        renderOrdersList(); renderStats();
+        knownOrderIds = new Set(next.map(o => o.docId)); orders = next; initialLoadDone = true; renderOrdersList(); renderStats();
       });
     }
     function renderStats() { statOrdersCount.textContent = orders.length; statPendingCount.textContent = orders.filter(o => o.status === "Pending").length; statDeliveredCount.textContent = orders.filter(o => o.status === "Delivered").length; statCancelledCount.textContent = orders.filter(o => o.status === "Cancelled").length; statRevenue.textContent = "₹" + orders.filter(o => o.status !== "Cancelled").reduce((s, o) => s + (o.total || 0), 0); }
@@ -1362,18 +1359,15 @@
       const rows = [["OrderID", "Name", "Phone", "Status", "Payment", "Total", "Time", "Items"].map(esc).join(",")];
       orders.forEach(o => rows.push([o.orderId, o.name, o.phone, o.status, o.payment, o.total, o.time, (o.items || []).map(i => `${i.name} x${i.qty}`).join("; ")].map(esc).join(",")));
       const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = `kulathinkara-orders-${Date.now()}.csv`; a.click();
-      URL.revokeObjectURL(url);
-      showToast("CSV exported.", "emerald");
+      const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `kulathinkara-orders-${Date.now()}.csv`; a.click(); URL.revokeObjectURL(url); showToast("CSV exported.", "emerald");
     }
     function toggleStockInfoPanel() { stockInfoPanel.classList.toggle("hidden"); if (!stockInfoPanel.classList.contains("hidden")) renderStockInfoPanel(); }
     function renderStockInfoPanel() {
       const avail = products.filter(p => p.inStock), sold = products.filter(p => !p.inStock);
       stockTotalCount.textContent = products.length; stockAvailableCount.textContent = avail.length; stockSoldOutCount.textContent = sold.length;
       const byCat = {}; products.forEach(p => { byCat[p.category] = byCat[p.category] || { t: 0, a: 0 }; byCat[p.category].t++; if (p.inStock) byCat[p.category].a++; });
-      stockCategoryBreakdown.innerHTML = Object.entries(byCat).map(([k, v]) => `<div class="flex justify-between bg-stone-900 rounded-lg px-2.5 py-1.5"><span>${k}</span><span class="font-mono text-amber-300">${v.a}/${v.t}</span></div>`).join("");
-      stockSoldOutList.innerHTML = sold.map(p => `<div class="flex justify-between bg-red-950/30 rounded px-2.5 py-1"><span>${p.name}</span><button onclick="toggleStock(${p.id})" class="text-emerald-300 font-semibold">Restock</button></div>`).join("") || `<p class="text-emerald-400">All in stock.</p>`;
+      stockCategoryBreakdown.innerHTML = Object.entries(byCat).map(([k, v]) => `<div class="flex justify-between bg-stone-900 rounded-lg px-2.5 py-1.5"><span>${escapeHtml(k)}</span><span class="font-mono text-amber-300">${v.a}/${v.t}</span></div>`).join("");
+      stockSoldOutList.innerHTML = sold.map(p => `<div class="flex justify-between bg-red-950/30 rounded px-2.5 py-1"><span>${escapeHtml(p.name)}</span><button onclick="toggleStock(${p.id})" class="text-emerald-300 font-semibold">Restock</button></div>`).join("") || `<p class="text-emerald-400">All in stock.</p>`;
     }
     function openPriceModal(id) { const p = products.find(x => x.id === id); if (!p || !currentUser?.isStaff) return; pendingPriceProductId = id; priceModalItemName.textContent = p.name; priceModalInput.value = p.price; priceModal.classList.remove("hidden"); }
     function closePriceModal() { pendingPriceProductId = null; priceModal.classList.add("hidden"); }
@@ -1403,29 +1397,18 @@
     async function deleteOrder(docId, orderIdLabel) {
       if (!currentUser?.isStaff) return;
       if (!confirm(`Permanently delete order ${orderIdLabel || docId}?`)) return;
-      try {
-        if (activeAlarmOrder?.docId === docId) { stopAlarm(); stopOrderVoice(); }
-        await db.collection("orders").doc(docId).delete();
-        showToast(`Deleted ${orderIdLabel || "order"}`, "amber");
-      } catch (e) {
-        showToast(e.message || "Delete failed", "rose");
-      }
+      try { if (activeAlarmOrder?.docId === docId) { stopAlarm(); stopOrderVoice(); } await db.collection("orders").doc(docId).delete(); showToast(`Deleted ${orderIdLabel || "order"}`, "amber"); }
+      catch (e) { showToast(e.message || "Delete failed", "rose"); }
     }
 
     function renderOrdersList() {
       const bar = document.getElementById("orderPaginationBar");
-      if (!currentUser?.isStaff) {
-        bar?.classList.add("hidden");
-        adminOrderList.innerHTML = `<p class="text-sm text-stone-400">Sign in to view live orders.</p>`;
-        return;
-      }
+      if (!currentUser?.isStaff) { bar?.classList.add("hidden"); adminOrderList.innerHTML = `<p class="text-sm text-stone-400">Sign in to view live orders.</p>`; return; }
       const q = (document.getElementById("orderSearchInput")?.value || "").trim().toLowerCase();
       const filtered = orders.filter(o => {
         const matchFilter = orderFilter === "all" ? true : orderFilter === "active" ? (o.status === "Preparing" || o.status === "Out for Delivery") : o.status === orderFilter;
-        if (!matchFilter) return false;
-        if (!q) return true;
-        const hay = `${o.orderId || ""} ${o.name || ""} ${o.phone || ""} ${(o.items || []).map(i => i.name).join(" ")}`.toLowerCase();
-        return hay.includes(q);
+        if (!matchFilter) return false; if (!q) return true;
+        return `${o.orderId || ""} ${o.name || ""} ${o.phone || ""} ${(o.items || []).map(i => i.name).join(" ")}`.toLowerCase().includes(q);
       });
       const totalPages = Math.max(1, Math.ceil(filtered.length / ORDERS_PER_PAGE));
       if (orderPage > totalPages) orderPage = totalPages;
@@ -1445,24 +1428,24 @@
         const { telHref, waHref } = buildContactLinks(o.phone, o.phone, `Hi ${o.name}, regarding your Kulathinkara order ${o.orderId}`);
         return `<div class="rounded-2xl border ${o.status === "Cancelled" ? "border-rose-900 bg-rose-950/20" : o.status === "Pending" ? "border-red-500/80 bg-red-950/20" : "border-white/10 bg-stone-950"} p-3.5 space-y-2 text-sm">
           <div class="flex justify-between items-center gap-2 font-bold">
-            <span>${o.orderId} • ${o.name}</span>
+            <span>${escapeHtml(o.orderId)} • ${escapeHtml(o.name)}</span>
             <div class="flex items-center gap-2">
-              <button onclick="speakOrderById('${o.docId}')" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs px-2.5 py-1 rounded-lg">🔊 Listen</button>
+              <button onclick="speakOrderById('${escapeHtml(o.docId)}')" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs px-2.5 py-1 rounded-lg">🔊 Listen</button>
               <span class="font-mono text-amber-300">₹${o.total}</span>
             </div>
           </div>
-          <p class="text-xs text-stone-400">${o.phone} • ${o.address} • ${o.payment}</p>
-          <p class="text-xs">${(o.items || []).map(i => `${i.name} × ${i.qty}`).join(", ")}</p>
-          ${o.notes ? `<p class="text-xs text-amber-200">Note: ${o.notes}</p>` : ""}
-          ${o.voiceNote ? `<audio controls src="${o.voiceNote}" class="w-full h-8"></audio>` : ""}
+          <p class="text-xs text-stone-400">${escapeHtml(o.phone)} • ${escapeHtml(o.address)} • ${escapeHtml(o.payment)}</p>
+          <p class="text-xs">${(o.items || []).map(i => `${escapeHtml(i.name)} × ${i.qty}`).join(", ")}</p>
+          ${o.notes ? `<p class="text-xs text-amber-200">Note: ${escapeHtml(o.notes)}</p>` : ""}
+          ${o.voiceNote ? `<audio controls src="${escapeHtml(o.voiceNote)}" class="w-full h-8"></audio>` : ""}
           <div class="flex flex-wrap gap-2 pt-1 items-center">
-            <a href="${mapsUrl}" target="_blank" rel="noopener" class="text-xs text-sky-400 underline mr-1">${hasGPS ? `Maps Pin` : "Maps"}</a>
+            <a href="${mapsUrl}" target="_blank" rel="noopener" class="text-xs text-sky-400 underline mr-1">${hasGPS ? "Maps Pin" : "Maps"}</a>
             ${telHref ? `<a href="${telHref}" class="text-xs bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 px-2 py-1 rounded-lg font-bold">📞 Call</a>` : ""}
             ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener" class="text-xs bg-green-500/20 border border-green-400/40 text-green-200 px-2 py-1 rounded-lg font-bold">💬 WA</a>` : ""}
-            <input id="eta-${o.docId}" value="${o.eta || ""}" placeholder="ETA" class="text-xs font-mono bg-stone-900 border border-white/10 rounded-lg px-2 py-1 w-20" />
-            <select onchange="updateOrderStatus('${o.docId}', this.value)" class="text-xs bg-stone-900 border border-white/10 rounded-lg px-2 py-1">${["Pending","Preparing","Out for Delivery","Delivered","Cancelled"].map(s => `<option value="${s}" ${o.status===s?"selected":""}>${s}</option>`).join("")}</select>
-            ${o.status !== "Cancelled" ? `<button onclick="openCancelModal('${o.docId}')" class="text-xs bg-rose-950 border border-rose-700 text-rose-200 px-2.5 py-1 rounded-lg">Cancel</button>` : ""}
-            <button onclick="deleteOrder('${o.docId}', '${o.orderId}')" class="text-xs bg-stone-900 hover:bg-rose-950 border border-rose-700/60 text-rose-300 px-2.5 py-1 rounded-lg">Delete</button>
+            <input id="eta-${escapeHtml(o.docId)}" value="${escapeHtml(o.eta || "")}" placeholder="ETA" class="text-xs font-mono bg-stone-900 border border-white/10 rounded-lg px-2 py-1 w-20" />
+            <select onchange="updateOrderStatus('${escapeHtml(o.docId)}', this.value)" class="text-xs bg-stone-900 border border-white/10 rounded-lg px-2 py-1">${["Pending","Preparing","Out for Delivery","Delivered","Cancelled"].map(s => `<option value="${s}" ${o.status===s?"selected":""}>${s}</option>`).join("")}</select>
+            ${o.status !== "Cancelled" ? `<button onclick="openCancelModal('${escapeHtml(o.docId)}')" class="text-xs bg-rose-950 border border-rose-700 text-rose-200 px-2.5 py-1 rounded-lg">Cancel</button>` : ""}
+            <button onclick="deleteOrder('${escapeHtml(o.docId)}', '${escapeHtml(o.orderId)}')" class="text-xs bg-stone-900 hover:bg-rose-950 border border-rose-700/60 text-rose-300 px-2.5 py-1 rounded-lg">Delete</button>
           </div>
         </div>`;
       }).join("") || `<p class="text-sm text-stone-400">No orders.</p>`;
@@ -1470,15 +1453,15 @@
     function renderAdmin() {
       const ok = !!currentUser?.isStaff;
       staffControlsSection.classList.toggle("opacity-60", !ok);
-      renderOrdersList(); renderStats(); syncAllDynamicCopy(); renderShiftUI(); renderAllowlistChips();
+      renderOrdersList(); renderStats(); syncAllDynamicCopy(); renderShiftUI(); renderAllowlistChips(); refreshVoiceList();
       if (!stockInfoPanel.classList.contains("hidden")) renderStockInfoPanel();
-      adminProductList.innerHTML = products.map(p => `<div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 text-sm"><div><span class="font-semibold">${p.name}</span> <span class="text-xs text-stone-400">(${p.category})</span> <span class="font-mono text-amber-300 ml-1">₹${p.price}</span></div><div class="flex gap-2"><button ${ok?"":"disabled"} onclick="openPriceModal(${p.id})" class="text-xs bg-amber-950 text-amber-300 border border-amber-700 px-2.5 py-1 rounded-lg disabled:opacity-50">Edit Price</button><button ${ok?"":"disabled"} onclick="toggleStock(${p.id})" class="text-xs px-2.5 py-1 rounded-lg border disabled:opacity-50 ${p.inStock?'bg-emerald-950 text-emerald-300 border-emerald-700':'bg-red-950 text-red-300 border-red-700'}">${p.inStock?'In Stock':'Sold Out'}</button><button ${ok?"":"disabled"} onclick="deleteProduct(${p.id})" class="text-xs text-red-400 px-2 py-1 disabled:opacity-50">Delete</button></div></div>`).join("");
+      adminProductList.innerHTML = products.map(p => `<div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 text-sm"><div><span class="font-semibold">${escapeHtml(p.name)}</span> <span class="text-xs text-stone-400">(${escapeHtml(p.category)})</span> <span class="font-mono text-amber-300 ml-1">₹${p.price}</span></div><div class="flex gap-2"><button ${ok?"":"disabled"} onclick="openPriceModal(${p.id})" class="text-xs bg-amber-950 text-amber-300 border border-amber-700 px-2.5 py-1 rounded-lg disabled:opacity-50">Edit Price</button><button ${ok?"":"disabled"} onclick="toggleStock(${p.id})" class="text-xs px-2.5 py-1 rounded-lg border disabled:opacity-50 ${p.inStock?'bg-emerald-950 text-emerald-300 border-emerald-700':'bg-red-950 text-red-300 border-red-700'}">${p.inStock?'In Stock':'Sold Out'}</button><button ${ok?"":"disabled"} onclick="deleteProduct(${p.id})" class="text-xs text-red-400 px-2 py-1 disabled:opacity-50">Delete</button></div></div>`).join("");
     }
     function renderAllCustomer() { renderBanner(); renderCategories(); renderProducts(); updateCartBadge(); syncAllDynamicCopy(); renderCustomerHistory(); }
     if (new URLSearchParams(location.search).get("view") === "admin") setViewAdmin(true);
     voiceToggleBtn.classList.toggle("opacity-50", !voiceAssistantEnabled);
-    syncNetworkBanner();
-    renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore(); loadMenuFromFirestore();
+    if ("speechSynthesis" in window) { refreshVoiceList(); speechSynthesis.onvoiceschanged = refreshVoiceList; }
+    syncNetworkBanner(); renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore(); loadMenuFromFirestore();
     setTimeout(() => { const t = document.getElementById("splashStatusText"); if (t) t.textContent = "Syncing live menu & hours..."; }, 700);
     splashTimer = setTimeout(() => dismissSplash(false), 1850);
     setInterval(() => { syncAllDynamicCopy(); if (!isAdmin) renderProducts(); }, 30000);

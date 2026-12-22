@@ -547,7 +547,7 @@
       minDeliveryOrder: 299, freeDeliveryMin: 1499, drinksStartHour: 9,
       bbqDeliveryStartHour: 16, closeHour: 22, openMode: "auto", deliveryMode: "auto",
       staffPhone: "", staffWhatsapp: "",
-      coupons: { KULATHI10: 10, BBQ50: 50 }, customBanner: null
+      coupons: {}, customBanner: null
     };
     let shopConfig = { ...defaultShopConfig, ...(JSON.parse(localStorage.getItem("kc_shop_config")) || {}) };
     let customerCoords = null, activeCustomerOrderId = localStorage.getItem("kc_last_order_doc") || null;

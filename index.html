@@ -1194,6 +1194,21 @@
     function addProduct() { if (!currentUser?.isStaff) return; const name = newProdName.value.trim(), price = +newProdPrice.value, category = newProdCat.value.trim() || "Special Additions"; if (!name || !price) return; products.unshift({ id: Date.now(), name, price, category, inStock: true }); saveLocal(); [newProdName, newProdPrice, newProdCat].forEach(i => (i.value = "")); renderAdmin(); }
     function toggleStock(id) { if (!currentUser?.isStaff) return; const p = products.find(x => x.id === id); if (p) p.inStock = !p.inStock; saveLocal(); renderAdmin(); }
     function deleteProduct(id) { if (!currentUser?.isStaff) return; products = products.filter(x => x.id !== id); saveLocal(); renderAdmin(); }
+		
+    async function deleteOrder(docId, orderIdLabel) {
+      if (!currentUser?.isStaff) return;
+      if (!confirm(`Permanently delete order ${orderIdLabel || docId}?`)) return;
+      try {
+        if (activeAlarmOrder?.docId === docId) {
+          stopAlarm();
+      stopOrderVoice();
+        }
+        await db.collection("orders").doc(docId).delete();
+        showToast(`Deleted ${orderIdLabel || "order"}`, "amber");
+      } catch (e) {
+        showToast(e.message || "Delete failed", "rose");
+      }
+    }
 
     function renderOrdersList() {
       const bar = document.getElementById("orderPaginationBar");

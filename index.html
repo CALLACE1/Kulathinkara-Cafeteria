@@ -68,7 +68,6 @@
       border-radius: 16px;
       z-index: 1;
     }
-    /* Intro Splash */
     #introSplash {
       transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -172,23 +171,23 @@
 
   <!-- Top Bar -->
   <header class="sticky top-0 z-30 surface border-b border-amber-500/20">
-    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
       <div class="min-w-0">
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <button onclick="dismissSplash(false)" class="font-display text-lg sm:text-xl font-extrabold tracking-tight text-amber-300 hover:text-amber-200" title="Replay intro">Kulathinkara</button>
-          <span id="shopStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-800 text-stone-300">...</span>
-          <span id="deliveryStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-800 text-stone-300">...</span>
+        <div class="flex items-center gap-1.5 flex-nowrap">
+          <button onclick="dismissSplash(false)" class="font-display text-base sm:text-xl font-extrabold tracking-tight text-amber-300 hover:text-amber-200 shrink-0" title="Replay intro">Kulathinkara</button>
+          <span id="shopStatusPill" class="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-stone-800 text-stone-300 whitespace-nowrap shrink-0">...</span>
+          <span id="deliveryStatusPill" class="hidden xs:inline-flex sm:inline-flex text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-stone-800 text-stone-300 whitespace-nowrap shrink-0">...</span>
         </div>
         <p id="hoursSubtext" class="hidden sm:block text-[11px] text-stone-400 truncate"></p>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="toggleVoiceAssistant()" id="voiceToggleBtn" class="bg-stone-800 hover:bg-stone-700 text-emerald-300 text-xs font-bold px-2.5 py-2 rounded-xl border border-emerald-500/30" title="Toggle voice reader">
+        <button onclick="toggleVoiceAssistant()" id="voiceToggleBtn" class="bg-stone-800 hover:bg-stone-700 text-emerald-300 text-xs font-bold px-2 sm:px-2.5 py-2 rounded-xl border border-emerald-500/30" title="Toggle voice reader">
           🔊 <span class="hidden sm:inline">Voice</span>
         </button>
-        <button id="installAppBtn" onclick="installPWA()" class="hidden bg-emerald-400 text-stone-950 text-xs font-bold px-3 py-2 rounded-xl">Install</button>
-        <button id="toggleAdminBtn" onclick="toggleView()" class="bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-white/10">Staff / Dev</button>
-        <button onclick="openCart()" class="bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs sm:text-sm font-extrabold px-3 py-2 rounded-xl flex items-center gap-1.5">
+        <button id="installAppBtn" onclick="installPWA()" class="hidden bg-emerald-400 text-stone-950 text-xs font-bold px-2.5 sm:px-3 py-2 rounded-xl">Install</button>
+        <button id="toggleAdminBtn" onclick="toggleView()" class="bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl border border-white/10 whitespace-nowrap">Staff / Dev</button>
+        <button onclick="openCart()" class="bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs sm:text-sm font-extrabold px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 shrink-0">
           <span>Cart</span>
           <span id="cartCount" class="font-mono bg-stone-950 text-amber-300 text-[11px] px-1.5 py-0.5 rounded-full">0</span>
         </button>
@@ -552,7 +551,10 @@
     <div class="bg-stone-950 border-l border-white/10 w-full max-w-md h-full flex flex-col">
       <div class="p-4 border-b border-white/10 flex items-center justify-between">
         <h2 class="font-bold text-lg text-amber-300">Your Order</h2>
-        <button onclick="closeCart()" class="text-stone-400 hover:text-white text-xl font-bold px-2">&times;</button>
+        <div class="flex items-center gap-2">
+          <button onclick="clearCart()" class="text-[11px] text-stone-400 hover:text-rose-300 px-2 py-1">Clear</button>
+          <button onclick="closeCart()" class="text-stone-400 hover:text-white text-xl font-bold px-2">&times;</button>
+        </div>
       </div>
       <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
       <div class="p-4 border-t border-white/10 bg-stone-900/90 space-y-2.5 overflow-y-auto max-h-[68vh]">
@@ -589,7 +591,7 @@
           <div class="flex flex-wrap gap-1">
             <button type="button" onclick="appendNoteChip('Call on arrival')" class="text-[10px] bg-stone-900 hover:bg-stone-800 border border-white/10 text-amber-200 px-2 py-0.5 rounded-md">Call on arrival</button>
             <button type="button" onclick="appendNoteChip('Leave at gate')" class="text-[10px] bg-stone-900 hover:bg-stone-800 border border-white/10 text-amber-200 px-2 py-0.5 rounded-md">Leave at gate</button>
-            <button type="button" onclick="appendNoteChip('Extra chutney/sauce')" class="text-[10px] bg-stone-900 hover:bg-stone-800 border border-white/10 text-amber-200 px-2 py-0.5 rounded-md">Extra sauce</button>
+            <button type="button" onclick="appendNoteChip('Extra sauce')" class="text-[10px] bg-stone-900 hover:bg-stone-800 border border-white/10 text-amber-200 px-2 py-0.5 rounded-md">Extra sauce</button>
           </div>
           <input id="custNotes" type="text" placeholder="Text note for rider (e.g. blue gate, call on arrival)" class="w-full rounded-lg bg-stone-900 border border-white/10 px-3 py-1.5 text-xs" />
           <div class="flex items-center justify-between gap-2">
@@ -628,6 +630,7 @@
   <script>
     const VAPID_PUBLIC_KEY = "BPnxdwjYWxeEMJdCnvEt4vO9a8-2ZM7MiEqa9vqmUL-clbES2Rp5zd3sNflGO7bZGpliF2gTPLX-Yq9dtdGkgeM";
     const ORDERS_PER_PAGE = 5;
+    const MAX_VOICE_DATA_URL_CHARS = 700000;
 
     // ======= INTRO SPLASH & NETWORK =======
     let splashTimer = null;
@@ -636,10 +639,7 @@
       if (!el) return;
       if (splashTimer) { clearTimeout(splashTimer); splashTimer = null; }
       el.classList.remove("splash-hide", "hidden");
-      if (instant) {
-        el.classList.add("hidden");
-        return;
-      }
+      if (instant) { el.classList.add("hidden"); return; }
       requestAnimationFrame(() => el.classList.add("splash-hide"));
       setTimeout(() => el.classList.add("hidden"), 650);
     }
@@ -671,6 +671,10 @@
       utter.lang = "en-IN";
       utter.rate = 0.94;
       speechSynthesis.speak(utter);
+    }
+    function speakOrderById(docId) {
+      const order = orders.find(o => o.docId === docId);
+      if (order) speakOrder(order);
     }
 
     function showToast(msg, tone = "amber") {
@@ -730,6 +734,7 @@
     shopConfig.coupons = {};
     let allowedStaffPhones = [];
     let allowlistUnsubscribe = null;
+    let menuUnsubscribe = null;
     let customerCoords = null, activeCustomerOrderId = localStorage.getItem("kc_last_order_doc") || null;
     let customerOrderHistory = JSON.parse(localStorage.getItem("kc_order_history")) || [];
     let favorites = new Set(JSON.parse(localStorage.getItem("kc_favorites")) || []);
@@ -800,9 +805,9 @@
       document.getElementById("hoursSubtext").textContent = `Counter ${dLabel}–${cLabel} • BBQ & Delivery ${bLabel}–${cLabel} IST • ${maxKm} km`;
       const pill = document.getElementById("shopStatusPill"), delPill = document.getElementById("deliveryStatusPill");
       pill.textContent = sched.shopOpen ? "OPEN" : "CLOSED";
-      pill.className = sched.shopOpen ? "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700" : "text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-950 text-red-300 border border-red-700";
+      pill.className = sched.shopOpen ? "text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 whitespace-nowrap shrink-0" : "text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-red-950 text-red-300 border border-red-700 whitespace-nowrap shrink-0";
       delPill.textContent = sched.deliveryOpen ? "DELIVERY ON" : "DELIVERY OFF";
-      delPill.className = sched.deliveryOpen ? "text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-700" : "text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-800 text-stone-400";
+      delPill.className = sched.deliveryOpen ? "hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-700 whitespace-nowrap shrink-0" : "hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-800 text-stone-400 whitespace-nowrap shrink-0";
       document.getElementById("statusNoticeText").textContent = !sched.shopOpen ? `Closed • Opens ${dLabel} IST` : (!sched.deliveryOpen ? `Counter open • Delivery ${bLabel}–${cLabel} IST` : `Delivery active • Min ₹${minOrder} • Free ≥ ₹${freeMin}`);
       const offerBadge = document.getElementById("offerStripBadge");
       if (coupons) { offerBadge.textContent = coupons; offerBadge.classList.remove("hidden"); }
@@ -987,6 +992,11 @@
           const blob = new Blob(recordedChunks, { type: "audio/webm" });
           const reader = new FileReader();
           reader.onloadend = () => {
+            if (typeof reader.result === "string" && reader.result.length > MAX_VOICE_DATA_URL_CHARS) {
+              clearVoiceNote();
+              showToast("Voice note too long; keep it under ~30s.", "rose");
+              return;
+            }
             voiceNoteDataUrl = reader.result;
             voiceNotePreview.src = voiceNoteDataUrl; voiceNotePreview.classList.remove("hidden");
             clearVoiceBtn.classList.remove("hidden");
@@ -1184,10 +1194,16 @@
     const defaultProducts = [
       { id: 1, name: "Al Faham (Full)", price: 480, category: "BBQ & Shawarma", inStock: true },
       { id: 2, name: "Al Faham (Half)", price: 260, category: "BBQ & Shawarma", inStock: true },
-      { id: 9, name: "Shawarma", price: 90, category: "BBQ & Shawarma", inStock: true },
+      { id: 3, name: "Pepper Al Faham (Half)", price: 280, category: "BBQ & Shawarma", inStock: true },
+      { id: 9, name: "Shawarma Roll", price: 90, category: "BBQ & Shawarma", inStock: true },
+      { id: 10, name: "Plate Shawarma", price: 140, category: "BBQ & Shawarma", inStock: true },
       { id: 19, name: "Fresh Lime", price: 30, category: "Lime Juices", inStock: true },
+      { id: 20, name: "Mint Lime", price: 35, category: "Lime Juices", inStock: true },
+      { id: 25, name: "Cold Coffee", price: 70, category: "Shakes", inStock: true },
       { id: 39, name: "Tea", price: 15, category: "Hot", inStock: true },
-      { id: 43, name: "Avil Milk", price: 50, category: "Special Additions", inStock: true }
+      { id: 40, name: "Black Coffee", price: 20, category: "Hot", inStock: true },
+      { id: 43, name: "Avil Milk", price: 50, category: "Special Additions", inStock: true },
+      { id: 44, name: "Sharjah Shake", price: 65, category: "Special Additions", inStock: true }
     ];
     const defaultBanners = [
       { id: 1, title: "Freshly Flame-Grilled Tonight", sub: "Pin your exact spot on the map for fast delivery." },
@@ -1195,6 +1211,28 @@
     ];
     let products = JSON.parse(localStorage.getItem("kc_products")) || defaultProducts;
     let orders = [], cart = JSON.parse(localStorage.getItem("kc_cart")) || [], activeCategory = "All", bannerIndex = 0, isAdmin = false;
+
+    async function saveMenuToFirestore() {
+      if (!db || !currentUser?.isStaff) return;
+      try {
+        await db.collection("settings").doc("menu").set({ items: products, updatedAt: Date.now() }, { merge: true });
+      } catch (e) {
+        showToast("Menu cloud sync failed", "rose");
+      }
+    }
+    function loadMenuFromFirestore() {
+      if (!db) return;
+      if (menuUnsubscribe) menuUnsubscribe();
+      menuUnsubscribe = db.collection("settings").doc("menu").onSnapshot(d => {
+        if (d.exists && Array.isArray(d.data().items) && d.data().items.length) {
+          products = d.data().items;
+          localStorage.setItem("kc_products", JSON.stringify(products));
+          renderCategories();
+          renderProducts();
+          if (isAdmin) renderAdmin();
+        }
+      }, () => {});
+    }
 
     function clearSearch() { searchInput.value = ""; renderProducts(); }
     function saveLocal() { localStorage.setItem("kc_products", JSON.stringify(products)); localStorage.setItem("kc_cart", JSON.stringify(cart)); localStorage.setItem("kc_favorites", JSON.stringify([...favorites])); localStorage.setItem("kc_order_history", JSON.stringify(customerOrderHistory.slice(0, 10))); }
@@ -1210,6 +1248,7 @@
     setInterval(() => { if (!isAdmin) { bannerIndex++; renderBanner(); } }, 5000);
     function renderCategories() {
       const cats = ["All", ...new Set(products.map(p => p.category))];
+      if (!cats.includes(activeCategory)) activeCategory = "All";
       categoryBar.innerHTML = cats.map(c => `<button onclick="activeCategory='${c.replace(/'/g, "\\'")}';renderCategories();renderProducts()" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${activeCategory === c ? 'bg-amber-400 text-stone-950' : 'surface text-stone-300'}">${c}</button>`).join("");
     }
     function renderProducts() {
@@ -1229,6 +1268,7 @@
     function updateCartBadge() { cartCount.textContent = cart.reduce((s, i) => s + i.qty, 0); updateFloatingCartBar(); }
     function addToCart(id) { const p = products.find(x => x.id === id); if (!p || !p.inStock || !isCategoryAvailable(p.category, getScheduleState())) return; const ex = cart.find(x => x.id === id); if (ex) ex.qty++; else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 }); saveLocal(); updateCartBadge(); showToast(`Added ${p.name}`, "emerald"); }
     function changeQty(id, d) { const it = cart.find(x => x.id === id); if (!it) return; it.qty += d; if (it.qty <= 0) cart = cart.filter(x => x.id !== id); saveLocal(); updateCartBadge(); renderCart(); }
+    function clearCart() { cart = []; appliedCoupon = null; saveLocal(); updateCartBadge(); renderCart(); showToast("Cart cleared.", "amber"); }
     function openCart() { renderCart(); cartModal.classList.remove("hidden"); }
     function closeCart() { cartModal.classList.add("hidden"); }
     function applyPromoCode() { const code = promoInput.value.trim().toUpperCase(), c = shopConfig.coupons || {}; appliedCoupon = c[code] ? { code, discount: Number(c[code]) } : null; showToast(appliedCoupon ? `Applied ${code}` : "Invalid code", appliedCoupon ? "emerald" : "rose"); renderCart(); }
@@ -1260,7 +1300,7 @@
       const sub = cart.reduce((s, i) => s + i.price * i.qty, 0), disc = appliedCoupon ? Math.min(sub, appliedCoupon.discount) : 0, dSub = Math.max(0, sub - disc), d = getDeliveryBreakdown(dSub);
       const name = custName.value.trim(), phone = custPhone.value.trim(), landmark = custAddress.value.trim();
       if (!name || !phone) return showToast("Enter name and phone.", "rose");
-      const uid = auth?.currentUser?.uid; if (!uid) return;
+      const uid = auth?.currentUser?.uid; if (!uid || !db) return showToast("Connection not ready.", "rose");
       const orderId = "KC-" + Date.now().toString().slice(-5);
       const data = {
         customerUid: uid, orderId, name, phone,
@@ -1270,12 +1310,19 @@
         deliveryFee: d.fee, location: customerCoords, total: dSub + d.fee,
         status: "Pending", cancelReason: "", eta: "", createdAt: Date.now(), time: new Date().toLocaleString()
       };
-      const ref = await db.collection("orders").add(data);
-      activeCustomerOrderId = ref.id; localStorage.setItem("kc_last_order_doc", ref.id);
-      customerOrderHistory.unshift({ docId: ref.id, orderId, total: data.total, time: data.time, items: data.items });
-      cart = []; appliedCoupon = null; clearVoiceNote(); custNotes.value = ""; saveLocal(); updateCartBadge(); renderCustomerHistory();
-      renderCustomerTracker({ ...data, docId: ref.id }); attachCustomerOrderTracker(); closeCart();
-      showToast(`Placed ${orderId}`, "emerald");
+      try {
+        placeOrderBtn.disabled = true;
+        const ref = await db.collection("orders").add(data);
+        activeCustomerOrderId = ref.id; localStorage.setItem("kc_last_order_doc", ref.id);
+        customerOrderHistory.unshift({ docId: ref.id, orderId, total: data.total, time: data.time, items: data.items });
+        cart = []; appliedCoupon = null; clearVoiceNote(); custNotes.value = ""; saveLocal(); updateCartBadge(); renderCustomerHistory();
+        renderCustomerTracker({ ...data, docId: ref.id }); attachCustomerOrderTracker(); closeCart();
+        showToast(`Placed ${orderId}`, "emerald");
+      } catch (e) {
+        showToast(e.message || "Order failed", "rose");
+      } finally {
+        placeOrderBtn.disabled = false;
+      }
     }
     function renderCustomerTracker(o) {
       if (!o) return;
@@ -1330,14 +1377,14 @@
     }
     function openPriceModal(id) { const p = products.find(x => x.id === id); if (!p || !currentUser?.isStaff) return; pendingPriceProductId = id; priceModalItemName.textContent = p.name; priceModalInput.value = p.price; priceModal.classList.remove("hidden"); }
     function closePriceModal() { pendingPriceProductId = null; priceModal.classList.add("hidden"); }
-    function confirmEditPrice() { const pr = Number(priceModalInput.value), p = products.find(x => x.id === pendingPriceProductId); if (p && pr > 0) { p.price = pr; saveLocal(); renderAdmin(); renderProducts(); showToast(`Updated ${p.name} to ₹${pr}`, "emerald"); } closePriceModal(); }
+    function confirmEditPrice() { const pr = Number(priceModalInput.value), p = products.find(x => x.id === pendingPriceProductId); if (p && pr > 0) { p.price = pr; saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); showToast(`Updated ${p.name} to ₹${pr}`, "emerald"); } closePriceModal(); }
     function setCancelPreset(t) { cancelReasonInput.value = t; }
     function openCancelModal(docId) { if (!currentUser?.isStaff) return; pendingCancelDocId = docId; const o = orders.find(x => x.docId === docId); cancelModalOrderLabel.textContent = o ? `${o.orderId} • ${o.name}` : docId; cancelReasonInput.value = "Stock finished just before preparation"; cancelModal.classList.remove("hidden"); }
     function closeCancelModal() { pendingCancelDocId = null; cancelModal.classList.add("hidden"); }
     async function confirmCancelOrder() {
       const docId = pendingCancelDocId, o = orders.find(x => x.docId === docId), reason = cancelReasonInput.value.trim();
       stopAlarm(); await db.collection("orders").doc(docId).update({ status: "Cancelled", cancelReason: reason, cancelledAt: Date.now() });
-      if (cancelMarkSoldOut.checked && o?.items?.length) { const names = new Set(o.items.map(i => i.name.toLowerCase())); products = products.map(p => names.has(p.name.toLowerCase()) ? { ...p, inStock: false } : p); saveLocal(); renderAdmin(); }
+      if (cancelMarkSoldOut.checked && o?.items?.length) { const names = new Set(o.items.map(i => i.name.toLowerCase())); products = products.map(p => names.has(p.name.toLowerCase()) ? { ...p, inStock: false } : p); saveLocal(); saveMenuToFirestore(); renderAdmin(); }
       closeCancelModal();
     }
     async function updateOrderStatus(docId, status) {
@@ -1348,10 +1395,10 @@
       const up = { status, updatedAt: Date.now() }; if (eta) up.eta = eta;
       await db.collection("orders").doc(docId).update(up); showToast(`Order → ${status}`, "emerald");
     }
-    function addProduct() { if (!currentUser?.isStaff) return; const name = newProdName.value.trim(), price = +newProdPrice.value, category = newProdCat.value.trim() || "Special Additions"; if (!name || !price) return; products.unshift({ id: Date.now(), name, price, category, inStock: true }); saveLocal(); [newProdName, newProdPrice, newProdCat].forEach(i => (i.value = "")); renderAdmin(); }
-    function toggleStock(id) { if (!currentUser?.isStaff) return; const p = products.find(x => x.id === id); if (p) p.inStock = !p.inStock; saveLocal(); renderAdmin(); }
-    function restockAllProducts() { if (!currentUser?.isStaff) return; products = products.map(p => ({ ...p, inStock: true })); saveLocal(); renderAdmin(); renderProducts(); showToast("All items restocked.", "emerald"); }
-    function deleteProduct(id) { if (!currentUser?.isStaff) return; products = products.filter(x => x.id !== id); saveLocal(); renderAdmin(); }
+    function addProduct() { if (!currentUser?.isStaff) return; const name = newProdName.value.trim(), price = +newProdPrice.value, category = newProdCat.value.trim() || "Special Additions"; if (!name || !price) return; products.unshift({ id: Date.now(), name, price, category, inStock: true }); saveLocal(); saveMenuToFirestore(); [newProdName, newProdPrice, newProdCat].forEach(i => (i.value = "")); renderAdmin(); renderCategories(); renderProducts(); }
+    function toggleStock(id) { if (!currentUser?.isStaff) return; const p = products.find(x => x.id === id); if (p) p.inStock = !p.inStock; saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); }
+    function restockAllProducts() { if (!currentUser?.isStaff) return; products = products.map(p => ({ ...p, inStock: true })); saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); showToast("All items restocked.", "emerald"); }
+    function deleteProduct(id) { if (!currentUser?.isStaff) return; products = products.filter(x => x.id !== id); saveLocal(); saveMenuToFirestore(); renderAdmin(); renderCategories(); renderProducts(); }
 
     async function deleteOrder(docId, orderIdLabel) {
       if (!currentUser?.isStaff) return;
@@ -1400,7 +1447,7 @@
           <div class="flex justify-between items-center gap-2 font-bold">
             <span>${o.orderId} • ${o.name}</span>
             <div class="flex items-center gap-2">
-              <button onclick="speakOrder(orders[${orders.indexOf(o)}])" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs px-2.5 py-1 rounded-lg">🔊 Listen</button>
+              <button onclick="speakOrderById('${o.docId}')" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs px-2.5 py-1 rounded-lg">🔊 Listen</button>
               <span class="font-mono text-amber-300">₹${o.total}</span>
             </div>
           </div>
@@ -1431,7 +1478,7 @@
     if (new URLSearchParams(location.search).get("view") === "admin") setViewAdmin(true);
     voiceToggleBtn.classList.toggle("opacity-50", !voiceAssistantEnabled);
     syncNetworkBanner();
-    renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
+    renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore(); loadMenuFromFirestore();
     setTimeout(() => { const t = document.getElementById("splashStatusText"); if (t) t.textContent = "Syncing live menu & hours..."; }, 700);
     splashTimer = setTimeout(() => dismissSplash(false), 1850);
     setInterval(() => { syncAllDynamicCopy(); if (!isAdmin) renderProducts(); }, 30000);

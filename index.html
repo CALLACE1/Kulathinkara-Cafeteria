@@ -175,7 +175,7 @@
   <!-- Toast Host -->
   <div id="toastHost" class="fixed bottom-24 sm:bottom-5 right-4 z-[80] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Staff Alert Banner (Silence only — never auto-accepts) -->
+  <!-- Staff Alert Banner (Silence only — never auto-accepts, never turns sound off permanently) -->
   <div id="alarmBanner" class="hidden fixed inset-x-0 top-0 z-50 bg-red-600 text-white px-4 py-3 shadow-2xl">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="text-sm font-bold flex items-center gap-2">
@@ -453,7 +453,7 @@
     <section class="surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="text-sm font-bold text-amber-300">Alert Controls</h2>
-        <p id="soundStatusText" class="text-xs text-stone-400">5s chime • repeats every 5m • Spark free mode (keep tab open).</p>
+        <p id="soundStatusText" class="text-xs text-stone-400">Always ON until you tap Sound Off or End Work • 5s chime • repeats every 5m.</p>
       </div>
       <div class="flex flex-wrap gap-2 items-center">
         <select id="voiceSelect" onchange="setPreferredVoice(this.value)"
@@ -461,7 +461,7 @@
           <option value="">Auto Best Voice</option>
         </select>
         <button onclick="testVoiceReader()" class="bg-stone-800 border border-white/10 text-xs font-semibold px-3 py-2 rounded-xl">Test Voice</button>
-        <button id="enableSoundBtn" onclick="enableSound()" class="bg-emerald-400 text-stone-950 text-xs font-bold px-3.5 py-2 rounded-xl">Enable Sound</button>
+        <button id="enableSoundBtn" onclick="enableSound()" class="bg-emerald-400 text-stone-950 text-xs font-bold px-3.5 py-2 rounded-xl">Sound ON</button>
         <button onclick="turnOffSoundCompletely()" class="bg-red-950 border border-red-700 text-red-200 text-xs font-bold px-3.5 py-2 rounded-xl">Sound Off</button>
         <button onclick="playFiveSecondBurst()" class="bg-stone-800 border border-white/10 text-xs font-semibold px-3 py-2 rounded-xl">Test 5s</button>
       </div>
@@ -659,6 +659,7 @@
   <script>
     const ORDERS_PER_PAGE = 5;
     const MAX_VOICE_DATA_URL_CHARS = 700000;
+    const SOUND_PREF_KEY = "kc_sound_enabled";
 
     function escapeHtml(str) {
       return String(str ?? "").replace(/[&<>"']/g, (m) => ({
@@ -1073,9 +1074,17 @@
     async function setStaffShift(active) {
       if (!currentUser?.isStaff) return showToast("Staff login required.", "rose");
       staffOnShift = !!active; renderShiftUI();
-      if (active && !soundEnabled) await enableSound();
+      if (active) {
+        soundEnabled = true;
+        localStorage.setItem(SOUND_PREF_KEY, "true");
+        syncSoundUI();
+        await ensureAudioReady();
+      } else {
+        // Ending work turns sound off cleanly
+        turnOffSoundCompletely(false);
+      }
       if (db) await db.collection("staffUsers").doc(currentUser.uid).set({ onShift: staffOnShift, shiftUpdatedAt: Date.now() }, { merge: true }).catch(() => {});
-      showToast(active ? "Shift started." : "Shift ended.", active ? "emerald" : "amber");
+      showToast(active ? "Shift started — sound always ON." : "Shift ended — alerts turned off.", active ? "emerald" : "amber");
     }
 
     async function signInStaffEmail() {
@@ -1147,11 +1156,11 @@
       authStatus.textContent = isStaff ? `${currentUser.email || currentUser.uid} • Staff` : "Customer";
       updateAccountButtonLabel();
       if (!isStaff && isAdmin) setViewAdmin(false);
-      if (isStaff) renderAdmin();
+      if (isStaff) { syncSoundUI(); renderAdmin(); }
     }
 
     async function logoutStaff() {
-      turnOffSoundCompletely(); stopOrderVoice(); staffOnShift = false; renderShiftUI();
+      turnOffSoundCompletely(false); stopOrderVoice(); staffOnShift = false; renderShiftUI();
       orders = []; renderOrdersList(); renderStats();
       setViewAdmin(false); await auth.signOut();
     }
@@ -1175,25 +1184,89 @@
       devLog(`Ran: ${raw}`); if (!overrideRaw) devCmdInput.value = "";
     }
 
-    // Sound (alert only — never modifies order status)
-    let audioCtx = null, soundEnabled = false, retryFiveMinTimeout = null, activeAlarmOrder = null, alarmCycles = 0, knownOrderIds = new Set(), initialLoadDone = false;
-    async function ensureAudioReady() { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null; if (!audioCtx) audioCtx = new Ctx(); if (audioCtx.state === "suspended") { try { await audioCtx.resume(); } catch (_) {} } return audioCtx; }
-    async function enableSound() { const ctx = await ensureAudioReady(); soundEnabled = !!ctx; enableSoundBtn.textContent = ctx ? "Sound ON" : "Blocked"; if (ctx) await playFiveSecondBurst(); }
-    function turnOffSoundCompletely() { soundEnabled = false; stopAlarm(); stopOrderVoice(); enableSoundBtn.textContent = "Enable Sound"; }
+    // ======= PERSISTENT ALWAYS-ON SOUND =======
+    // Defaults to true. Only becomes false when staff explicitly taps "Sound Off" or "End Work".
+    let audioCtx = null;
+    let soundEnabled = localStorage.getItem(SOUND_PREF_KEY) !== "false";
+    let retryFiveMinTimeout = null, activeAlarmOrder = null, alarmCycles = 0, knownOrderIds = new Set(), initialLoadDone = false;
+
+    function syncSoundUI() {
+      const btn = document.getElementById("enableSoundBtn");
+      const status = document.getElementById("soundStatusText");
+      if (btn) {
+        btn.textContent = soundEnabled ? "Sound ON" : "Enable Sound";
+        btn.className = soundEnabled
+          ? "bg-emerald-400 text-stone-950 text-xs font-bold px-3.5 py-2 rounded-xl"
+          : "bg-stone-800 border border-amber-400/50 text-amber-200 text-xs font-bold px-3.5 py-2 rounded-xl";
+      }
+      if (status) {
+        status.textContent = soundEnabled
+          ? "Always ON until you tap Sound Off or End Work • 5s chime • repeats every 5m."
+          : "Sound manually turned OFF. Tap Enable Sound or Start Work to turn back on.";
+      }
+    }
+
+    async function ensureAudioReady() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") {
+        try { await audioCtx.resume(); } catch (_) {}
+      }
+      return audioCtx;
+    }
+
+    // Automatically unlock AudioContext on the first user interaction while soundEnabled is ON
+    function autoUnlockAudioOnGesture() {
+      if (!soundEnabled || !currentUser?.isStaff) return;
+      ensureAudioReady();
+    }
+    window.addEventListener("pointerdown", autoUnlockAudioOnGesture, { passive: true });
+    window.addEventListener("keydown", autoUnlockAudioOnGesture, { passive: true });
+
+    async function enableSound() {
+      soundEnabled = true;
+      localStorage.setItem(SOUND_PREF_KEY, "true");
+      syncSoundUI();
+      const ctx = await ensureAudioReady();
+      if (ctx) await playFiveSecondBurst();
+      showToast("Notification sound locked ON.", "emerald");
+    }
+
+    function turnOffSoundCompletely(showMessage = true) {
+      soundEnabled = false;
+      localStorage.setItem(SOUND_PREF_KEY, "false");
+      stopAlarm();
+      stopOrderVoice();
+      syncSoundUI();
+      if (showMessage) showToast("Sound turned OFF manually.", "amber");
+    }
+
     function playTone(ctx, f, t, d, v = 0.35) {
       const o = ctx.createOscillator(), g = ctx.createGain();
       o.type = "triangle"; o.frequency.setValueAtTime(f, t);
       g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + d);
       o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d + 0.03);
     }
-    async function playFiveSecondBurst() { const ctx = await ensureAudioReady(); if (!ctx) return; const s = ctx.currentTime + 0.04; for (let t = 0; t < 4.6; t += 0.92) { playTone(ctx, 880, s + t, 0.22, 0.38); playTone(ctx, 1175, s + t + 0.24, 0.22, 0.38); playTone(ctx, 1568, s + t + 0.48, 0.3, 0.42); } }
+    async function playFiveSecondBurst() {
+      const ctx = await ensureAudioReady();
+      if (!ctx) return;
+      const s = ctx.currentTime + 0.04;
+      for (let t = 0; t < 4.6; t += 0.92) {
+        playTone(ctx, 880, s + t, 0.22, 0.38);
+        playTone(ctx, 1175, s + t + 0.24, 0.22, 0.38);
+        playTone(ctx, 1568, s + t + 0.48, 0.3, 0.42);
+      }
+    }
     function scheduleFiveMinuteReminder() {
       if (retryFiveMinTimeout) clearTimeout(retryFiveMinTimeout);
       retryFiveMinTimeout = setTimeout(() => {
         if (!activeAlarmOrder || !staffOnShift) return;
         if (!orders.some(o => o.docId === activeAlarmOrder.docId && o.status === "Pending")) return stopAlarm();
         alarmCycles += 1; alarmEscalationNote.textContent = `Reminder #${alarmCycles} (5m)`;
-        if (soundEnabled) playFiveSecondBurst(); speakOrder(activeAlarmOrder); scheduleFiveMinuteReminder();
+        if (soundEnabled) playFiveSecondBurst();
+        speakOrder(activeAlarmOrder);
+        scheduleFiveMinuteReminder();
       }, 5 * 60 * 1000);
     }
     function startAlarm(order) {
@@ -1201,10 +1274,15 @@
       activeAlarmOrder = order; alarmCycles = 1;
       alarmOrderText.textContent = `${order.orderId} • ${order.name} (₹${order.total})`;
       alarmEscalationNote.textContent = "5s • 5m retry"; alarmBanner.classList.remove("hidden");
-      if (soundEnabled) playFiveSecondBurst(); speakOrder(order); scheduleFiveMinuteReminder();
+      if (soundEnabled) playFiveSecondBurst();
+      speakOrder(order);
+      scheduleFiveMinuteReminder();
       if ("Notification" in window && Notification.permission === "granted") new Notification("New Order", { body: `${order.orderId} • ₹${order.total}` });
     }
-    function stopAlarm() { if (retryFiveMinTimeout) { clearTimeout(retryFiveMinTimeout); retryFiveMinTimeout = null; } activeAlarmOrder = null; alarmCycles = 0; alarmBanner.classList.add("hidden"); }
+    function stopAlarm() {
+      if (retryFiveMinTimeout) { clearTimeout(retryFiveMinTimeout); retryFiveMinTimeout = null; }
+      activeAlarmOrder = null; alarmCycles = 0; alarmBanner.classList.add("hidden");
+    }
     function requestBrowserNotifications() { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); }
 
     // Menu & Cart
@@ -1300,7 +1378,7 @@
       if (show && !currentUser?.isStaff) { isAdmin = false; customerView.classList.remove("hidden"); adminView.classList.add("hidden"); showToast("Staff login required.", "rose"); return; }
       isAdmin = !!show; customerView.classList.toggle("hidden", isAdmin); adminView.classList.toggle("hidden", !isAdmin);
       toggleAdminBtn.textContent = isAdmin ? "Menu" : "Staff"; updateFloatingCartBar();
-      if (isAdmin) { requestBrowserNotifications(); refreshVoiceList(); renderAdmin(); } else renderAllCustomer();
+      if (isAdmin) { requestBrowserNotifications(); refreshVoiceList(); syncSoundUI(); renderAdmin(); } else renderAllCustomer();
     }
     function toggleView() { setViewAdmin(!isAdmin); }
     function renderBanner() {
@@ -1593,7 +1671,7 @@
     function renderAdmin() {
       const ok = !!currentUser?.isStaff; if (!ok) return;
       staffControlsSection.classList.toggle("opacity-60", !ok);
-      renderOrdersList(); renderStats(); syncAllDynamicCopy(); renderShiftUI(); renderAllowlistChips(); refreshVoiceList();
+      renderOrdersList(); renderStats(); syncAllDynamicCopy(); renderShiftUI(); renderAllowlistChips(); refreshVoiceList(); syncSoundUI();
       if (!stockInfoPanel.classList.contains("hidden")) renderStockInfoPanel();
       adminProductList.innerHTML = products.map(p => `<div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 text-sm"><div><span class="font-semibold">${escapeHtml(p.name)}</span> <span class="text-xs text-stone-400">(${escapeHtml(p.category || "Special Additions")})</span> <span class="font-mono text-amber-300 ml-1">₹${p.price}</span></div><div class="flex gap-2"><button onclick="openPriceModal(${p.id})" class="text-xs bg-amber-950 text-amber-300 border border-amber-700 px-2.5 py-1 rounded-lg">Edit Price</button><button onclick="toggleStock(${p.id})" class="text-xs px-2.5 py-1 rounded-lg border ${p.inStock?'bg-emerald-950 text-emerald-300 border-emerald-700':'bg-red-950 text-red-300 border-red-700'}">${p.inStock?'In Stock':'Sold Out'}</button><button onclick="deleteProduct(${p.id})" class="text-xs text-red-400 px-2 py-1">Delete</button></div></div>`).join("");
     }
@@ -1605,7 +1683,7 @@
     if (new URLSearchParams(location.search).get("view") === "admin") window.__wantAdminOnAuth = true;
     voiceToggleBtn.classList.toggle("opacity-50", !voiceAssistantEnabled);
     if ("speechSynthesis" in window) { refreshVoiceList(); speechSynthesis.onvoiceschanged = refreshVoiceList; }
-    syncNetworkBanner(); renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
+    syncSoundUI(); syncNetworkBanner(); renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
     setTimeout(() => { const t = document.getElementById("splashStatusText"); if (t) t.textContent = "Syncing live menu & hours..."; }, 700);
     splashTimer = setTimeout(() => dismissSplash(false), 1850);
     setInterval(() => { syncAllDynamicCopy(); if (!isAdmin) renderProducts(); }, 30000);

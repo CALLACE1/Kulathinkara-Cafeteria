@@ -175,7 +175,7 @@
   <!-- Toast Host -->
   <div id="toastHost" class="fixed bottom-24 sm:bottom-5 right-4 z-[80] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Staff Alert Banner (Silence only — never auto-accepts, never turns sound off permanently) -->
+  <!-- Staff Alert Banner -->
   <div id="alarmBanner" class="hidden fixed inset-x-0 top-0 z-50 bg-red-600 text-white px-4 py-3 shadow-2xl">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="text-sm font-bold flex items-center gap-2">
@@ -191,30 +191,58 @@
     </div>
   </div>
 
-  <!-- Top Bar -->
+  <!-- Top Bar (Row 1: Title + Status | Row 2: Action Buttons + ☰ Drawer) -->
   <header class="sticky top-0 z-30 surface border-b border-amber-500/20">
-    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
-      <div class="min-w-0">
-        <div class="flex items-center gap-1.5 flex-nowrap">
-          <button onclick="dismissSplash(false)" class="font-display text-base sm:text-xl font-extrabold tracking-tight text-amber-300 hover:text-amber-200 shrink-0" title="Replay intro">Kulathinkara</button>
-          <span id="shopStatusPill" class="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-stone-800 text-stone-300 whitespace-nowrap shrink-0">...</span>
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex flex-col gap-2">
+      <!-- Row 1: Title & Status -->
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <button onclick="dismissSplash(false)" class="font-display text-lg sm:text-xl font-extrabold tracking-tight text-amber-300 hover:text-amber-200 truncate" title="Replay intro">
+            Kulathinkara
+          </button>
+          <span id="shopStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-800 text-stone-300 whitespace-nowrap shrink-0">...</span>
           <span id="deliveryStatusPill" class="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-800 text-stone-300 whitespace-nowrap shrink-0">...</span>
         </div>
-        <p id="hoursSubtext" class="hidden sm:block text-[11px] text-stone-400 truncate"></p>
+        <p id="hoursSubtext" class="hidden md:block text-[11px] text-stone-400 truncate max-w-xs"></p>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="openStartupLoginModal()" id="accountBtn" class="bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-2.5 py-2 rounded-xl border border-white/10 whitespace-nowrap">
+      <!-- Row 2: Primary Buttons + ☰ Menu -->
+      <div class="flex items-center gap-2">
+        <button onclick="openStartupLoginModal()" id="accountBtn"
+          class="flex-1 sm:flex-none bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-white/10 whitespace-nowrap truncate">
           Account
         </button>
-        <button onclick="toggleVoiceAssistant()" id="voiceToggleBtn" class="hidden bg-stone-800 hover:bg-stone-700 text-emerald-300 text-xs font-bold px-2 sm:px-2.5 py-2 rounded-xl border border-emerald-500/30" title="Toggle voice reader">
-          🔊 <span class="hidden sm:inline">Voice</span>
-        </button>
-        <button id="installAppBtn" onclick="installPWA()" class="hidden bg-emerald-400 text-stone-950 text-xs font-bold px-2.5 sm:px-3 py-2 rounded-xl">Install</button>
-        <button id="toggleAdminBtn" onclick="toggleView()" class="hidden bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl border border-white/10 whitespace-nowrap">Staff</button>
-        <button onclick="openCart()" class="bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs sm:text-sm font-extrabold px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 shrink-0">
+
+        <button onclick="openCart()"
+          class="flex-1 sm:flex-none bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs sm:text-sm font-extrabold px-3.5 py-2 rounded-xl flex items-center justify-center gap-1.5 whitespace-nowrap">
           <span>Cart</span>
           <span id="cartCount" class="font-mono bg-stone-950 text-amber-300 text-[11px] px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button id="headerMenuBtn" type="button" onclick="toggleHeaderDrawer()" aria-expanded="false" aria-controls="headerMoreDrawer"
+          class="bg-stone-800 hover:bg-stone-700 text-stone-100 text-xs font-bold px-3 py-2 rounded-xl border border-white/10 flex items-center gap-1.5 shrink-0">
+          <span class="text-sm leading-none">☰</span>
+          <span class="hidden sm:inline">Menu</span>
+        </button>
+      </div>
+
+      <!-- Collapsible ☰ Drawer -->
+      <div id="headerMoreDrawer" class="hidden pt-2 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <button id="toggleAdminBtn" onclick="toggleView(); closeHeaderDrawer();"
+          class="hidden bg-stone-800 hover:bg-stone-700 text-amber-200 font-semibold px-3 py-2 rounded-xl border border-white/10">
+          Staff
+        </button>
+        <button onclick="toggleVoiceAssistant(); closeHeaderDrawer();" id="voiceToggleBtn"
+          class="hidden bg-stone-800 hover:bg-stone-700 text-emerald-300 font-bold px-3 py-2 rounded-xl border border-emerald-500/30" title="Toggle voice reader">
+          🔊 Voice
+        </button>
+        <button id="installAppBtn" onclick="installPWA(); closeHeaderDrawer();"
+          class="hidden bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-bold px-3 py-2 rounded-xl">
+          ⬇ Install App
+        </button>
+        <button type="button" onclick="dismissSplash(false); closeHeaderDrawer();"
+          class="bg-stone-900 hover:bg-stone-800 text-stone-200 font-semibold px-3 py-2 rounded-xl border border-white/10">
+          Replay Intro
         </button>
       </div>
     </div>
@@ -650,7 +678,7 @@
     </div>
   </div>
 
-  <!-- Firebase v10 Compat (Spark-friendly: Auth + Firestore + Analytics) -->
+  <!-- Firebase v10 Compat (Auth + Firestore + Analytics) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -668,6 +696,22 @@
     }
     function safeAudioSrc(src) {
       return typeof src === "string" && src.startsWith("data:audio/") ? src : "";
+    }
+
+    // ======= HEADER DRAWER =======
+    function toggleHeaderDrawer() {
+      const drawer = document.getElementById("headerMoreDrawer");
+      const btn = document.getElementById("headerMenuBtn");
+      if (!drawer || !btn) return;
+      const willOpen = drawer.classList.contains("hidden");
+      drawer.classList.toggle("hidden", !willOpen);
+      btn.setAttribute("aria-expanded", String(willOpen));
+    }
+    function closeHeaderDrawer() {
+      const drawer = document.getElementById("headerMoreDrawer");
+      const btn = document.getElementById("headerMenuBtn");
+      if (drawer) drawer.classList.add("hidden");
+      if (btn) btn.setAttribute("aria-expanded", "false");
     }
 
     // ======= SAVED CUSTOMER PROFILE =======
@@ -689,7 +733,7 @@
       if (savedProfile.payment) custPayment.value = savedProfile.payment;
     }
 
-    function openStartupLoginModal() { applySavedProfileToInputs(); startupLoginModal.classList.remove("hidden"); }
+    function openStartupLoginModal() { closeHeaderDrawer(); applySavedProfileToInputs(); startupLoginModal.classList.remove("hidden"); }
     function closeStartupLoginModal() { startupLoginModal.classList.add("hidden"); }
     function continueAsGuest() { localStorage.setItem(ONBOARDED_KEY, "1"); closeStartupLoginModal(); }
     function saveStartupProfileAndEnter() {
@@ -697,6 +741,7 @@
       localStorage.setItem(PROFILE_KEY, JSON.stringify(savedProfile));
       localStorage.setItem(ONBOARDED_KEY, "1");
       applySavedProfileToInputs(); closeStartupLoginModal();
+      updateAccountButtonLabel();
       showToast("Saved your info for future orders.", "emerald");
     }
 
@@ -730,7 +775,7 @@
     window.addEventListener("offline", syncNetworkBanner);
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
-      closeCart(); closeMapModal(); closePriceModal(); closeCancelModal(); closeStartupLoginModal();
+      closeCart(); closeMapModal(); closePriceModal(); closeCancelModal(); closeStartupLoginModal(); closeHeaderDrawer();
     });
 
     // ======= VOICE ASSISTANT =======
@@ -803,7 +848,13 @@
     // PWA
     let deferredInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById("installAppBtn")?.classList.remove("hidden"); });
-    async function installPWA() { if (!deferredInstallPrompt) return showToast("iOS Safari: Share → Add to Home Screen."); deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; document.getElementById("installAppBtn")?.classList.add("hidden"); }
+    async function installPWA() {
+      if (!deferredInstallPrompt) return showToast("iOS Safari: Share → Add to Home Screen.");
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("installAppBtn")?.classList.add("hidden");
+    }
 
     // Firebase
     const firebaseConfig = {
@@ -893,7 +944,7 @@
       document.getElementById("hoursSubtext").textContent = `Counter ${dLabel}–${cLabel} • BBQ & Delivery ${bLabel}–${cLabel} IST • ${maxKm} km`;
       const pill = document.getElementById("shopStatusPill"), delPill = document.getElementById("deliveryStatusPill");
       pill.textContent = sched.shopOpen ? "OPEN" : "CLOSED";
-      pill.className = sched.shopOpen ? "text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 whitespace-nowrap shrink-0" : "text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-red-950 text-red-300 border border-red-700 whitespace-nowrap shrink-0";
+      pill.className = sched.shopOpen ? "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 whitespace-nowrap shrink-0" : "text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-950 text-red-300 border border-red-700 whitespace-nowrap shrink-0";
       delPill.textContent = sched.deliveryOpen ? "DELIVERY ON" : "DELIVERY OFF";
       delPill.className = sched.deliveryOpen ? "hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-700 whitespace-nowrap shrink-0" : "hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-800 text-stone-400 whitespace-nowrap shrink-0";
       document.getElementById("statusNoticeText").textContent = !sched.shopOpen ? `Closed • Opens ${dLabel} IST` : (!sched.deliveryOpen ? `Counter open • Delivery ${bLabel}–${cLabel} IST` : `Delivery active • Min ₹${minOrder} • Free ≥ ₹${freeMin}`);
@@ -1080,7 +1131,6 @@
         syncSoundUI();
         await ensureAudioReady();
       } else {
-        // Ending work turns sound off cleanly
         turnOffSoundCompletely(false);
       }
       if (db) await db.collection("staffUsers").doc(currentUser.uid).set({ onShift: staffOnShift, shiftUpdatedAt: Date.now() }, { merge: true }).catch(() => {});
@@ -1185,7 +1235,6 @@
     }
 
     // ======= PERSISTENT ALWAYS-ON SOUND =======
-    // Defaults to true. Only becomes false when staff explicitly taps "Sound Off" or "End Work".
     let audioCtx = null;
     let soundEnabled = localStorage.getItem(SOUND_PREF_KEY) !== "false";
     let retryFiveMinTimeout = null, activeAlarmOrder = null, alarmCycles = 0, knownOrderIds = new Set(), initialLoadDone = false;
@@ -1216,7 +1265,6 @@
       return audioCtx;
     }
 
-    // Automatically unlock AudioContext on the first user interaction while soundEnabled is ON
     function autoUnlockAudioOnGesture() {
       if (!soundEnabled || !currentUser?.isStaff) return;
       ensureAudioReady();
@@ -1429,7 +1477,15 @@
     }
     function updateFloatingCartBar() { const count = cart.reduce((s, i) => s + i.qty, 0), sub = cart.reduce((s, i) => s + i.price * i.qty, 0); floatCartCount.textContent = count; floatCartSubtotal.textContent = `₹${sub}`; floatingCartBar?.classList.toggle("hidden", isAdmin || count === 0); }
     function updateCartBadge() { cartCount.textContent = cart.reduce((s, i) => s + i.qty, 0); updateFloatingCartBar(); }
-    function addToCart(id) { const p = products.find(x => x.id === id); if (!p || !p.inStock || !isCategoryAvailable(p.category || "Special Additions", getScheduleState())) return; const ex = cart.find(x => x.id === id); if (ex) ex.qty++; else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 }); saveLocal(); updateCartBadge(); renderProducts(); showToast(`Added ${p.name}`, "emerald"); }
+    function addToCart(id) {
+      const p = products.find(x => x.id === id);
+      if (!p || !p.inStock || !isCategoryAvailable(p.category || "Special Additions", getScheduleState())) {
+        return showToast("Item unavailable right now.", "rose");
+      }
+      const ex = cart.find(x => x.id === id);
+      if (ex) ex.qty++; else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+      saveLocal(); updateCartBadge(); renderProducts(); showToast(`Added ${p.name}`, "emerald");
+    }
     function changeQty(id, d) { const it = cart.find(x => x.id === id); if (!it) return; it.qty += d; if (it.qty <= 0) cart = cart.filter(x => x.id !== id); saveLocal(); updateCartBadge(); renderProducts(); if (!cartModal.classList.contains("hidden")) renderCart(); }
     function clearCart() { cart = []; appliedCoupon = null; saveLocal(); updateCartBadge(); renderProducts(); renderCart(); showToast("Cart cleared.", "amber"); }
     function openCart() { applySavedProfileToInputs(); renderCart(); cartModal.classList.remove("hidden"); }
@@ -1535,8 +1591,18 @@
     function prevOrderPage() { if (orderPage > 1) { orderPage--; renderOrdersList(); } }
     function nextOrderPage() { orderPage++; renderOrdersList(); }
     function setLiveBadge(t, c) { liveBadge.textContent = t; liveBadge.className = `text-xs px-2.5 py-0.5 rounded-full font-bold ${c}`; }
-    function detachOrderListeners() { if (ordersUnsubscribe) { ordersUnsubscribe(); ordersUnsubscribe = null; } if (customerTrackerUnsubscribe) { customerTrackerUnsubscribe(); customerTrackerUnsubscribe = null; } }
-    function attachCustomerOrderTracker() { if (customerTrackerUnsubscribe) customerTrackerUnsubscribe(); if (!db || !activeCustomerOrderId || !auth?.currentUser) return; customerTrackerUnsubscribe = db.collection("orders").doc(activeCustomerOrderId).onSnapshot(d => d.exists && renderCustomerTracker({ docId: d.id, ...d.data() }), () => {}); }
+    function detachOrderListeners() {
+      if (ordersUnsubscribe) { ordersUnsubscribe(); ordersUnsubscribe = null; }
+      if (customerTrackerUnsubscribe) { customerTrackerUnsubscribe(); customerTrackerUnsubscribe = null; }
+    }
+    function attachCustomerOrderTracker() {
+      if (customerTrackerUnsubscribe) { customerTrackerUnsubscribe(); customerTrackerUnsubscribe = null; }
+      if (!db || !activeCustomerOrderId || !auth?.currentUser) return;
+      customerTrackerUnsubscribe = db.collection("orders").doc(activeCustomerOrderId).onSnapshot(
+        d => d.exists && renderCustomerTracker({ docId: d.id, ...d.data() }),
+        () => {}
+      );
+    }
     function attachOrderListeners() {
       detachOrderListeners(); attachCustomerOrderTracker();
       if (!currentUser?.isStaff) { orders = []; renderOrdersList(); renderStats(); return; }
